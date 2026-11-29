@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import GenericDataTable from "@/components/GenericDataTable";
+import { Badge } from "@/components/ui/badge";
+import { useGet } from "@/hooks/useGet";
+
+export default function ProductsList() {
+  const navigate = useNavigate();
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+
+  const { data, isLoading } = useGet({
+    key: ["products", pagination.pageIndex, pagination.pageSize],
+    url: "/sub_admin/products",
+    params: {
+      page: pagination.pageIndex + 1,
+      limit: pagination.pageSize,
+    },
+  });
+
+  const products = data?.data?.products || [];
+  const totalPages = data?.data?.pagination?.totalPages || 1;
+
+  const columns = [
+    {
+      accessorKey: "image",
+      header: "Image",
+      cell: ({ row }) =>
+        row.original.image ? (
+          <img
+            src={row.original.image}
+            alt={row.original.name}
+            className="h-10 w-10 rounded-lg object-cover border"
+          />
+        ) : (
+          <span className="text-muted-foreground text-xs">—</span>
+        ),
+    },
+    {
+      accessorKey: "name",
+      header: "Product",
+      cell: ({ row }) => (
+        <div>
+          <div className="font-semibold">{row.original.name}</div>
+          {row.original.names?.en && (
+            <div className="text-xs text-muted-foreground">
+              {row.original.names.en}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "category",
+      header: "Category",
+      cell: ({ row }) => row.original.category?.name || "—",
+    },
+    {
+      accessorKey: "brand",
+      header: "Brand",
+      cell: ({ row }) => row.original.brand?.name || "—",
+    },
+    {
+      accessorKey: "stock",
+      header: "Stock",
+      cell: ({ row }) => (
+        <Badge variant="outline">{row.original.stock ?? 0}</Badge>
+      ),
+    },
+    {
+      accessorKey: "variants",
+      header: "Variants",
+      cell: ({ row }) => (
+        <Badge variant="secondary">
+          {row.original.variants?.length || 0}
+        </Badge>
+      ),
+    },
+    { accessorKey: "published", header: "Published" },
+  ];
+
+  return (
+    <GenericDataTable
+      title="Products"
+      columns={columns}
+      data={products}
+      isLoading={isLoading}
+      queryKey="products"
+      editApiUrl="/sub_admin/products"
+      deleteApiUrl="/sub_admin/products"
+      bulkDeleteApiUrl="/sub_admin/products/bulk"
+      pagination={pagination}
+      setPagination={setPagination}
+      pageCount={totalPages}
+      onAdd={() => navigate("/products/add")}
+      onEdit={(item) =>
+        navigate(`/products/edit/${item.id}`, { state: { item } })
+      }
+    />
+  );
+}
