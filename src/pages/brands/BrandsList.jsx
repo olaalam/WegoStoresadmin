@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import GenericDataTable from "@/components/GenericDataTable";
+import EditableImageCell from "@/components/EditableImageCell";
 import { useGet } from "@/hooks/useGet";
 
 export default function BrandsList() {
@@ -23,16 +24,16 @@ export default function BrandsList() {
     {
       accessorKey: "logo",
       header: "Logo",
-      cell: ({ row }) =>
-        row.original.logo ? (
-          <img
-            src={row.original.logo}
-            alt={row.original.name}
-            className="h-9 w-9 rounded-lg object-contain border bg-white p-0.5"
-          />
-        ) : (
-          <span className="text-muted-foreground text-xs">—</span>
-        ),
+      cell: ({ row }) => (
+        <EditableImageCell
+          src={row.original.logo}
+          alt={row.original.name}
+          editUrl={`/sub_admin/brands/${row.original.id}`}
+          fieldName="logo"
+          queryKey="brands"
+          className="object-contain bg-white p-0.5"
+        />
+      ),
     },
     { accessorKey: "name", header: "Brand Name" },
   ];

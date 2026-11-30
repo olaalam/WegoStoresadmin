@@ -1,94 +1,97 @@
 import { Link } from "react-router-dom";
 import {
   Package,
+  FolderTree,
   Users,
-  ShoppingBag,
-  Wallet,
+  Award,
   ArrowUpRight,
   Sparkles,
   CreditCard,
-  BarChart3,
+  Landmark,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGet } from "@/hooks/useGet";
+import useAuthStore from "@/store/useAuthStore";
 
 export default function Dashboard() {
-  const { data: packagesRes } = useGet({
-    key: ["dashboard-packages"],
-    url: "/super_admin/packages",
+  const subdomain = useAuthStore((s) => s.subdomain);
+
+  const { data: productsRes } = useGet({
+    key: ["dashboard-products"],
+    url: "/sub_admin/products",
     params: { page: 1, limit: 1 },
   });
-  const { data: usersRes } = useGet({
-    key: ["dashboard-users"],
-    url: "/super_admin/users",
+  const { data: categoriesRes } = useGet({
+    key: ["dashboard-categories"],
+    url: "/sub_admin/categories",
     params: { page: 1, limit: 1 },
   });
-  const { data: userOrdersRes } = useGet({
-    key: ["dashboard-user-orders"],
-    url: "/super_admin/user_orders",
+  const { data: customersRes } = useGet({
+    key: ["dashboard-customers"],
+    url: "/sub_admin/customers",
     params: { page: 1, limit: 1 },
   });
-  const { data: walletOrdersRes } = useGet({
-    key: ["dashboard-wallet-orders"],
-    url: "/super_admin/wallet_orders",
+  const { data: brandsRes } = useGet({
+    key: ["dashboard-brands"],
+    url: "/sub_admin/brands",
     params: { page: 1, limit: 1 },
   });
 
   const stats = [
     {
-      title: "Total Packages",
-      value: packagesRes?.data?.pagination?.total ?? 0,
+      title: "Total Products",
+      value: productsRes?.data?.pagination?.total ?? 0,
       icon: Package,
-      to: "/packages",
-      subtitle: "Active subscription tiers",
+      to: "/products",
+      subtitle: "Catalog items & variants",
     },
     {
-      title: "Total Users (Tenants)",
-      value: usersRes?.data?.pagination?.total ?? 0,
+      title: "Categories",
+      value: categoriesRes?.data?.pagination?.total ?? 0,
+      icon: FolderTree,
+      to: "/categories",
+      subtitle: "Store product categories",
+    },
+    {
+      title: "Customers",
+      value: customersRes?.data?.pagination?.total ?? 0,
       icon: Users,
-      to: "/users",
-      subtitle: "Registered merchant stores",
+      to: "/customers",
+      subtitle: "Registered store buyers",
     },
     {
-      title: "Package Orders",
-      value: userOrdersRes?.data?.pagination?.total ?? 0,
-      icon: ShoppingBag,
-      to: "/user-orders",
-      subtitle: "Subscription requests",
-    },
-    {
-      title: "Wallet Orders",
-      value: walletOrdersRes?.data?.pagination?.total ?? 0,
-      icon: Wallet,
-      to: "/wallet-orders",
-      subtitle: "Wallet top-up requests",
+      title: "Brands",
+      value: brandsRes?.data?.pagination?.total ?? 0,
+      icon: Award,
+      to: "/brands",
+      subtitle: "Active product brands",
     },
   ];
 
   const quickLinks = [
     {
-      title: "Manage Packages",
-      desc: "Create, edit, and sort subscription plans",
-      to: "/packages",
+      title: "Manage Products",
+      desc: "Add products, stock levels, pricing, and variants",
+      to: "/products",
       icon: Package,
     },
     {
-      title: "Merchant Tenants",
-      desc: "View stores, subdomains, and wallet balances",
-      to: "/users",
+      title: "Customers & Addresses",
+      desc: "View store customers, orders, and delivery addresses",
+      to: "/customers",
       icon: Users,
     },
     {
-      title: "Orders Summary",
-      desc: "Track merchant order totals by date range",
-      to: "/orders",
-      icon: BarChart3,
-    },
-    {
       title: "Payment Methods",
-      desc: "Configure central payment gateways & Paymob",
+      desc: "Configure store checkout payment options",
       to: "/payment-methods",
       icon: CreditCard,
+    },
+    {
+      title: "Payment Gateways",
+      desc: "Setup Geidea, Paymob, Kashier, and Fawry",
+      to: "/payment-gateways",
+      icon: Landmark,
     },
   ];
 
@@ -102,14 +105,14 @@ export default function Dashboard() {
         <div className="relative z-10 flex flex-col gap-3 max-w-2xl">
           <div className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5" />
-            WegoStores Super Admin
+            {subdomain ? `Store: ${subdomain}` : "WegoStores Store Admin"}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Control Center Overview
+            Store Control Center
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Monitor merchant tenants, subscription packages, wallet top-ups, and
-            central payment settings in real time.
+            Manage your products, inventory stock, categories, customers,
+            promotions, and payment gateways from one place.
           </p>
         </div>
       </div>
@@ -151,23 +154,23 @@ export default function Dashboard() {
           {quickLinks.map((item) => {
             const Icon = item.icon;
             return (
-              <Link
-                key={item.title}
-                to={item.to}
-                className="group flex items-center justify-between rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:bg-gradient-to-r hover:from-slate-950 hover:to-slate-900 hover:text-white hover:border-slate-800"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors duration-300 group-hover:bg-white/15 group-hover:text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-sm">{item.title}</h3>
-                    <p className="text-xs text-muted-foreground group-hover:text-slate-300 transition-colors">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <Link key={item.title} to={item.to} className="group block">
+                <Card className="rounded-2xl border-border/70 bg-card/90 shadow-sm transition-all duration-200 hover:border-slate-400/50 hover:shadow-md">
+                  <CardContent className="flex items-center gap-4 p-5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-foreground">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold flex items-center gap-1.5">
+                        {item.title}
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
               </Link>
             );
           })}

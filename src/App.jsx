@@ -1,112 +1,171 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
-
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
-
-// Pages folders visible in src/pages
-import Addresses from "@/pages/addresses/AddressesList";
-import Addresses from "@/pages/addresses/AddressForm";
-import Admins from "@/pages/admins/AdminForm";
-import Admins from "@/pages/admins/AdminsList";
-import Attributes from "@/pages/attributes/AttributeForm";
-import Attributes from "@/pages/attributes/AttributesList";
-import Brands from "@/pages/brands/BrandsList";
-import Brands from "@/pages/brands/BrandForm";
-import Categories from "@/pages/categories/CategoriesList";
-import Categories from "@/pages/categories/CategoryForm";
-import Cities from "@/pages/cities/CitiesList";
-import Cities from "@/pages/cities/CityForm";
-import Customers from "@/pages/customers/CustomerForm";
-import Customers from "@/pages/customers/CustomersList";
-import Languages from "@/pages/languages/LanguageForm";
-import Languages from "@/pages/languages/LanguagesList";
-import Products from "@/pages/products";
-import Roles from "@/pages/roles";
-import Staff from "@/pages/staff";
-import Zones from "@/pages/zones";
-import Store from "@/pages/store";
+import ModulesHome from "@/pages/ModulesHome";
+import OrdersList from "@/pages/orders/OrdersList";
+import OrderDetail from "@/pages/orders/OrderDetail";
+import AdminsList from "@/pages/admins/AdminsList";
+import AdminForm from "@/pages/admins/AdminForm";
+import RolesList from "@/pages/roles/RolesList";
+import RoleForm from "@/pages/roles/RoleForm";
+import StaffList from "@/pages/staff/StaffList";
+import StaffForm from "@/pages/staff/StaffForm";
+import LanguagesList from "@/pages/languages/LanguagesList";
+import LanguageForm from "@/pages/languages/LanguageForm";
+import CustomersList from "@/pages/customers/CustomersList";
+import CustomerForm from "@/pages/customers/CustomerForm";
+import AddressesList from "@/pages/addresses/AddressesList";
+import AddressForm from "@/pages/addresses/AddressForm";
+import CitiesList from "@/pages/cities/CitiesList";
+import CityForm from "@/pages/cities/CityForm";
+import ZonesList from "@/pages/zones/ZonesList";
+import ZoneForm from "@/pages/zones/ZoneForm";
+import CategoriesList from "@/pages/categories/CategoriesList";
+import CategoryForm from "@/pages/categories/CategoryForm";
+import BrandsList from "@/pages/brands/BrandsList";
+import BrandForm from "@/pages/brands/BrandForm";
+import AttributesList from "@/pages/attributes/AttributesList";
+import AttributeForm from "@/pages/attributes/AttributeForm";
+import ProductsList from "@/pages/products/ProductsList";
+import ProductForm from "@/pages/products/ProductForm";
+import TaxesList from "@/pages/taxes/TaxesList";
+import TaxForm from "@/pages/taxes/TaxForm";
+import DiscountsList from "@/pages/discounts/DiscountsList";
+import DiscountForm from "@/pages/discounts/DiscountForm";
+import FlashDiscountsList from "@/pages/flash-discounts/FlashDiscountsList";
+import FlashDiscountForm from "@/pages/flash-discounts/FlashDiscountForm";
+import WarrantiesList from "@/pages/warranties/WarrantiesList";
+import WarrantyForm from "@/pages/warranties/WarrantyForm";
+import PopupsList from "@/pages/popups/PopupsList";
+import PopupForm from "@/pages/popups/PopupForm";
+import PaymentMethodsList from "@/pages/payment-methods/PaymentMethodsList";
+import PaymentMethodForm from "@/pages/payment-methods/PaymentMethodForm";
+import PaymentGateways from "@/pages/payment-gateways/PaymentGateways";
+import UpgradePackage from "@/pages/UpgradePackage";
+import ThemesSettings from "@/pages/themes/ThemesSettings";
+import SectionsPage from "@/pages/sections/SectionsPage";
 
 function App() {
   return (
     <Routes>
-      {/* Public Routes */}
       <Route path="/login" element={<Login />} />
 
-      {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
+        <Route path="/upgrade" element={<UpgradePackage />} />
+
         <Route element={<Layout />}>
+          <Route path="/home" element={<ModulesHome />} />
           <Route path="/" element={<Dashboard />} />
 
-          {/* Addresses */}
-          <Route path="/addresses" element={<Addresses />} />
-          <Route path="/addresses/add" element={<Addresses />} />
-          <Route path="/addresses/edit/:id" element={<Addresses />} />
-
           {/* Admins */}
-          <Route path="/admins" element={<Admins />} />
-          <Route path="/admins/add" element={<Admins />} />
-          <Route path="/admins/edit/:id" element={<Admins />} />
+          <Route path="/admins" element={<AdminsList />} />
+          <Route path="/admins/add" element={<AdminForm />} />
+          <Route path="/admins/edit/:id" element={<AdminForm />} />
 
-          {/* Attributes */}
-          <Route path="/attributes" element={<Attributes />} />
-          <Route path="/attributes/add" element={<Attributes />} />
-          <Route path="/attributes/edit/:id" element={<Attributes />} />
-
-          {/* Brands */}
-          <Route path="/brands" element={<Brands />} />
-          <Route path="/brands/add" element={<Brands />} />
-          <Route path="/brands/edit/:id" element={<Brands />} />
-
-          {/* Categories */}
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/categories/add" element={<Categories />} />
-          <Route path="/categories/edit/:id" element={<Categories />} />
-
-          {/* Cities */}
-          <Route path="/cities" element={<Cities />} />
-          <Route path="/cities/add" element={<Cities />} />
-          <Route path="/cities/edit/:id" element={<Cities />} />
-
-          {/* Customers */}
-          <Route path="/customers" element={<Customers />} />
-          <Route path="/customers/add" element={<Customers />} />
-          <Route path="/customers/edit/:id" element={<Customers />} />
-
-          {/* Languages */}
-          <Route path="/languages" element={<Languages />} />
-          <Route path="/languages/add" element={<Languages />} />
-          <Route path="/languages/edit/:id" element={<Languages />} />
-
-          {/* Products */}
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/add" element={<Products />} />
-          <Route path="/products/edit/:id" element={<Products />} />
-
-          {/* Roles */}
-          <Route path="/roles" element={<Roles />} />
-          <Route path="/roles/add" element={<Roles />} />
-          <Route path="/roles/edit/:id" element={<Roles />} />
+          {/* Roles & Permissions */}
+          <Route path="/roles" element={<RolesList />} />
+          <Route path="/roles/add" element={<RoleForm />} />
+          <Route path="/roles/edit/:id" element={<RoleForm />} />
 
           {/* Staff */}
-          <Route path="/staff" element={<Staff />} />
-          <Route path="/staff/add" element={<Staff />} />
-          <Route path="/staff/edit/:id" element={<Staff />} />
+          <Route path="/staff" element={<StaffList />} />
+          <Route path="/staff/add" element={<StaffForm />} />
+          <Route path="/staff/edit/:id" element={<StaffForm />} />
+
+          {/* Languages */}
+          <Route path="/languages" element={<LanguagesList />} />
+          <Route path="/languages/add" element={<LanguageForm />} />
+          <Route path="/languages/edit/:id" element={<LanguageForm />} />
+
+          {/* Customers */}
+          <Route path="/customers" element={<CustomersList />} />
+          <Route path="/customers/add" element={<CustomerForm />} />
+          <Route path="/customers/edit/:id" element={<CustomerForm />} />
+
+          {/* Addresses */}
+          <Route path="/addresses" element={<AddressesList />} />
+          <Route path="/addresses/add" element={<AddressForm />} />
+          <Route path="/addresses/edit/:id" element={<AddressForm />} />
+
+          {/* Cities */}
+          <Route path="/cities" element={<CitiesList />} />
+          <Route path="/cities/add" element={<CityForm />} />
+          <Route path="/cities/edit/:id" element={<CityForm />} />
 
           {/* Zones */}
-          <Route path="/zones" element={<Zones />} />
-          <Route path="/zones/add" element={<Zones />} />
-          <Route path="/zones/edit/:id" element={<Zones />} />
+          <Route path="/zones" element={<ZonesList />} />
+          <Route path="/zones/add" element={<ZoneForm />} />
+          <Route path="/zones/edit/:id" element={<ZoneForm />} />
 
-          {/* Store */}
-          <Route path="/store" element={<Store />} />
-          <Route path="/store/add" element={<Store />} />
-          <Route path="/store/edit/:id" element={<Store />} />
+          {/* Categories */}
+          <Route path="/categories" element={<CategoriesList />} />
+          <Route path="/categories/add" element={<CategoryForm />} />
+          <Route path="/categories/edit/:id" element={<CategoryForm />} />
+
+          {/* Brands */}
+          <Route path="/brands" element={<BrandsList />} />
+          <Route path="/brands/add" element={<BrandForm />} />
+          <Route path="/brands/edit/:id" element={<BrandForm />} />
+
+          {/* Attributes */}
+          <Route path="/attributes" element={<AttributesList />} />
+          <Route path="/attributes/add" element={<AttributeForm />} />
+          <Route path="/attributes/edit/:id" element={<AttributeForm />} />
+
+          {/* Products */}
+          <Route path="/products" element={<ProductsList />} />
+          <Route path="/products/add" element={<ProductForm />} />
+          <Route path="/products/edit/:id" element={<ProductForm />} />
+
+          {/* Taxes */}
+          <Route path="/taxes" element={<TaxesList />} />
+          <Route path="/taxes/add" element={<TaxForm />} />
+          <Route path="/taxes/edit/:id" element={<TaxForm />} />
+
+          {/* Discounts */}
+          <Route path="/discounts" element={<DiscountsList />} />
+          <Route path="/discounts/add" element={<DiscountForm />} />
+          <Route path="/discounts/edit/:id" element={<DiscountForm />} />
+
+          {/* Flash Discounts */}
+          <Route path="/flash-discounts" element={<FlashDiscountsList />} />
+          <Route path="/flash-discounts/add" element={<FlashDiscountForm />} />
+          <Route path="/flash-discounts/edit/:id" element={<FlashDiscountForm />} />
+
+          {/* Warranties */}
+          <Route path="/warranties" element={<WarrantiesList />} />
+          <Route path="/warranties/add" element={<WarrantyForm />} />
+          <Route path="/warranties/edit/:id" element={<WarrantyForm />} />
+
+          {/* Popups */}
+          <Route path="/popups" element={<PopupsList />} />
+          <Route path="/popups/add" element={<PopupForm />} />
+          <Route path="/popups/edit/:id" element={<PopupForm />} />
+
+          {/* Payment Methods */}
+          <Route path="/payment-methods" element={<PaymentMethodsList />} />
+          <Route path="/payment-methods/add" element={<PaymentMethodForm />} />
+          <Route path="/payment-methods/edit/:id" element={<PaymentMethodForm />} />
+
+          {/* Payment Gateways */}
+          <Route path="/payment-gateways" element={<PaymentGateways />} />
+          <Route path="/themes" element={<ThemesSettings />} />
+          <Route path="/sections" element={<SectionsPage />} />
+
+          {/* Orders */}
+          <Route path="/orders" element={<OrdersList />} />
+          <Route path="/orders/pending" element={<OrdersList />} />
+          <Route path="/orders/accepted" element={<OrdersList />} />
+          <Route path="/orders/rejected" element={<OrdersList />} />
+          <Route path="/orders/cancelled" element={<OrdersList />} />
+          <Route path="/orders/returned" element={<OrdersList />} />
+          <Route path="/orders/:id" element={<OrderDetail />} />
+
         </Route>
       </Route>
 
-      {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

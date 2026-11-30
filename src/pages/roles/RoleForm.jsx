@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Plus, Trash2, Save, Loader2 } from "lucide-react";
+import { Save, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,22 +53,25 @@ export default function RoleForm() {
   const rawRole = initialFromState || data?.data?.role;
 
   const [name, setName] = useState("");
-  const [permissions, setPermissions] = useState([
-    { permission: "products", actions: ["view"] },
-  ]);
+  const [searchQuery, setSearchQuery] = useState("");
+  // خريطة: { [moduleName]: { id?: string, actions: string[] } }
+  const [permissionsMap, setPermissionsMap] = useState({});
 
   useEffect(() => {
     if (rawRole) {
       setName(rawRole.name || "");
-      setPermissions(
-        Array.isArray(rawRole.permissions) && rawRole.permissions.length > 0
-          ? rawRole.permissions.map((p) => ({
-              id: p.id,
-              permission: p.permission,
+      const nextMap = {};
+      if (Array.isArray(rawRole.permissions)) {
+        rawRole.permissions.forEach((p) => {
+          if (p?.permission) {
+            nextMap[p.permission] = {
+              ...(p.id ? { id: p.id } : {}),
               actions: Array.isArray(p.actions) ? p.actions : [],
-            }))
-          : []
-      );
+            };
+          }
+        });
+      }
+      setPermissionsMap(nextMap);
     }
   }, [rawRole]);
 
@@ -76,35 +79,88 @@ export default function RoleForm() {
     url: id ? `/sub_admin/roles/${id}` : "/sub_admin/roles",
     method: id ? "PUT" : "POST",
     invalidateKeys: ["roles", ["role", id]],
-    successMessage: id ? "Role updated successfully" : "Role created successfully",
+    successMessage: id
+      ? "Role updated successfully"
+      : "Role created successfully",
     onSuccess: () => navigate("/roles"),
   });
 
-  const addPermissionRow = () => {
-    setPermissions((prev) => [...prev, { permission: "", actions: ["view"] }]);
-  };
-
-  const removePermissionRow = (index) => {
-    setPermissions((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const updatePermissionName = (index, val) => {
-    setPermissions((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, permission: val } : item))
+  const allModules = useMemo(() => {
+    const extraModules = Object.keys(permissionsMap).filter(
+      (m) => !SUGGESTED_MODULES.includes(m)
     );
+    return [...SUGGESTED_MODULES, ...extraModules];
+  }, [permissionsMap]);
+
+  const filteredModules = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return allModules;
+    return allModules.filter((m) => m.toLowerCase().includes(q));
+  }, [allModules, searchQuery]);
+
+  const allSelected = useMemo(() => {
+    if (filteredModules.length === 0) return false;
+    return filteredModules.every(
+      (mod) =>
+        AVAILABLE_ACTIONS.every((act) =>
+          (permissionsMap[mod]?.actions || []).includes(act)
+        )
+    );
+  }, [filteredModules, permissionsMap]);
+
+  const toggleSelectAll = () => {
+    setPermissionsMap((prev) => {
+      const next = { ...prev };
+      if (allSelected) {
+        filteredModules.forEach((mod) => {
+          next[mod] = {
+            ...(next[mod]?.id ? { id: next[mod].id } : {}),
+            actions: [],
+          };
+        });
+      } else {
+        filteredModules.forEach((mod) => {
+          next[mod] = {
+            ...(next[mod]?.id ? { id: next[mod].id } : {}),
+            actions: [...AVAILABLE_ACTIONS],
+          };
+        });
+      }
+      return next;
+    });
   };
 
-  const toggleAction = (index, action) => {
-    setPermissions((prev) =>
-      prev.map((item, i) => {
-        if (i !== index) return item;
-        const exists = item.actions.includes(action);
-        const nextActions = exists
-          ? item.actions.filter((a) => a !== action)
-          : [...item.actions, action];
-        return { ...item, actions: nextActions };
-      })
-    );
+  const toggleModuleAll = (mod) => {
+    setPermissionsMap((prev) => {
+      const currentActions = prev[mod]?.actions || [];
+      const isAllChecked = AVAILABLE_ACTIONS.every((a) =>
+        currentActions.includes(a)
+      );
+      return {
+        ...prev,
+        [mod]: {
+          ...(prev[mod]?.id ? { id: prev[mod].id } : {}),
+          actions: isAllChecked ? [] : [...AVAILABLE_ACTIONS],
+        },
+      };
+    });
+  };
+
+  const toggleAction = (mod, action) => {
+    setPermissionsMap((prev) => {
+      const currentActions = prev[mod]?.actions || [];
+      const exists = currentActions.includes(action);
+      const nextActions = exists
+        ? currentActions.filter((a) => a !== action)
+        : [...currentActions, action];
+      return {
+        ...prev,
+        [mod]: {
+          ...(prev[mod]?.id ? { id: prev[mod].id } : {}),
+          actions: nextActions,
+        },
+      };
+    });
   };
 
   const handleSubmit = (e) => {
@@ -114,12 +170,12 @@ export default function RoleForm() {
       return;
     }
 
-    const validPerms = permissions
-      .filter((p) => p.permission.trim() && p.actions.length > 0)
-      .map((p) => ({
-        ...(p.id ? { id: p.id } : {}),
-        permission: p.permission.trim(),
-        actions: p.actions,
+    const validPerms = Object.entries(permissionsMap)
+      .filter(([, cfg]) => Array.isArray(cfg?.actions) && cfg.actions.length > 0)
+      .map(([mod, cfg]) => ({
+        ...(cfg.id ? { id: cfg.id } : {}),
+        permission: mod.trim(),
+        actions: cfg.actions,
       }));
 
     mutation.mutate({
@@ -129,18 +185,20 @@ export default function RoleForm() {
   };
 
   return (
-    <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg">
-      <CardHeader className="border-b border-border/50">
+    <Card className="max-w-full rounded-2xl border-border/70 shadow-sm">
+      <CardHeader className="border-b border-border/50 pb-4">
         <CardTitle className="text-2xl font-bold">
           {id ? "Edit Role" : "Add Role"}
         </CardTitle>
         <CardDescription>
-          Define role name and assign module permissions with allowed actions.
+          Please fill the following data, the marked fields are required.
         </CardDescription>
       </CardHeader>
+
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
+          {/* Role Name */}
+          <div className="space-y-2 max-w-md">
             <Label htmlFor="role-name">
               Role Name <span className="text-destructive">*</span>
             </Label>
@@ -148,78 +206,102 @@ export default function RoleForm() {
               id="role-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Manager / Editor"
+              placeholder="e.g. Store Manager"
               required
             />
           </div>
 
+          {/* Search Modules */}
+          <div className="relative">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search modules..."
+              className="pl-9"
+            />
+          </div>
+
+          {/* Select All */}
+          <div className="flex items-center gap-2.5 pt-1">
+            <input
+              id="select-all-modules"
+              type="checkbox"
+              checked={allSelected}
+              onChange={toggleSelectAll}
+              className="h-4 w-4 rounded border-input accent-primary cursor-pointer"
+            />
+            <label
+              htmlFor="select-all-modules"
+              className="text-sm font-semibold cursor-pointer select-none"
+            >
+              Select All
+            </label>
+          </div>
+
+          {/* Modules Cards */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">Permissions</Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addPermissionRow}
-              >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Add Permission
-              </Button>
-            </div>
+            {filteredModules.map((mod) => {
+              const currentActions = permissionsMap[mod]?.actions || [];
+              const isModuleAllChecked = AVAILABLE_ACTIONS.every((a) =>
+                currentActions.includes(a)
+              );
 
-            <datalist id="permission-modules">
-              {SUGGESTED_MODULES.map((m) => (
-                <option key={m} value={m} />
-              ))}
-            </datalist>
-
-            <div className="space-y-3">
-              {permissions.map((item, idx) => (
+              return (
                 <div
-                  key={idx}
-                  className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border bg-muted/20"
+                  key={mod}
+                  className="rounded-xl border border-border/70 bg-background p-5 space-y-4"
                 >
-                  <div className="flex-1">
-                    <Input
-                      list="permission-modules"
-                      value={item.permission}
-                      onChange={(e) => updatePermissionName(idx, e.target.value)}
-                      placeholder="Module (e.g. products, orders)"
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      id={`mod-${mod}`}
+                      type="checkbox"
+                      checked={isModuleAllChecked}
+                      onChange={() => toggleModuleAll(mod)}
+                      className="h-4 w-4 rounded border-input accent-primary cursor-pointer"
                     />
+                    <label
+                      htmlFor={`mod-${mod}`}
+                      className="text-sm font-semibold cursor-pointer select-none"
+                    >
+                      {mod}
+                    </label>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 pl-6 max-w-2xl">
                     {AVAILABLE_ACTIONS.map((action) => {
-                      const active = item.actions.includes(action);
+                      const checked = currentActions.includes(action);
                       return (
-                        <button
-                          key={action}
-                          type="button"
-                          onClick={() => toggleAction(idx, action)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer capitalize ${
-                            active
-                              ? "bg-primary text-primary-foreground border-primary"
-                              : "bg-background text-muted-foreground hover:bg-accent"
-                          }`}
-                        >
-                          {action}
-                        </button>
+                        <div key={action} className="flex items-center gap-2.5">
+                          <input
+                            id={`perm-${mod}-${action}`}
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleAction(mod, action)}
+                            className="h-4 w-4 rounded border-input accent-primary cursor-pointer"
+                          />
+                          <label
+                            htmlFor={`perm-${mod}-${action}`}
+                            className="text-sm text-muted-foreground cursor-pointer select-none"
+                          >
+                            {action}
+                          </label>
+                        </div>
                       );
                     })}
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="text-destructive hover:text-destructive shrink-0"
-                    onClick={() => removePermissionRow(idx)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
                 </div>
-              ))}
-            </div>
+              );
+            })}
+
+            {filteredModules.length === 0 && (
+              <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                No matching modules found.
+              </div>
+            )}
           </div>
 
+          {/* Bottom Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t">
             <Button
               type="button"
@@ -234,7 +316,7 @@ export default function RoleForm() {
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              Save Role
+              Save
             </Button>
           </div>
         </form>

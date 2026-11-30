@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GenericDataTable from "@/components/GenericDataTable";
+import EditableImageCell from "@/components/EditableImageCell";
 import { useGet } from "@/hooks/useGet";
 
 export default function CustomersList() {
@@ -25,18 +26,17 @@ export default function CustomersList() {
     {
       accessorKey: "image",
       header: "Avatar",
-      cell: ({ row }) =>
-        row.original.image ? (
-          <img
-            src={row.original.image}
-            alt={row.original.name}
-            className="h-9 w-9 rounded-full object-cover border"
-          />
-        ) : (
-          <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-xs font-semibold">
-            {row.original.name?.[0]?.toUpperCase() || "?"}
-          </div>
-        ),
+      cell: ({ row }) => (
+        <EditableImageCell
+          src={row.original.image}
+          alt={row.original.name}
+          editUrl={`/sub_admin/customers/${row.original.id}`}
+          fieldName="image"
+          queryKey="customers"
+          className="rounded-full"
+          fallbackText={row.original.name?.[0]?.toUpperCase() || "?"}
+        />
+      ),
     },
     { accessorKey: "name", header: "Name" },
     { accessorKey: "email", header: "Email" },

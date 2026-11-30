@@ -18,12 +18,12 @@ export default function CityForm() {
   const initialData = rawCity
     ? {
         ...rawCity,
-        name_en: Array.isArray(rawCity.name) ? rawCity.name[0] || "" : rawCity.name || "",
-        name_ar: Array.isArray(rawCity.name) ? rawCity.name[1] || "" : "",
+        name_en: Array.isArray(rawCity.name?.en) ? rawCity.name?.en[0] || "" : rawCity.name?.en || "",
+        name_ar: Array.isArray(rawCity.name?.ar) ? rawCity.name?.ar[0] || "" : rawCity.name?.ar || "",
       }
     : undefined;
 
-  const fields = [
+  const fields = [  
     {
       name: "name_en",
       label: "City Name (Primary / EN)",

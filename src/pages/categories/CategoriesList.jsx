@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import GenericDataTable from "@/components/GenericDataTable";
+import EditableImageCell from "@/components/EditableImageCell";
 import { useGet } from "@/hooks/useGet";
 
 export default function CategoriesList() {
@@ -23,16 +24,15 @@ export default function CategoriesList() {
     {
       accessorKey: "icon",
       header: "Icon",
-      cell: ({ row }) =>
-        row.original.icon ? (
-          <img
-            src={row.original.icon}
-            alt={row.original.name}
-            className="h-9 w-9 rounded-lg object-cover border"
-          />
-        ) : (
-          <span className="text-muted-foreground text-xs">—</span>
-        ),
+      cell: ({ row }) => (
+        <EditableImageCell
+          src={row.original.icon}
+          alt={row.original.name}
+          editUrl={`/sub_admin/categories/${row.original.id}`}
+          fieldName="icon"
+          queryKey="categories"
+        />
+      ),
     },
     {
       accessorKey: "name",

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -12,17 +12,69 @@ import {
   SidebarMenuButton,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChevronDown, ChevronRight, HelpCircle, Store } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  HelpCircle,
+  Store,
+  LayoutGrid,
+} from "lucide-react";
 import { adminNavItems } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { useGet } from "@/hooks/useGet";
+
+// مجموعات الموديولات: لو المستخدم دخل أي مسار جوه مجموعة، يظهر عناصر المجموعة دي فقط
+const MODULE_GROUPS = [
+  ["/products", "/categories", "/brands", "/attributes", "/warranties"],
+  ["/customers", "/addresses"],
+  ["/cities", "/zones"],
+  ["/taxes", "/discounts", "/flash-discounts", "/popups"],
+  ["/payment-methods", "/payment-gateways"],
+  ["/themes", "/sections"],
+  ["/admins", "/roles"],
+];
 
 export function AppSidebar({ side = "left", items = adminNavItems }) {
   const { open } = useSidebar();
   const location = useLocation();
   const [openMenus, setOpenMenus] = useState([]);
+  const { data: orderCountsData, isLoading: orderCountsLoading, isError: orderCountsError } =
+    useGet({
+      key: ["order-counts"],
+      url: "/sub_admin/orders/counts",
+      params: { lang: "en" },
+    });
+  const orderCounts = orderCountsData?.data?.counts || {};
+
+  const visibleItems = useMemo(() => {
+    const pathname = location.pathname;
+    const matchedGroup = MODULE_GROUPS.find((group) =>
+      group.some(
+        (route) => pathname === route || pathname.startsWith(`${route}/`)
+      )
+    );
+
+    if (matchedGroup) {
+      const groupedItems = items.filter((item) =>
+        matchedGroup.includes(item.url)
+      );
+      if (groupedItems.length > 0) return groupedItems;
+    }
+
+    const currentItem = items.find((item) => {
+      if (item.url === "/") return pathname === "/";
+      return (
+        pathname === item.url ||
+        pathname.startsWith(`${item.url}/`) ||
+        item.subItems?.some((sub) => pathname.startsWith(sub.url))
+      );
+    });
+
+    return currentItem ? [currentItem] : items;
+  }, [location.pathname, items]);
 
   useEffect(() => {
-    const activeParentMenu = items.find(
+    const activeParentMenu = visibleItems.find(
       (item) =>
         item.subItems?.some((subItem) =>
           location.pathname.startsWith(subItem.url)
@@ -37,7 +89,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
           : [...prev, activeParentMenu.title]
       );
     }
-  }, [location.pathname, items]);
+  }, [location.pathname, visibleItems]);
 
   const toggleMenu = (title, e) => {
     e?.stopPropagation();
@@ -53,11 +105,11 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
       side={side}
       variant="sidebar"
       collapsible="icon"
-      className="border-r border-slate-800/80 bg-gradient-to-b from-slate-950 via-zinc-950 to-slate-900 text-slate-100"
+      className="border-r border-zinc-800 bg-zinc-950 text-zinc-100"
     >
-      <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-slate-950/60">
-        <Link to="/" className="group flex items-center gap-3 px-2">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-800 to-black border border-white/15 text-white shadow-lg transition-transform duration-300 group-hover:scale-105">
+      <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-zinc-950">
+        <Link to="/home" className="group flex items-center gap-3 px-2">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-white/15 text-white shadow transition-transform duration-200 group-hover:scale-105">
             <Store className="h-5 w-5" />
           </div>
           {open && (
@@ -65,19 +117,39 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
               <span className="text-lg font-black tracking-tight leading-none text-white">
                 WegoStores
               </span>
-              <span className="text-[11px] font-medium text-slate-400 mt-1">
-                Super Admin
+              <span className="text-[11px] font-medium text-zinc-400 mt-1">
+                Store Admin
               </span>
             </div>
           )}
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="pt-4 bg-gradient-to-b from-slate-950 via-zinc-950 to-slate-900">
+      <SidebarContent className="pt-4 bg-zinc-950">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="space-y-1.5 px-2.5">
-              {items.map((item) => {
+              {/* رابط سريع للرجوع لقائمة كل الموديولات */}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="All Modules">
+                  <Link
+                    to="/home"
+                    className={cn(
+                      "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none text-zinc-400 hover:bg-white/10 hover:text-white",
+                      open ? "justify-start" : "justify-center"
+                    )}
+                  >
+                    <LayoutGrid size={18} className="shrink-0" />
+                    {open && (
+                      <span className="text-sm font-medium truncate">
+                        All Modules
+                      </span>
+                    )}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              {visibleItems.map((item) => {
                 const IconComponent = item.icon;
                 const hasSubItems = item.subItems?.length > 0;
                 const isOpen = openMenus.includes(item.title);
@@ -105,8 +177,8 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                             "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none",
                             open ? "justify-start" : "justify-center",
                             isActive
-                              ? "bg-gradient-to-r from-white/18 via-white/12 to-white/5 text-white font-semibold border border-white/15 shadow-md shadow-black/25"
-                              : "text-slate-400 hover:bg-white/8 hover:text-white hover:translate-x-1"
+                              ? "bg-white/15 text-white font-semibold border border-white/15 shadow-sm"
+                              : "text-zinc-400 hover:bg-white/8 hover:text-white"
                           )}
                         >
                           {IconComponent ? (
@@ -114,7 +186,9 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                               size={19}
                               className={cn(
                                 "shrink-0 transition-transform duration-200 group-hover:scale-110",
-                                isActive ? "text-white" : "text-slate-400 group-hover:text-white"
+                                isActive
+                                  ? "text-white"
+                                  : "text-zinc-400 group-hover:text-white"
                               )}
                             />
                           ) : (
@@ -149,10 +223,20 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                     {hasSubItems && isOpen && open && (
                       <div className="ml-6 mt-1 space-y-1 border-l border-white/10 pl-2">
                         {item.subItems.map((subItem) => {
-                          const isSubActive =
-                            location.pathname === subItem.url ||
-                            location.pathname.startsWith(`${subItem.url}/`);
+                          const isOrderSubItem =
+                            subItem.orderStatus !== undefined;
+                          const isSubActive = isOrderSubItem
+                            ? location.pathname === subItem.url
+                            : location.pathname === subItem.url ||
+                              location.pathname.startsWith(`${subItem.url}/`);
                           const SubIcon = subItem.icon;
+                          const count =
+                            subItem.countKey === "all"
+                              ? Object.values(orderCounts).reduce(
+                                  (total, value) => total + (Number(value) || 0),
+                                  0
+                                )
+                              : Number(orderCounts[subItem.countKey]) || 0;
 
                           return (
                             <SidebarMenuItem key={subItem.title}>
@@ -163,15 +247,31 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                                     "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200",
                                     isSubActive
                                       ? "bg-white/15 text-white font-medium"
-                                      : "text-slate-400 hover:bg-white/8 hover:text-white hover:translate-x-1"
+                                      : "text-zinc-400 hover:bg-white/8 hover:text-white"
                                   )}
                                 >
                                   {SubIcon && (
                                     <SubIcon size={16} className="shrink-0" />
                                   )}
-                                  <span className="truncate">
+                                  <span className="min-w-0 flex-1 truncate">
                                     {subItem.title}
                                   </span>
+                                  {isOrderSubItem && (
+                                    <span
+                                      className="ml-auto min-w-6 rounded-full bg-white/10 px-1.5 py-0.5 text-center text-[11px] tabular-nums text-zinc-300"
+                                      aria-label={
+                                        orderCountsError
+                                          ? `${subItem.title} count unavailable`
+                                          : `${subItem.title}: ${
+                                              orderCountsLoading ? "loading" : count
+                                            }`
+                                      }
+                                    >
+                                      {orderCountsLoading || orderCountsError
+                                        ? "—"
+                                        : count}
+                                    </span>
+                                  )}
                                 </Link>
                               </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -187,9 +287,10 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-3 border-t border-white/10 bg-slate-950/80 text-center text-[11px] text-slate-500">
+      <SidebarFooter className="p-3 border-t border-white/10 bg-zinc-950 text-center text-[11px] text-zinc-500">
         {open && "WegoStores Admin v1.0"}
       </SidebarFooter>
     </Sidebar>
   );
 }
+

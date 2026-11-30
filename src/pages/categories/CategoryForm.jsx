@@ -90,7 +90,6 @@ export default function CategoryForm() {
       method={id ? "PUT" : "POST"}
       fields={fields}
       initialData={initialData}
-      useFormData
       transformPayload={(values) => {
         const nameObj = { ar: values.name_ar };
         if (values.name_en?.trim()) nameObj.en = values.name_en.trim();
@@ -104,9 +103,9 @@ export default function CategoryForm() {
         };
 
         if (values.category_id) payload.category_id = values.category_id;
-        if (values.icon instanceof File) payload.icon = values.icon;
-        if (values.banner instanceof File) payload.banner = values.banner;
-        if (values.cover_image instanceof File) payload.cover_image = values.cover_image;
+        if (values.icon instanceof File || (typeof values.icon === "string" && values.icon.trim())) payload.icon = values.icon;
+        if (values.banner instanceof File || (typeof values.banner === "string" && values.banner.trim())) payload.banner = values.banner;
+        if (values.cover_image instanceof File || (typeof values.cover_image === "string" && values.cover_image.trim())) payload.cover_image = values.cover_image;
 
         return payload;
       }}

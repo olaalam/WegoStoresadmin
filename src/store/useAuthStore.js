@@ -7,8 +7,10 @@ export const useAuthStore = create(
       user: null,
       token: localStorage.getItem("token") || null,
       subdomain: localStorage.getItem("subdomain") || "",
+      upgrade: false,
+      blockedToUpgrade: false,
 
-      setAuth: (user, token, subdomain) => {
+      setAuth: (user, token, subdomain, upgrade = false, blockedToUpgrade = false) => {
         if (token) localStorage.setItem("token", token);
         if (subdomain !== undefined) {
           localStorage.setItem("subdomain", subdomain);
@@ -17,8 +19,16 @@ export const useAuthStore = create(
           user,
           token,
           subdomain: subdomain !== undefined ? subdomain : state.subdomain,
+          upgrade: Boolean(upgrade),
+          blockedToUpgrade: Boolean(blockedToUpgrade),
         }));
       },
+
+      setUpgradeStatus: (upgrade, blockedToUpgrade) =>
+        set({
+          upgrade: Boolean(upgrade),
+          blockedToUpgrade: Boolean(blockedToUpgrade),
+        }),
 
       setSubdomain: (subdomain) => {
         localStorage.setItem("subdomain", subdomain);
@@ -27,7 +37,12 @@ export const useAuthStore = create(
 
       setLogout: () => {
         localStorage.removeItem("token");
-        set({ user: null, token: null });
+        set({
+          user: null,
+          token: null,
+          upgrade: false,
+          blockedToUpgrade: false,
+        });
       },
     }),
     { name: "wego-auth-storage" }

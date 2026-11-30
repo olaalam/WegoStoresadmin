@@ -1,12 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Plus, Trash2, Save, Loader2, Upload } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Save,
+  Loader2,
+  Upload,
+  X,
+  Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -27,11 +34,21 @@ import api, { extractApiError } from "@/lib/axios";
 
 const NONE = "__none__";
 
+const TABS = [
+  { id: "basic", label: "Basic Info" },
+  { id: "details", label: "Details" },
+  { id: "pricing", label: "Pricing & Stock" },
+  { id: "variants", label: "Variants" },
+  { id: "media", label: "Images & Gallery" },
+];
+
 export default function ProductForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const initialFromState = location.state?.item;
+
+  const [activeTab, setActiveTab] = useState("basic");
 
   const { data } = useGet({
     key: ["product", id],
@@ -53,6 +70,17 @@ export default function ProductForm() {
   const attributes = attrsRes?.data?.attributes || [];
   const rawProduct = initialFromState || data?.data?.product;
 
+  // خريطة سريعة لمعرفة كل valueId يتبع أي attributeId
+  const valueToAttrMap = useMemo(() => {
+    const map = {};
+    attributes.forEach((attr) => {
+      (attr.values || []).forEach((val) => {
+        map[val.id] = attr.id;
+      });
+    });
+    return map;
+  }, [attributes]);
+
   const [form, setForm] = useState({
     name_ar: "",
     name_en: "",
@@ -66,6 +94,7 @@ export default function ProductForm() {
     tax_id: "",
     warrantly_id: "",
     warrantly_note: "",
+    price: 0,
     stock: 0,
     shipping_days: 0,
     today_deal: false,
@@ -76,7 +105,9 @@ export default function ProductForm() {
   const [mainImageFile, setMainImageFile] = useState(null);
   const [mainImagePreview, setMainImagePreview] = useState("");
   const [existingGallery, setExistingGallery] = useState([]);
-  const [galleryFiles, setGalleryFiles] = useState([]);
+  // كل عنصر: { file, preview }
+  const [galleryItems, setGalleryItems] = useState([]);
+  // كل variant يحتوي على selections: { [attrId]: valueId } و imagePreview و uploading و generatingSku
   const [variants, setVariants] = useState([]);
 
   useEffect(() => {
@@ -97,6 +128,7 @@ export default function ProductForm() {
         warrantly_id:
           rawProduct.warranty?.id || rawProduct.warrantly_id || "",
         warrantly_note: rawProduct.warrantly_note || "",
+        price: rawProduct.price ?? 0,
         stock: rawProduct.stock ?? 0,
         shipping_days: rawProduct.shipping_days ?? 0,
         today_deal: Boolean(rawProduct.today_deal),
@@ -110,17 +142,35 @@ export default function ProductForm() {
       );
       setVariants(
         Array.isArray(rawProduct.variants)
-          ? rawProduct.variants.map((v) => ({
-              value_ids: Array.isArray(v.value_ids) ? v.value_ids : [],
-              sku: v.sku || "",
-              quantity: v.quantity ?? 1,
-              price: v.price ?? 0,
-              image: v.image || "",
-            }))
+          ? rawProduct.variants.map((v) => {
+              const selections = {};
+              (Array.isArray(v.value_ids) ? v.value_ids : []).forEach(
+                (valId) => {
+                  const attrId = valueToAttrMap[valId];
+                  if (attrId) {
+                    selections[attrId] = valId;
+                  }
+                }
+              );
+              return {
+                selections,
+                extraValueIds: (Array.isArray(v.value_ids)
+                  ? v.value_ids
+                  : []
+                ).filter((valId) => !valueToAttrMap[valId]),
+                sku: v.sku || "",
+                quantity: v.quantity ?? 1,
+                price: v.price ?? 0,
+                image: v.image || "",
+                imagePreview: v.image || "",
+                uploading: false,
+                generatingSku: false,
+              };
+            })
           : []
       );
     }
-  }, [rawProduct]);
+  }, [rawProduct, valueToAttrMap]);
 
   const mutation = useMutation({
     url: id ? `/sub_admin/products/${id}` : "/sub_admin/products",
@@ -132,50 +182,174 @@ export default function ProductForm() {
     onSuccess: () => navigate("/products"),
   });
 
-  const handleVariantImageUpload = async (idx, file) => {
+  const handleVariantAttributeChange = (variantIdx, attrId, val) => {
+    setVariants((prev) =>
+      prev.map((v, i) => {
+        if (i !== variantIdx) return v;
+        const nextSelections = { ...v.selections };
+        if (!val || val === NONE) {
+          delete nextSelections[attrId];
+        } else {
+          nextSelections[attrId] = val;
+        }
+        return { ...v, selections: nextSelections };
+      })
+    );
+  };
+
+  const handleVariantImageChange = async (variantIdx, file) => {
     if (!file) return;
+    const localPreview = URL.createObjectURL(file);
+    setVariants((prev) =>
+      prev.map((v, i) =>
+        i === variantIdx
+          ? { ...v, imagePreview: localPreview, uploading: true }
+          : v
+      )
+    );
+
     const fd = new FormData();
     fd.append("image", file);
     try {
       const { data: res } = await api.post("/sub_admin/upload", fd);
-      const url = res?.data?.url;
-      if (url) {
-        setVariants((prev) =>
-          prev.map((v, i) => (i === idx ? { ...v, image: url } : v))
-        );
+      const uploadedUrl =
+        res?.data?.url || res?.data?.image || res?.url || "";
+      setVariants((prev) =>
+        prev.map((v, i) =>
+          i === variantIdx
+            ? {
+                ...v,
+                image: uploadedUrl || v.image,
+                imagePreview: uploadedUrl || localPreview,
+                uploading: false,
+              }
+            : v
+        )
+      );
+      if (uploadedUrl) {
         toast.success("Variant image uploaded");
       }
     } catch (err) {
+      setVariants((prev) =>
+        prev.map((v, i) =>
+          i === variantIdx ? { ...v, uploading: false } : v
+        )
+      );
       toast.error(extractApiError(err, "Failed to upload variant image"));
     }
   };
 
-  const toggleVariantValue = (idx, valueId) => {
-    setVariants((prev) =>
-      prev.map((v, i) => {
-        if (i !== idx) return v;
-        const exists = v.value_ids.includes(valueId);
-        return {
-          ...v,
-          value_ids: exists
-            ? v.value_ids.filter((idItem) => idItem !== valueId)
-            : [...v.value_ids, valueId],
-        };
-      })
+  const getVariantValueIds = (variant) => {
+    const selectedFromAttrs = Object.values(variant.selections || {}).filter(
+      Boolean
     );
+    const extras = Array.isArray(variant.extraValueIds)
+      ? variant.extraValueIds
+      : [];
+    return Array.from(new Set([...selectedFromAttrs, ...extras]));
+  };
+
+  const handleGenerateSku = async (variantIdx) => {
+    const targetVariant = variants[variantIdx];
+    if (!targetVariant) return;
+
+    setVariants((prev) =>
+      prev.map((v, i) => (i === variantIdx ? { ...v, generatingSku: true } : v))
+    );
+
+    const requestBody = {
+      name: form.name_en.trim() || form.name_ar.trim() || undefined,
+      name_ar: form.name_ar.trim() || undefined,
+      name_en: form.name_en.trim() || undefined,
+      category_id: form.category_id || undefined,
+      brand_id: form.brand_id || undefined,
+      value_ids: getVariantValueIds(targetVariant),
+      current_sku: targetVariant.sku || undefined,
+    };
+
+    try {
+      let resData;
+      try {
+        const { data: res } = await api.get(
+          "/sub_admin/products/generate-sku",
+          requestBody
+        );
+        resData = res;
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          const { data: fallbackRes } = await api.get(
+            "/sub_admin/products/generate-sku",
+            requestBody
+          );
+          resData = fallbackRes;
+        } else {
+          throw err;
+        }
+      }
+
+      const generatedSku =
+        resData?.data?.sku ||
+        resData?.sku ||
+        (typeof resData?.data === "string" ? resData.data : "");
+
+      if (!generatedSku) {
+        toast.error("لم يتم استلام كود SKU من الخادم");
+        return;
+      }
+
+      setVariants((prev) =>
+        prev.map((v, i) =>
+          i === variantIdx ? { ...v, sku: generatedSku, generatingSku: false } : v
+        )
+      );
+      toast.success("تم توليد الـ SKU بنجاح");
+    } catch (err) {
+      toast.error(extractApiError(err, "تعذر توليد الـ SKU"));
+    } finally {
+      setVariants((prev) =>
+        prev.map((v, i) =>
+          i === variantIdx ? { ...v, generatingSku: false } : v
+        )
+      );
+    }
+  };
+
+  const handleGallerySelect = (e) => {
+    const chosen = Array.from(e.target.files || []);
+    if (!chosen.length) return;
+    setGalleryItems((prev) => {
+      const remainingSlots = Math.max(0, 10 - prev.length);
+      const added = chosen.slice(0, remainingSlots).map((file) => ({
+        file,
+        preview: URL.createObjectURL(file),
+      }));
+      return [...prev, ...added];
+    });
+    e.target.value = "";
+  };
+
+  const handleRemoveGalleryItem = (index) => {
+    setGalleryItems((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleRemoveExistingGallery = (index) => {
+    setExistingGallery((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.name_ar.trim()) {
+      setActiveTab("basic");
       toast.error("Product Arabic name is required");
       return;
     }
     if (!form.category_id) {
+      setActiveTab("basic");
       toast.error("Category is required");
       return;
     }
     if (!id && !mainImageFile && !mainImagePreview) {
+      setActiveTab("media");
       toast.error("Main product image is required");
       return;
     }
@@ -187,58 +361,69 @@ export default function ProductForm() {
     if (form.desc_ar.trim()) descObj.ar = form.desc_ar.trim();
     if (form.desc_en.trim()) descObj.en = form.desc_en.trim();
 
-    const fd = new FormData();
-    fd.append("name", JSON.stringify(nameObj));
-    if (Object.keys(descObj).length > 0) {
-      fd.append("description", JSON.stringify(descObj));
-    }
-    fd.append("category_id", form.category_id);
-    if (form.sub_category_id) fd.append("sub_category_id", form.sub_category_id);
-    if (form.brand_id) fd.append("brand_id", form.brand_id);
-    if (form.discount_id) fd.append("discount_id", form.discount_id);
-    if (form.flash_discount_id) {
-      fd.append("flash_discount_id", form.flash_discount_id);
-    }
-    if (form.tax_id) fd.append("tax_id", form.tax_id);
-    if (form.warrantly_id) fd.append("warrantly_id", form.warrantly_id);
-    if (form.warrantly_note.trim()) {
-      fd.append("warrantly_note", form.warrantly_note.trim());
-    }
-
-    fd.append("stock", String(Number(form.stock || 0)));
-    fd.append("shipping_days", String(Number(form.shipping_days || 0)));
-    fd.append("today_deal", String(form.today_deal));
-    fd.append("free_shipping", String(form.free_shipping));
-    fd.append("published", String(form.published));
-
-    if (mainImageFile) {
-      fd.append("image", mainImageFile);
-    } else if (mainImagePreview) {
-      fd.append("image", mainImagePreview);
-    }
-
-    galleryFiles.forEach((file) => {
-      fd.append("gallery", file);
-    });
-    if (id && galleryFiles.length === 0 && existingGallery.length > 0) {
-      fd.append("gallery", JSON.stringify(existingGallery));
-    }
-
     const formattedVariants = variants
-      .filter((v) => v.value_ids.length > 0)
       .map((v) => ({
-        value_ids: v.value_ids,
+        value_ids: getVariantValueIds(v),
         sku: v.sku || null,
         quantity: Number(v.quantity || 1),
         price: Number(v.price || 0),
         image: v.image || null,
-      }));
+      }))
+      .filter((v) => v.value_ids.length > 0);
+
+    const galleryFiles = galleryItems.map((item) => item.file);
+
+    const payload = {
+      name: nameObj,
+      description: Object.keys(descObj).length > 0 ? descObj : null,
+      category_id: form.category_id,
+      sub_category_id: form.sub_category_id || null,
+      brand_id: form.brand_id || null,
+      discount_id: form.discount_id || null,
+      flash_discount_id: form.flash_discount_id || null,
+      tax_id: form.tax_id || null,
+      warrantly_id: form.warrantly_id || null,
+      warrantly_note: form.warrantly_note.trim() || null,
+      price: Number(form.price || 0),
+      stock: Number(form.stock || 0),
+      shipping_days: Number(form.shipping_days || 0),
+      today_deal: Boolean(form.today_deal),
+      free_shipping: Boolean(form.free_shipping),
+      published: Boolean(form.published),
+      image: mainImagePreview || undefined,
+      gallery: existingGallery.length > 0 ? existingGallery : null,
+    };
 
     if (formattedVariants.length > 0 || id) {
-      fd.append("product_values", JSON.stringify(formattedVariants));
+      payload.product_values = formattedVariants;
     }
 
-    mutation.mutate(fd);
+    if (mainImageFile || galleryFiles.length > 0) {
+      const fd = new FormData();
+      Object.entries(payload).forEach(([k, v]) => {
+        if (v === undefined || v === null) return;
+        if (k === "image" || k === "gallery") return;
+        if (typeof v === "object") {
+          fd.append(k, JSON.stringify(v));
+        } else {
+          fd.append(k, String(v));
+        }
+      });
+      if (mainImageFile) {
+        fd.append("image", mainImageFile);
+      } else if (mainImagePreview) {
+        fd.append("image", mainImagePreview);
+      }
+      if (galleryFiles.length > 0) {
+        galleryFiles.forEach((f) => fd.append("gallery", f));
+      } else if (existingGallery.length > 0) {
+        fd.append("gallery", JSON.stringify(existingGallery));
+      }
+      mutation.mutate(fd);
+      return;
+    }
+
+    mutation.mutate(payload);
   };
 
   const renderSelect = (label, fieldKey, options = [], required = false) => (
@@ -268,317 +453,471 @@ export default function ProductForm() {
   );
 
   return (
-    <Card className="mx-auto max-w-5xl rounded-2xl border-border/70 shadow-lg">
-      <CardHeader className="border-b border-border/50">
+    <Card className="max-w-full rounded-2xl border-border/70 shadow-sm">
+      <CardHeader className="border-b border-border/50 pb-4">
         <CardTitle className="text-2xl font-bold">
           {id ? "Edit Product" : "Add Product"}
         </CardTitle>
         <CardDescription>
-          Manage product details, stock, pricing relations, media, and variants.
+          Please fill the following data; marked fields (*) are required.
         </CardDescription>
+
+        {/* Top Tabs Bar */}
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-background text-foreground shadow-sm border border-border/60"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </CardHeader>
+
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Basic Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>
-                Name (Arabic) <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                value={form.name_ar}
-                onChange={(e) => setForm({ ...form, name_ar: e.target.value })}
-                placeholder="آيفون 15"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Name (English)</Label>
-              <Input
-                value={form.name_en}
-                onChange={(e) => setForm({ ...form, name_en: e.target.value })}
-                placeholder="iPhone 15"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Description (Arabic)</Label>
-              <textarea
-                rows={3}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                value={form.desc_ar}
-                onChange={(e) => setForm({ ...form, desc_ar: e.target.value })}
-                placeholder="وصف المنتج..."
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Description (English)</Label>
-              <textarea
-                rows={3}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                value={form.desc_en}
-                onChange={(e) => setForm({ ...form, desc_en: e.target.value })}
-                placeholder="Product description..."
-              />
-            </div>
-          </div>
-
-          {/* Relations & Stock */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {renderSelect("Category", "category_id", lists.categories, true)}
-            {renderSelect("Sub Category", "sub_category_id", lists.categories)}
-            {renderSelect("Brand", "brand_id", lists.brands)}
-            {renderSelect("Discount", "discount_id", lists.discounts)}
-            {renderSelect("Flash Discount", "flash_discount_id", lists.flash_discounts)}
-            {renderSelect("Tax", "tax_id", lists.taxes)}
-            {renderSelect("Warranty", "warrantly_id", lists.warranties)}
-
-            <div className="space-y-2">
-              <Label>Stock</Label>
-              <Input
-                type="number"
-                min={0}
-                value={form.stock}
-                onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                placeholder="0"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Shipping Days</Label>
-              <Input
-                type="number"
-                min={0}
-                value={form.shipping_days}
-                onChange={(e) =>
-                  setForm({ ...form, shipping_days: e.target.value })
-                }
-              />
-            </div>
-
-            <div className="space-y-2 sm:col-span-2 md:col-span-3">
-              <Label>Warranty Note</Label>
-              <Input
-                value={form.warrantly_note}
-                onChange={(e) =>
-                  setForm({ ...form, warrantly_note: e.target.value })
-                }
-                placeholder="Includes manufacturing defects"
-              />
-            </div>
-          </div>
-
-          {/* Toggles */}
-          <div className="flex flex-wrap gap-6 p-4 rounded-xl border bg-muted/20">
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={form.published}
-                onCheckedChange={(v) => setForm({ ...form, published: v })}
-              />
-              <Label>Published</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={form.today_deal}
-                onCheckedChange={(v) => setForm({ ...form, today_deal: v })}
-              />
-              <Label>Today Deal</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={form.free_shipping}
-                onCheckedChange={(v) => setForm({ ...form, free_shipping: v })}
-              />
-              <Label>Free Shipping</Label>
-            </div>
-          </div>
-
-          {/* Images */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label>
-                Main Image {!id && <span className="text-destructive">*</span>}
-              </Label>
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) {
-                    setMainImageFile(f);
-                    setMainImagePreview(URL.createObjectURL(f));
-                  }
-                }}
-              />
-              {mainImagePreview && (
-                <img
-                  src={mainImagePreview}
-                  alt="Preview"
-                  className="h-24 w-24 rounded-lg object-cover border mt-2"
-                />
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label>Gallery Images (up to 10)</Label>
-              <Input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) =>
-                  setGalleryFiles(Array.from(e.target.files || []).slice(0, 10))
-                }
-              />
-              {existingGallery.length > 0 && galleryFiles.length === 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {existingGallery.map((url, idx) => (
-                    <img
-                      key={idx}
-                      src={url}
-                      alt={`Gallery ${idx}`}
-                      className="h-14 w-14 rounded-md object-cover border"
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Variants */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">
-                Product Variants
-              </Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setVariants((prev) => [
-                    ...prev,
-                    { value_ids: [], sku: "", quantity: 1, price: 0, image: "" },
-                  ])
-                }
-              >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Add Variant
-              </Button>
-            </div>
-
-            {variants.map((variant, idx) => (
-              <div
-                key={idx}
-                className="p-4 rounded-xl border bg-muted/15 space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold">
-                    Variant #{idx + 1}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="text-destructive"
-                    onClick={() =>
-                      setVariants((prev) => prev.filter((_, i) => i !== idx))
-                    }
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-
-                {/* Attribute Values Selection */}
+          {/* Tab 1: Basic Info */}
+          {activeTab === "basic" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">
-                    Select Attribute Values
+                  <Label>
+                    Name (Arabic) <span className="text-destructive">*</span>
                   </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {attributes.map((attr) =>
-                      (attr.values || []).map((val) => {
-                        const selected = variant.value_ids.includes(val.id);
-                        return (
-                          <Badge
-                            key={val.id}
-                            variant={selected ? "default" : "outline"}
-                            className="cursor-pointer select-none"
-                            onClick={() => toggleVariantValue(idx, val.id)}
-                          >
-                            {attr.name}: {val.name}
-                          </Badge>
-                        );
-                      })
-                    )}
-                  </div>
+                  <Input
+                    value={form.name_ar}
+                    onChange={(e) =>
+                      setForm({ ...form, name_ar: e.target.value })
+                    }
+                    placeholder="مثال: آيفون 15"
+                    required
+                  />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <div className="space-y-1">
-                    <Label className="text-xs">SKU</Label>
-                    <Input
-                      value={variant.sku}
-                      onChange={(e) =>
-                        setVariants((prev) =>
-                          prev.map((v, i) =>
-                            i === idx ? { ...v, sku: e.target.value } : v
-                          )
-                        )
-                      }
-                      placeholder="IP15-BLK"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Quantity</Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={variant.quantity}
-                      onChange={(e) =>
-                        setVariants((prev) =>
-                          prev.map((v, i) =>
-                            i === idx ? { ...v, quantity: e.target.value } : v
-                          )
-                        )
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Price</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min={0}
-                      value={variant.price}
-                      onChange={(e) =>
-                        setVariants((prev) =>
-                          prev.map((v, i) =>
-                            i === idx ? { ...v, price: e.target.value } : v
-                          )
-                        )
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Variant Image</Label>
-                    <label className="flex items-center gap-2 h-9 px-3 rounded-md border bg-background text-xs cursor-pointer hover:bg-accent">
-                      <Upload className="h-3.5 w-3.5" />
-                      <span className="truncate">
-                        {variant.image ? "Uploaded" : "Upload"}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) =>
-                          handleVariantImageUpload(idx, e.target.files?.[0])
-                        }
-                      />
-                    </label>
-                  </div>
+                <div className="space-y-2">
+                  <Label>Name (English)</Label>
+                  <Input
+                    value={form.name_en}
+                    onChange={(e) =>
+                      setForm({ ...form, name_en: e.target.value })
+                    }
+                    placeholder="e.g. iPhone 15"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Description (Arabic)</Label>
+                  <textarea
+                    rows={3}
+                    className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    value={form.desc_ar}
+                    onChange={(e) =>
+                      setForm({ ...form, desc_ar: e.target.value })
+                    }
+                    placeholder="وصف مختصر للمنتج..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Description (English)</Label>
+                  <textarea
+                    rows={3}
+                    className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    value={form.desc_en}
+                    onChange={(e) =>
+                      setForm({ ...form, desc_en: e.target.value })
+                    }
+                    placeholder="Brief product description..."
+                  />
                 </div>
               </div>
-            ))}
-          </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {renderSelect("Category", "category_id", lists.categories, true)}
+                {renderSelect(
+                  "Sub Category",
+                  "sub_category_id",
+                  lists.categories
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Tab 2: Details */}
+          {activeTab === "details" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {renderSelect("Brand", "brand_id", lists.brands)}
+                {renderSelect("Warranty", "warrantly_id", lists.warranties)}
+                <div className="space-y-2">
+                  <Label>Shipping Days</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={form.shipping_days}
+                    onChange={(e) =>
+                      setForm({ ...form, shipping_days: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2 md:col-span-3">
+                  <Label>Warranty Note</Label>
+                  <Input
+                    value={form.warrantly_note}
+                    onChange={(e) =>
+                      setForm({ ...form, warrantly_note: e.target.value })
+                    }
+                    placeholder="Includes manufacturing defects"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-6 p-4 rounded-xl border bg-muted/20">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={form.published}
+                    onCheckedChange={(v) => setForm({ ...form, published: v })}
+                  />
+                  <Label>Published</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={form.today_deal}
+                    onCheckedChange={(v) => setForm({ ...form, today_deal: v })}
+                  />
+                  <Label>Today Deal</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={form.free_shipping}
+                    onCheckedChange={(v) =>
+                      setForm({ ...form, free_shipping: v })
+                    }
+                  />
+                  <Label>Free Shipping</Label>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 3: Pricing & Stock */}
+          {activeTab === "pricing" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label>Price</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  placeholder="0.00"
+                />
+              </div>
+              {renderSelect("Discount", "discount_id", lists.discounts)}
+              {renderSelect(
+                "Flash Discount",
+                "flash_discount_id",
+                lists.flash_discounts
+              )}
+              {renderSelect("Tax", "tax_id", lists.taxes)}
+              <div className="space-y-2">
+                <Label>Stock</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={form.stock}
+                  onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Tab 4: Variants */}
+          {activeTab === "variants" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-base font-semibold">
+                    Product Variants
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Select one value per attribute (e.g. Color, Size), SKU,
+                    quantity, price, and image.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setVariants((prev) => [
+                      ...prev,
+                      {
+                        selections: {},
+                        extraValueIds: [],
+                        sku: "",
+                        quantity: 1,
+                        price: 0,
+                        image: "",
+                        imagePreview: "",
+                        uploading: false,
+                        generatingSku: false,
+                      },
+                    ])
+                  }
+                >
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Add Variant
+                </Button>
+              </div>
+
+              {variants.map((variant, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-xl border bg-muted/15 space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold">
+                      Variant #{idx + 1}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive"
+                      onClick={() =>
+                        setVariants((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  {/* Select واحد لكل Attribute (اللون، المقاس، السعة، الرام...) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    {attributes.map((attr) => (
+                      <div key={attr.id} className="space-y-1.5">
+                        <Label className="text-xs font-medium">
+                          {attr.name}
+                        </Label>
+                        <Select
+                          value={variant.selections?.[attr.id] || NONE}
+                          onValueChange={(val) =>
+                            handleVariantAttributeChange(idx, attr.id, val)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder={`Select ${attr.name}`} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={NONE}>None</SelectItem>
+                            {(attr.values || []).map((val) => (
+                              <SelectItem key={val.id} value={val.id}>
+                                {val.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">SKU</Label>
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          value={variant.sku}
+                          onChange={(e) =>
+                            setVariants((prev) =>
+                              prev.map((v, i) =>
+                                i === idx ? { ...v, sku: e.target.value } : v
+                              )
+                            )
+                          }
+                          placeholder="IP15-BLK"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="shrink-0"
+                          title="Generate SKU"
+                          disabled={variant.generatingSku}
+                          onClick={() => handleGenerateSku(idx)}
+                        >
+                          {variant.generatingSku ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Sparkles className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Quantity</Label>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={variant.quantity}
+                        onChange={(e) =>
+                          setVariants((prev) =>
+                            prev.map((v, i) =>
+                              i === idx ? { ...v, quantity: e.target.value } : v
+                            )
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Price</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        value={variant.price}
+                        onChange={(e) =>
+                          setVariants((prev) =>
+                            prev.map((v, i) =>
+                              i === idx ? { ...v, price: e.target.value } : v
+                            )
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Variant Image</Label>
+                      <div className="flex items-center gap-2">
+                        <label className="flex flex-1 items-center justify-center gap-2 h-9 px-3 rounded-md border bg-background text-xs cursor-pointer hover:bg-accent">
+                          {variant.uploading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" />
+                          )}
+                          <span className="truncate">
+                            {variant.uploading
+                              ? "Uploading..."
+                              : variant.imagePreview
+                                ? "Change Image"
+                                : "Choose File"}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) =>
+                              handleVariantImageChange(
+                                idx,
+                                e.target.files?.[0]
+                              )
+                            }
+                          />
+                        </label>
+                        {variant.imagePreview && (
+                          <img
+                            src={variant.imagePreview}
+                            alt={`Variant ${idx + 1}`}
+                            className="h-9 w-9 rounded-md object-cover border shrink-0"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Tab 5: Images & Gallery */}
+          {activeTab === "media" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label>
+                  Main Image {!id && <span className="text-destructive">*</span>}
+                </Label>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      setMainImageFile(f);
+                      setMainImagePreview(URL.createObjectURL(f));
+                    }
+                  }}
+                />
+                {mainImagePreview && (
+                  <img
+                    src={mainImagePreview}
+                    alt="Preview"
+                    className="h-24 w-24 rounded-lg object-cover border mt-2"
+                  />
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label>Gallery Images (up to 10)</Label>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleGallerySelect}
+                />
+
+                {/* عرض كل الصور الجديدة المختارة + الصور القديمة عند التعديل */}
+                {(galleryItems.length > 0 || existingGallery.length > 0) && (
+                  <div className="flex flex-wrap gap-3 mt-3">
+                    {existingGallery.map((url, idx) => (
+                      <div key={`old-${idx}`} className="relative group">
+                        <img
+                          src={url}
+                          alt={`Existing Gallery ${idx + 1}`}
+                          className="h-20 w-20 rounded-lg object-cover border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveExistingGallery(idx)}
+                          className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow"
+                          title="Remove image"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+
+                    {galleryItems.map((item, idx) => (
+                      <div key={`new-${idx}`} className="relative group">
+                        <img
+                          src={item.preview}
+                          alt={item.file?.name || `Gallery ${idx + 1}`}
+                          className="h-20 w-20 rounded-lg object-cover border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveGalleryItem(idx)}
+                          className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow"
+                          title="Remove image"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t">
             <Button
               type="button"
@@ -593,7 +932,7 @@ export default function ProductForm() {
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              Save Product
+              Save
             </Button>
           </div>
         </form>

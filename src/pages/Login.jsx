@@ -5,7 +5,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  Globe,
   Eye,
   EyeOff,
   ShieldCheck,
@@ -24,7 +23,7 @@ export default function Login() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const savedSubdomain = useAuthStore((s) => s.subdomain);
 
-  const [subdomain, setSubdomain] = useState(savedSubdomain || "");
+  const [subdomain] = useState(savedSubdomain || "");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -62,9 +61,12 @@ export default function Login() {
         return;
       }
 
-      setAuth(admin, token, cleanSubdomain);
+      const upgrade = Boolean(data?.data?.upgrade);
+      const blockedToUpgrade = Boolean(data?.data?.blocked_to_upgrade);
+
+      setAuth(admin, token, cleanSubdomain, upgrade, blockedToUpgrade);
       toast.success(data?.data?.message || "Admin login successful");
-      navigate("/", { replace: true });
+      navigate(blockedToUpgrade ? "/upgrade" : "/home", { replace: true });
     } catch (error) {
       toast.error(extractApiError(error, "Invalid credentials or subdomain"));
     } finally {
@@ -127,23 +129,7 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="subdomain" className="text-sm font-medium">
-                Store Subdomain
-              </Label>
-              <div className="relative">
-                <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="subdomain"
-                  type="text"
-                  placeholder="ahmed"
-                  className="h-11 pl-10 rounded-xl bg-background"
-                  value={subdomain}
-                  onChange={(e) => setSubdomain(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
+
 
             <div className="space-y-2">
               <Label htmlFor="identifier" className="text-sm font-medium">

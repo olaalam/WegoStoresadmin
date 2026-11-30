@@ -1,9 +1,15 @@
+import { useEffect } from "react";
 import { useLocation, useNavigate, Outlet } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppSidebar } from "./AppSidebar";
 import useAuthStore from "@/store/useAuthStore";
 import useThemeStore from "@/store/useThemeStore";
+import useNotificationStore from "@/store/useNotificationStore";
+import { useSocket } from "@/hooks/useSocket";
+import { useQueryClient } from "@tanstack/react-query";
+import { useGet } from "@/hooks/useGet";
+import api from "@/lib/axios";
 import {
   LogOut,
   ChevronLeft,
@@ -11,6 +17,8 @@ import {
   UserCircle2,
   Sun,
   Moon,
+  Bell,
+  CheckCheck,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -18,12 +26,82 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+
+function getNotificationOrderId(notification) {
+  const directId =
+    notification?.order_id ||
+    notification?.orderId ||
+    notification?.order?.id ||
+    notification?.data?.order_id ||
+    notification?.data?.orderId;
+  if (typeof directId === "string" && directId.trim()) return directId.trim();
+
+  const body = notification?.body || notification?.message || "";
+  return typeof body === "string"
+    ? body.match(/\b([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\b/i)?.[1] ||
+        null
+    : null;
+}
 
 export default function Layout({ isRTL = false }) {
-  const { setLogout, user } = useAuthStore();
+  const { setLogout, user, upgrade } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const isModulesHome = location.pathname === "/home";
+
+  const unreadCount = useNotificationStore((s) => s.unreadCount);
+  const addLive = useNotificationStore((s) => s.addLive);
+  const setUnreadCount = useNotificationStore((s) => s.setUnreadCount);
+
+  const {
+    data: notificationsQueryData,
+    isLoading: notificationsLoading,
+    isError: notificationsError,
+  } = useGet({
+    key: ["notifications"],
+    url: "/sub_admin/notifications",
+    params: { page: 1, limit: 6 },
+  });
+
+  const notificationData = notificationsQueryData?.data;
+  const recentNotifications = notificationData?.notifications || [];
+  const apiUnreadCount = notificationData?.unread_count;
+
+  useEffect(() => {
+    if (typeof apiUnreadCount === "number") {
+      setUnreadCount(apiUnreadCount);
+    }
+  }, [apiUnreadCount, setUnreadCount]);
+
+  // Real-time socket for new orders & notifications
+  useSocket({
+    new_order: (order) => {
+      toast.success(`🛒 New order #${order.id.slice(0, 8)} received!`);
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["order-counts"] });
+    },
+    new_notification: (notif) => {
+      addLive(notif);
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
+  const handleMarkAllAsRead = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await api.patch("/sub_admin/notifications/read-all");
+      setUnreadCount(0);
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      toast.success("All notifications marked as read");
+    } catch {
+      toast.error("Failed to mark all as read");
+    }
+  };
 
   const handleBack = () => {
     const editMatch = location.pathname.match(/^(\/.*?)\/edit\/([^/]+)$/);
@@ -55,14 +133,16 @@ export default function Layout({ isRTL = false }) {
   return (
     <TooltipProvider delayDuration={0}>
       <SidebarProvider dir={isRTL ? "rtl" : "ltr"}>
-        <AppSidebar side={isRTL ? "right" : "left"} />
+        {!isModulesHome && <AppSidebar side={isRTL ? "right" : "left"} />}
 
         <main className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100/80 dark:from-slate-950 dark:via-zinc-950 dark:to-slate-900">
           <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
             <div className="flex h-15 items-center justify-between gap-2 px-4 sm:px-6">
               {/* Left: Sidebar Trigger & Back Button */}
               <div className="flex items-center gap-2">
-                <SidebarTrigger className="hover:bg-accent transition-transform duration-200 hover:scale-105 active:scale-95" />
+                {!isModulesHome && (
+                  <SidebarTrigger className="hover:bg-accent transition-transform duration-200 hover:scale-105 active:scale-95" />
+                )}
                 {location.pathname !== "/" && (
                   <button
                     onClick={handleBack}
@@ -78,8 +158,115 @@ export default function Layout({ isRTL = false }) {
                 )}
               </div>
 
-              {/* Right: Theme Toggle & Profile Dropdown */}
+              {/* Right: Notifications Dropdown, Theme Toggle & Profile Dropdown */}
               <div className="flex items-center gap-2">
+                {/* Notifications Select / Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="relative rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                      title="Notifications"
+                    >
+                      <Bell className="w-5 h-5" />
+                      {unreadCount > 0 && (
+                        <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white leading-none">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                      )}
+                    </button>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={8}
+                    className="w-80 sm:w-96 p-0 rounded-2xl shadow-xl border border-border/80 overflow-hidden"
+                  >
+                    {/* Header */}
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-muted/30">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          Notifications
+                        </span>
+                        {unreadCount > 0 && (
+                          <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[11px] font-semibold">
+                            {unreadCount} new
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleMarkAllAsRead}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>Mark all as read</span>
+                      </button>
+                    </div>
+
+                    {/* Body */}
+                    <div className="max-h-80 overflow-y-auto divide-y divide-border/50">
+                      {notificationsLoading ? (
+                        <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+                          Loading notifications...
+                        </div>
+                      ) : notificationsError ? (
+                        <div className="px-4 py-8 text-center text-sm text-destructive">
+                          Could not load notifications.
+                        </div>
+                      ) : recentNotifications.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+                          <Bell className="w-7 h-7 text-muted-foreground/50 mb-2" />
+                          <p className="text-sm font-medium text-muted-foreground">
+                            No notifications yet.
+                          </p>
+                        </div>
+                      ) : (
+                        recentNotifications.map((item, idx) => {
+                          const isUnread =
+                            item?.is_read === false ||
+                            item?.isRead === false ||
+                            item?.read === false ||
+                            item?.status === "unread";
+                          const orderId = getNotificationOrderId(item);
+
+                          return (
+                            <DropdownMenuItem
+                              key={item?.id || item?._id || idx}
+                              disabled={!orderId}
+                              onSelect={() => {
+                                if (orderId) navigate(`/orders/${orderId}`);
+                              }}
+                              className={`flex flex-col items-start gap-1 px-4 py-3 rounded-none ${
+                                isUnread ? "bg-primary/5" : ""
+                              }`}
+                            >
+                              <div className="flex w-full items-start justify-between gap-2">
+                                <p className="text-xs sm:text-sm font-medium text-foreground line-clamp-1">
+                                  {item?.body ||
+                                    item?.message ||
+                                    item?.title ||
+                                    "New notification"}
+                                </p>
+                                {isUnread && (
+                                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                                )}
+                              </div>
+                              {(item?.createdAt || item?.time) && (
+                                <span className="text-[11px] text-muted-foreground/80">
+                                  {item.createdAt || item.time}
+                                </span>
+                              )}
+                            </DropdownMenuItem>
+                          );
+                        })
+                      )}
+                    </div>
+
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
                 <button
                   onClick={toggleTheme}
                   className="rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
@@ -106,13 +293,16 @@ export default function Layout({ isRTL = false }) {
                     </button>
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg">
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-48 rounded-xl shadow-lg"
+                  >
                     <DropdownMenuItem
-                      onClick={() => navigate("/settings")}
+                      onClick={() => navigate("/payment-gateways")}
                       className="cursor-pointer flex items-center gap-2"
                     >
                       <UserCircle2 size={16} />
-                      <span>Settings</span>
+                      <span>Payment Gateways</span>
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
@@ -130,6 +320,23 @@ export default function Layout({ isRTL = false }) {
               </div>
             </div>
           </header>
+
+          {upgrade && (
+            <div className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-300 bg-gradient-to-r from-zinc-100 via-zinc-50 to-white px-4 py-3 text-zinc-900 dark:border-zinc-700 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-950 dark:text-zinc-100 sm:mx-6">
+              <p className="text-sm">
+                You&apos;ve reached your package order limit. Upgrade your
+                package to keep growing your store.
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                className="bg-zinc-900 text-white hover:bg-black dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                onClick={() => navigate("/upgrade")}
+              >
+                View upgrade options
+              </Button>
+            </div>
+          )}
 
           <div className="flex-1 p-4 sm:p-6 lg:p-8 animate-in fade-in duration-300">
             <Outlet />

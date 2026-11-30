@@ -69,7 +69,6 @@ export default function CustomerForm() {
       method={id ? "PUT" : "POST"}
       fields={fields}
       initialData={initialData}
-      useFormData
       transformPayload={(values) => {
         const payload = {
           name: values.name,
@@ -81,7 +80,7 @@ export default function CustomerForm() {
         if (values.password?.trim()) {
           payload.password = values.password;
         }
-        if (values.image instanceof File) {
+        if (values.image instanceof File || (typeof values.image === "string" && values.image.trim())) {
           payload.image = values.image;
         }
         return payload;

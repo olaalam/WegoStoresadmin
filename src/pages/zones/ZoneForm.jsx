@@ -2,6 +2,31 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
 
+const formatLocalizedLabel = (val) => {
+  if (!val) return "";
+  if (typeof val === "string") return val;
+  if (Array.isArray(val)) return val.filter(Boolean).join(" / ");
+  if (typeof val === "object") {
+    return (
+      [val.en, val.ar].filter(Boolean).join(" / ") ||
+      Object.values(val).filter(Boolean).join(" / ")
+    );
+  }
+  return String(val);
+};
+
+const extractLocalizedPart = (val, keys, arrayIndex) => {
+  if (!val) return "";
+  if (typeof val === "string") return arrayIndex === 0 ? val : "";
+  if (Array.isArray(val)) return val[arrayIndex] || "";
+  if (typeof val === "object") {
+    for (const k of keys) {
+      if (val[k]) return val[k];
+    }
+  }
+  return "";
+};
+
 export default function ZoneForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -20,7 +45,7 @@ export default function ZoneForm() {
   });
 
   const cityOptions = (listsRes?.data?.cities || []).map((c) => ({
-    label: c.name,
+    label: formatLocalizedLabel(c.name),
     value: c.id,
   }));
 
@@ -28,8 +53,8 @@ export default function ZoneForm() {
   const initialData = rawZone
     ? {
         ...rawZone,
-        name_en: Array.isArray(rawZone.name) ? rawZone.name[0] || "" : rawZone.name || "",
-        name_ar: Array.isArray(rawZone.name) ? rawZone.name[1] || "" : "",
+        name_en: extractLocalizedPart(rawZone.name, ["en"], 0),
+        name_ar: extractLocalizedPart(rawZone.name, ["ar"], 1),
       }
     : undefined;
 

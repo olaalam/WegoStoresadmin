@@ -35,7 +35,6 @@ export default function BrandForm() {
       method={id ? "PUT" : "POST"}
       fields={fields}
       initialData={initialData}
-      useFormData
       transformPayload={(values) => {
         const payload = { name: values.name };
         if (values.logo instanceof File || typeof values.logo === "string") {

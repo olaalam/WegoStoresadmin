@@ -3,6 +3,20 @@ import { useNavigate } from "react-router-dom";
 import GenericDataTable from "@/components/GenericDataTable";
 import { useGet } from "@/hooks/useGet";
 
+const formatLocalizedName = (val) => {
+  if (!val) return "—";
+  if (typeof val === "string") return val;
+  if (Array.isArray(val)) return val.filter(Boolean).join(" / ") || "—";
+  if (typeof val === "object") {
+    return (
+      [val.en, val.ar].filter(Boolean).join(" / ") ||
+      Object.values(val).filter(Boolean).join(" / ") ||
+      "—"
+    );
+  }
+  return String(val);
+};
+
 export default function ZonesList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -23,10 +37,7 @@ export default function ZonesList() {
     {
       accessorKey: "name",
       header: "Zone Name",
-      cell: ({ row }) =>
-        Array.isArray(row.original.name)
-          ? row.original.name.join(" / ")
-          : row.original.name,
+      cell: ({ row }) => formatLocalizedName(row.original.name),
     },
     { accessorKey: "city_id", header: "City ID" },
     { accessorKey: "status", header: "Status" },

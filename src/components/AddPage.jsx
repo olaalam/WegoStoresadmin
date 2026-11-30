@@ -126,7 +126,6 @@ const AddPage = ({
   children,
   transformPayload,
   bypassIdInEdit = false,
-  useFormData = false,
 }) => {
   const isEdit =
     method?.toUpperCase() === "PUT" ||
@@ -239,8 +238,7 @@ const AddPage = ({
     const hasFile = Object.values(rawPayload || {}).some(
       (v) => v instanceof File
     );
-    const payloadToSend =
-      useFormData || hasFile ? buildFormData(rawPayload) : rawPayload;
+    const payloadToSend = hasFile ? buildFormData(rawPayload) : rawPayload;
 
     if (isEdit && method?.toUpperCase() === "POST") {
       postMutation.mutate(payloadToSend, {
@@ -268,7 +266,7 @@ const AddPage = ({
   const isLoading = postMutation.isPending || updateMutation.isPending;
 
   return (
-    <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
+    <Card className=" max-w-full rounded-2xl border-border/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
       <CardHeader className="space-y-1 border-b border-border/50 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/60 dark:to-zinc-900/40">
         <CardTitle className="text-2xl font-bold tracking-tight capitalize">
           {isEdit ? `Edit ${title}` : `Add ${title}`}

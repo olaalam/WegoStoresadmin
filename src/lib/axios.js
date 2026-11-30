@@ -1,4 +1,5 @@
 import axios from "axios";
+import useAuthStore from "@/store/useAuthStore";
 
 const rawApiUrl =
   import.meta.env.VITE_API_URL || "https://wegostores.com/api";
@@ -49,6 +50,32 @@ api.interceptors.response.use(
         window.location.href = "/login";
       }
     }
+
+    if (error.response?.status === 402) {
+      const requestUrl = error.config?.url || "";
+      const upgradeEndpoints = [
+        "/sub_admin/admins/login",
+        "/sub_admin/packages",
+        "/sub_admin/packages/order",
+      ];
+      const isUpgradeEndpoint = upgradeEndpoints.some((endpoint) =>
+        requestUrl.includes(endpoint)
+      );
+      const responseData = error.response.data;
+
+      if (!isUpgradeEndpoint && responseData?.blocked_to_upgrade === true) {
+        useAuthStore
+          .getState()
+          .setUpgradeStatus(responseData.upgrade ?? true, true);
+        if (
+          typeof window !== "undefined" &&
+          window.location.pathname !== "/upgrade"
+        ) {
+          window.location.assign("/upgrade");
+        }
+      }
+    }
+
     return Promise.reject(error);
   }
 );
