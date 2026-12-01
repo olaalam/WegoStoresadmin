@@ -23,6 +23,8 @@ import {
   Mail,
   FileText,
   Printer,
+  Star,
+  MessageSquareText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +48,8 @@ const STATUS_OPTIONS = [
   { value: "faild", label: "Failed", icon: XCircle },
   { value: "canceled", label: "Cancelled", icon: XCircle },
   { value: "returned", label: "Returned", icon: RotateCcw },
+  { value: "out_for_deliver", label: "Out for delivery", icon: Truck },
+  { value: "delivered", label: "Delivered", icon: CheckCircle2 },
 ];
 
 const STATUS_STYLES = {
@@ -78,6 +82,16 @@ const STATUS_STYLES = {
     pill: "border-zinc-600 bg-zinc-700 text-white dark:border-zinc-500 dark:bg-zinc-700 dark:text-zinc-100",
     activeBtn:
       "border-zinc-700 bg-zinc-700 text-white ring-1 ring-zinc-700 dark:border-zinc-400 dark:bg-zinc-700 dark:text-white",
+  },
+  out_for_deliver: {
+    pill: "border-zinc-500 bg-zinc-300 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-700 dark:text-zinc-100",
+    activeBtn:
+      "border-zinc-700 bg-zinc-300 text-zinc-950 ring-1 ring-zinc-700 dark:border-zinc-400 dark:bg-zinc-700 dark:text-white",
+  },
+  delivered: {
+    pill: "border-zinc-400 bg-zinc-200 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100",
+    activeBtn:
+      "border-zinc-600 bg-zinc-200 text-zinc-950 ring-1 ring-zinc-600 dark:border-zinc-400 dark:bg-zinc-700 dark:text-white",
   },
 };
 
@@ -357,6 +371,24 @@ export default function OrderDetail() {
                 label="Transaction ID"
                 value={order.transaction_id}
               />
+              {order.rate !== undefined && order.rate !== null && (
+                <DetailField
+                  icon={Star}
+                  label="Customer Rating"
+                  value={`${Number(order.rate)} / 5`}
+                  highlight
+                />
+              )}
+              {order.comment && (
+                <div className="sm:col-span-2">
+                  <DetailField
+                    icon={MessageSquareText}
+                    label="Customer Review"
+                    value={order.comment}
+                    highlight
+                  />
+                </div>
+              )}
               <div className="sm:col-span-2">
                 <DetailField
                   icon={FileText}

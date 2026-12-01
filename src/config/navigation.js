@@ -26,6 +26,8 @@ import {
   Palette,
   Layers3,
   Truck,
+  Contact,
+  Star,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -77,6 +79,25 @@ export const adminNavItems = [
         countKey: "returned",
         icon: RotateCcw,
       },
+      {
+        title: "Out for delivery",
+        url: "/orders/out-for-deliver",
+        orderStatus: "out_for_deliver",
+        countKey: "out_for_deliver",
+        icon: Truck,
+      },
+      {
+        title: "Delivered",
+        url: "/orders/delivered",
+        orderStatus: "delivered",
+        countKey: "delivered",
+        icon: CircleCheck,
+      },
+      {
+        title: "Rated Orders",
+        url: "/orders/rated",
+        icon: Star,
+      },
     ],
   },
   { title: "Products", url: "/products", icon: Package },
@@ -84,6 +105,7 @@ export const adminNavItems = [
   { title: "Brands", url: "/brands", icon: Award },
   { title: "Attributes", url: "/attributes", icon: SlidersHorizontal },
   { title: "Customers", url: "/customers", icon: Users },
+  { title: "Contacts", url: "/contacts", icon: Contact },
   { title: "Cities", url: "/cities", icon: Building2 },
   { title: "Zones", url: "/zones", icon: Map },
   { title: "Taxes", url: "/taxes", icon: Percent },

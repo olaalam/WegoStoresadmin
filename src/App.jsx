@@ -48,6 +48,7 @@ import UpgradePackage from "@/pages/UpgradePackage";
 import ThemesSettings from "@/pages/themes/ThemesSettings";
 import SectionsPage from "@/pages/sections/SectionsPage";
 import SectionsAdd from "@/pages/sections/SectionsAdd";
+import ContactsList from "@/pages/contacts/ContactsList";
 
 function App() {
   return (
@@ -85,6 +86,7 @@ function App() {
           <Route path="/customers" element={<CustomersList />} />
           <Route path="/customers/add" element={<CustomerForm />} />
           <Route path="/customers/edit/:id" element={<CustomerForm />} />
+          <Route path="/contacts" element={<ContactsList />} />
 
           {/* Addresses */}
           <Route path="/addresses" element={<AddressesList />} />
@@ -166,6 +168,9 @@ function App() {
           <Route path="/orders/rejected" element={<OrdersList />} />
           <Route path="/orders/cancelled" element={<OrdersList />} />
           <Route path="/orders/returned" element={<OrdersList />} />
+          <Route path="/orders/out-for-deliver" element={<OrdersList />} />
+          <Route path="/orders/delivered" element={<OrdersList />} />
+          <Route path="/orders/rated" element={<OrdersList />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
 
         </Route>

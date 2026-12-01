@@ -8,13 +8,12 @@ import {
   MapPin,
   Tag,
   CreditCard,
-  Landmark,
   ShieldCheck,
   Languages,
   Search,
   ArrowUpRight,
   Palette,
-  Layers3,
+  Contact,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -43,6 +42,12 @@ const modules = [
     description: "Customers, Addresses, Accounts",
     icon: Users,
     url: "/customers",
+  },
+  {
+    title: "Contacts",
+    description: "Review and manage customer contact messages.",
+    icon: Contact,
+    url: "/contacts",
   },
   {
     title: "Location",

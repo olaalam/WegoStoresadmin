@@ -17,6 +17,7 @@ import {
   Phone,
   CreditCard,
   Loader2,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,8 +39,25 @@ import {
 import { toast } from "sonner";
 import ShippingStatusControl from "./ShippingStatusControl";
 
-const STATUS_OPTIONS = ["pending", "approve", "reject", "faild", "canceled", "returned"];
-const FILTER_STATUS_OPTIONS = ["pending", "approve", "reject", "canceled", "returned"];
+const STATUS_OPTIONS = [
+  "pending",
+  "approve",
+  "reject",
+  "faild",
+  "canceled",
+  "returned",
+  "out_for_deliver",
+  "delivered",
+];
+const FILTER_STATUS_OPTIONS = [
+  "pending",
+  "approve",
+  "reject",
+  "canceled",
+  "returned",
+  "out_for_deliver",
+  "delivered",
+];
 
 const STATUS_BADGES = {
   pending:
@@ -54,6 +72,10 @@ const STATUS_BADGES = {
     "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300",
   returned:
     "border-zinc-600 bg-zinc-700 text-white dark:border-zinc-500 dark:bg-zinc-700 dark:text-zinc-100",
+  out_for_deliver:
+    "border-zinc-500 bg-zinc-300 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-700 dark:text-zinc-100",
+  delivered:
+    "border-zinc-400 bg-zinc-200 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100",
 };
 
 const ALL = "__all__";
@@ -65,6 +87,8 @@ const STATUS_LABELS = {
   reject: "Rejected",
   faild: "Failed",
   canceled: "Cancelled",
+  out_for_deliver: "Out for delivery",
+  delivered: "Delivered",
 };
 
 const ROUTE_TO_STATUS = {
@@ -73,6 +97,8 @@ const ROUTE_TO_STATUS = {
   rejected: "reject",
   cancelled: "canceled",
   returned: "returned",
+  "out-for-deliver": "out_for_deliver",
+  delivered: "delivered",
 };
 
 const STATUS_TO_ROUTE = Object.fromEntries(
@@ -222,6 +248,7 @@ export default function OrdersList() {
   const [page, setPage] = useState(1);
   const queryStatus = searchParams.get("status");
   const routeSegment = location.pathname.split("/")[2];
+  const isRated = routeSegment === "rated";
   const status =
     ROUTE_TO_STATUS[routeSegment] ||
     (FILTER_STATUS_OPTIONS.includes(queryStatus) ? queryStatus : ALL);
@@ -250,12 +277,16 @@ export default function OrdersList() {
     ...(formattedDateTo ? { date_to: formattedDateTo } : {}),
     ...(customerId !== ALL ? { customer_id: customerId } : {}),
     ...paymentMethodParams,
+    ...(isRated && status !== ALL ? { status } : {}),
   };
-  const ordersUrl =
-    status === ALL ? "/sub_admin/orders" : `/sub_admin/orders/${status}`;
+  const ordersUrl = isRated
+    ? "/sub_admin/orders/rated"
+    : status === ALL
+      ? "/sub_admin/orders"
+      : `/sub_admin/orders/${status}`;
 
   const { data, isLoading, isFetching, refetch } = useGet({
-    key: ["orders", status],
+    key: ["orders", isRated ? "rated" : status],
     url: ordersUrl,
     params,
   });
@@ -294,6 +325,16 @@ export default function OrdersList() {
 
   const updateStatus = (value) => {
     setPage(1);
+    if (isRated) {
+      navigate(
+        value === ALL
+          ? "/orders/rated"
+          : `/orders/rated?status=${value}`,
+        { replace: true }
+      );
+      return;
+    }
+
     if (value === ALL) {
       navigate("/orders", { replace: true });
       return;
@@ -311,6 +352,18 @@ export default function OrdersList() {
       toast.error("Could not copy phone number");
     }
   };
+  const tableHeadings = [
+    "#",
+    "ORDER ID",
+    "CUSTOMER INFO",
+    "DISCOUNT",
+    "TOTAL AMOUNT",
+    "PAYMENT METHOD",
+    "STATUS",
+    "SHIPPING STATUS",
+    ...(isRated ? ["RATING", "COMMENT"] : []),
+    "ACTIONS",
+  ];
 
   return (
     <div className="space-y-5">
@@ -323,10 +376,12 @@ export default function OrdersList() {
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-foreground">
-                Orders Management
+                {isRated ? "Rated Orders" : "Orders Management"}
               </h1>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                Manage and monitor customer orders
+                {isRated
+                  ? "Review customer ratings and comments on completed orders"
+                  : "Manage and monitor customer orders"}
               </p>
             </div>
           </div>
@@ -469,17 +524,7 @@ export default function OrdersList() {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border/70 bg-muted/40">
-                {[
-                  "#",
-                  "ORDER ID",
-                  "CUSTOMER INFO",
-                  "DISCOUNT",
-                  "TOTAL AMOUNT",
-                  "PAYMENT METHOD",
-                  "STATUS",
-                  "SHIPPING STATUS",
-                  "ACTIONS",
-                ].map((heading) => (
+                {tableHeadings.map((heading) => (
                   <th
                     key={heading}
                     className="whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
@@ -493,7 +538,9 @@ export default function OrdersList() {
               {isLoading
                 ? Array.from({ length: 6 }).map((_, i) => (
                     <tr key={i} className="animate-pulse">
-                      {Array.from({ length: 9 }).map((__, j) => (
+                      {Array.from({
+                        length: 9 + (isRated ? 2 : 0),
+                      }).map((__, j) => (
                         <td key={j} className="px-4 py-3.5">
                           <div className="h-4 w-20 rounded bg-muted" />
                         </td>
@@ -594,6 +641,29 @@ export default function OrdersList() {
                           <ShippingStatusControl order={order} compact />
                         </td>
 
+                        {isRated && (
+                          <>
+                            <td className="whitespace-nowrap px-4 py-3.5">
+                              {Number.isFinite(Number(order.rate)) ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold">
+                                  <Star className="h-3.5 w-3.5 fill-current text-amber-500" />
+                                  {Number(order.rate)}
+                                </span>
+                              ) : (
+                                "—"
+                              )}
+                            </td>
+                            <td
+                              className="max-w-[240px] px-4 py-3.5 text-xs text-muted-foreground"
+                              title={order.comment || ""}
+                            >
+                              <span className="line-clamp-2">
+                                {order.comment || "—"}
+                              </span>
+                            </td>
+                          </>
+                        )}
+
                         <td
                           className="px-4 py-3.5"
                           onClick={(e) => e.stopPropagation()}
@@ -615,7 +685,7 @@ export default function OrdersList() {
               {!isLoading && orders.length === 0 && (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={9 + (isRated ? 2 : 0)}
                     className="px-4 py-14 text-center text-sm text-muted-foreground"
                   >
                     No orders found.

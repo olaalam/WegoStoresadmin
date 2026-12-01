@@ -25,6 +25,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+// Images are uploaded as real files inside a multipart/form-data body.
+const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024;
+
 const DEFAULT_NAV_LINKS = [
   { label: "Home", url: "/", is_active: true },
   { label: "Products", url: "/products", is_active: true },
@@ -1053,6 +1056,22 @@ function DynamicSectionBuilder({ watch, setValue }) {
 
   const handleFileChange = (index, e) => {
     const file = e.target.files?.[0] || null;
+
+    if (!file) {
+      setValue(`items.${index}.imageFile`, null, { shouldDirty: true });
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      toast.error(
+        `Image is too large. Max size is ${MAX_IMAGE_SIZE_BYTES / 1024 / 1024} MB.`
+      );
+      e.target.value = "";
+      return;
+    }
+
+    // The File object is kept in the form state: it is used for the local
+    // preview and uploaded as `image_<index>` inside the FormData body.
     setValue(`items.${index}.imageFile`, file, { shouldDirty: true });
   };
 
@@ -1458,16 +1477,12 @@ export default function SectionsAdd() {
     };
 
     const itemsList = values.items || [];
-    const uploadedFiles = [];
 
-    const formattedItems = itemsList
-      .map((item, idx) => {
-        const hasNewFile = item?.imageFile instanceof File;
+    // Step 1: clean every item and remember its new File (if any).
+    const cleanedItems = itemsList
+      .map((item) => {
+        const newFile = item?.imageFile instanceof File ? item.imageFile : null;
         const existingUrl = String(item?.imageUrl || "").trim();
-
-        if (hasNewFile) {
-          uploadedFiles.push({ index: idx, file: item.imageFile });
-        }
 
         const cleanedEntry = {};
         Object.entries(item || {}).forEach(([k, v]) => {
@@ -1488,41 +1503,57 @@ export default function SectionsAdd() {
             return;
           }
 
+          // Empty strings / null / undefined are dropped.
+          // Booleans and numbers keep their real type.
           const strVal = typeof v === "string" ? v.trim() : v;
           if (strVal !== "" && strVal !== undefined && strVal !== null) {
             cleanedEntry[k] = strVal;
           }
         });
 
-        const imageValue = hasNewFile ? `__file_${idx}__` : existingUrl;
-        if (imageValue) {
-          cleanedEntry.image = imageValue;
+        // category_slug only makes sense when source = category.
+        if (cleanedEntry.source && cleanedEntry.source !== "category") {
+          delete cleanedEntry.category_slug;
         }
 
-        if (idx === 0) {
-          cleanedEntry._section_type = sectionType;
-          cleanedEntry._order = order;
-          cleanedEntry._settings = settings;
+        // Old image => plain URL. New image => placeholder is set in step 2.
+        if (!newFile && existingUrl) {
+          cleanedEntry.image = existingUrl;
         }
 
-        return cleanedEntry;
+        return { entry: cleanedEntry, file: newFile };
       })
-      .filter((entry) => Object.keys(entry).some((k) => !k.startsWith("_")));
+      .filter(({ entry, file }) => file || Object.keys(entry).length > 0);
 
-    const payload = {
-      name: cleanName,
-      type: sectionType,
-      order,
-      settings,
-      data: formattedItems,
-      status: Boolean(values.status),
-    };
-
-    uploadedFiles.forEach(({ index, file }) => {
-      payload[`image_${index}`] = file;
+    // Step 2: indexes are final now, so placeholders match the file names.
+    const files = [];
+    const data = cleanedItems.map(({ entry, file }, index) => {
+      if (file) {
+        entry.image = `__file_${index}__`;
+        files.push({ key: `image_${index}`, file });
+      }
+      return entry;
     });
 
-    return payload;
+    // Meta goes on the first item that is actually sent.
+    if (data.length > 0) {
+      data[0]._section_type = sectionType;
+      data[0]._order = order;
+      data[0]._settings = settings;
+    }
+
+    // multipart/form-data body: scalars as text, objects/arrays as JSON strings,
+    // images as real files named image_<index>.
+    const formData = new FormData();
+    formData.append("name", cleanName);
+    formData.append("type", sectionType);
+    formData.append("order", String(order));
+    formData.append("settings", JSON.stringify(settings));
+    formData.append("status", values.status ? "true" : "false");
+    formData.append("data", JSON.stringify(data));
+    files.forEach(({ key, file }) => formData.append(key, file));
+
+    return formData;
   };
 
   const fields = useMemo(

@@ -26,7 +26,7 @@ import { useGet } from "@/hooks/useGet";
 // مجموعات الموديولات: لو المستخدم دخل أي مسار جوه مجموعة، يظهر عناصر المجموعة دي فقط
 const MODULE_GROUPS = [
   ["/products", "/categories", "/brands", "/attributes", "/warranties"],
-  ["/customers", "/addresses"],
+  ["/customers", "/addresses", "/contacts"],
   ["/cities", "/zones"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups"],
   ["/payment-methods", "/payment-gateways","/boosta"],

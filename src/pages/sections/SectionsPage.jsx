@@ -17,9 +17,243 @@ import {
 } from "@/components/ui/dialog";
 import GenericDataTable from "@/components/GenericDataTable";
 import { useGet } from "@/hooks/useGet";
-import { Eye, X, RotateCcw } from "lucide-react";
+import { Eye, X, RotateCcw, ExternalLink, Code2 } from "lucide-react";
 
 const ALL = "__all__";
+
+// الحقول الداخلية اللي مش محتاجين نعرضها لليوزر
+const META_KEYS = ["_order", "_section_type", "_settings"];
+
+const IMAGE_KEY_HINT = /(image|img|icon|logo|avatar|photo|banner|thumbnail)/i;
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif)(\?.*)?$/i;
+
+const stripMeta = (items) =>
+  (Array.isArray(items) ? items : []).map((item) => {
+    if (!item || typeof item !== "object") return item;
+    const clean = { ...item };
+    META_KEYS.forEach((k) => delete clean[k]);
+    return clean;
+  });
+
+const isUrl = (v) => typeof v === "string" && /^https?:\/\//i.test(v);
+
+const isImageValue = (key, value) =>
+  isUrl(value) && (IMAGE_EXT.test(value) || IMAGE_KEY_HINT.test(key));
+
+const getFirstImage = (items) => {
+  if (!Array.isArray(items)) return null;
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    for (const [k, v] of Object.entries(item)) {
+      if (!META_KEYS.includes(k) && isImageValue(k, v)) return v;
+    }
+  }
+  return null;
+};
+
+// cta_text -> "CTA Text" , theme_variant -> "Theme Variant"
+const humanize = (key) =>
+  String(key)
+    .replace(/^_+/, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .split(" ")
+    .filter(Boolean)
+    .map((w) =>
+      ["cta", "url", "id", "seo", "faq"].includes(w.toLowerCase())
+        ? w.toUpperCase()
+        : w.charAt(0).toUpperCase() + w.slice(1)
+    )
+    .join(" ");
+
+const isEmpty = (v) =>
+  v === null ||
+  v === undefined ||
+  v === "" ||
+  (Array.isArray(v) && v.length === 0) ||
+  (typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0);
+
+// ===== عرض قيمة واحدة بشكل مفهوم =====
+function ValueView({ fieldKey, value }) {
+  if (isEmpty(value)) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+
+  if (typeof value === "boolean") {
+    return (
+      <span
+        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+          value
+            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+            : "bg-muted text-muted-foreground"
+        }`}
+      >
+        {value ? "Yes" : "No"}
+      </span>
+    );
+  }
+
+  if (isImageValue(fieldKey, value)) {
+    return (
+      <a href={value} target="_blank" rel="noreferrer">
+        <img
+          src={value}
+          alt={humanize(fieldKey)}
+          loading="lazy"
+          className="h-28 w-full max-w-xs rounded-lg border object-cover"
+        />
+      </a>
+    );
+  }
+
+  if (isUrl(value)) {
+    return (
+      <a
+        href={value}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 break-all text-primary underline-offset-2 hover:underline"
+      >
+        Open link
+        <ExternalLink className="h-3 w-3" />
+      </a>
+    );
+  }
+
+  if (Array.isArray(value)) {
+    const allPrimitive = value.every((v) => typeof v !== "object");
+    if (allPrimitive) {
+      return (
+        <div className="flex flex-wrap gap-1">
+          {value.map((v, i) => (
+            <span
+              key={i}
+              className="rounded-md bg-muted px-2 py-0.5 text-xs text-foreground"
+            >
+              {String(v)}
+            </span>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-2">
+        {value.map((v, i) => (
+          <div key={i} className="rounded-lg border bg-background p-2.5">
+            <FieldsList data={v} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (typeof value === "object") {
+    return <FieldsList data={value} />;
+  }
+
+  return (
+    <span className="whitespace-pre-wrap break-words text-foreground">
+      {String(value)}
+    </span>
+  );
+}
+
+// ===== قائمة حقول (label : value) =====
+function FieldsList({ data }) {
+  const entries = Object.entries(data ?? {}).filter(
+    ([k]) => !META_KEYS.includes(k)
+  );
+  if (!entries.length) return null;
+
+  return (
+    <dl className="space-y-2.5 text-sm">
+      {entries.map(([key, value]) => (
+        <div key={key} className="grid grid-cols-3 items-start gap-3">
+          <dt className="text-xs font-medium text-muted-foreground">
+            {humanize(key)}
+          </dt>
+          <dd className="col-span-2 min-w-0">
+            <ValueView fieldKey={key} value={value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// ===== محتوى الـ Preview =====
+function SectionPreview({ section }) {
+  const [showRaw, setShowRaw] = useState(false);
+  const items = Array.isArray(section?.data) ? section.data : [];
+  const settings = section?.settings ?? {};
+
+  return (
+    <div className="max-h-[70vh] space-y-5 overflow-y-auto pr-1">
+      {/* معلومات عامة */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {section?.type && (
+          <span className="rounded-md border px-2 py-0.5 font-mono text-muted-foreground">
+            {section.type}
+          </span>
+        )}
+        <span className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">
+          Order: {section?.order ?? "—"}
+        </span>
+        <span
+          className={`rounded-full px-2 py-0.5 font-medium ${
+            section?.status
+              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+              : "bg-muted text-muted-foreground"
+          }`}
+        >
+          {section?.status ? "Active" : "Inactive"}
+        </span>
+      </div>
+
+      {/* الإعدادات */}
+      {!isEmpty(settings) && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-semibold text-foreground">Settings</h4>
+          <div className="rounded-lg border bg-muted/30 p-3">
+            <FieldsList data={settings} />
+          </div>
+        </div>
+      )}
+
+      {/* المحتوى */}
+      <div className="space-y-2">
+        <h4 className="text-sm font-semibold text-foreground">
+          Content ({items.length} {items.length === 1 ? "item" : "items"})
+        </h4>
+
+        {items.length === 0 ? (
+          <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+            No content added yet
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {items.map((item, idx) => (
+              <div key={idx} className="rounded-lg border bg-muted/30 p-3">
+                {items.length > 1 && (
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">
+                    Item {idx + 1}
+                  </p>
+                )}
+                {item && typeof item === "object" ? (
+                  <FieldsList data={item} />
+                ) : (
+                  <ValueView fieldKey="value" value={item} />
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+
+    </div>
+  );
+}
 
 export default function Sections() {
   const navigate = useNavigate();
@@ -27,23 +261,36 @@ export default function Sections() {
   const [nameInput, setNameInput] = useState("");
   const [appliedName, setAppliedName] = useState("");
   const [statusFilter, setStatusFilter] = useState(ALL);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
   const [previewSection, setPreviewSection] = useState(null);
 
   const params = {
+    page,
+    limit,
     ...(appliedName ? { name: appliedName } : {}),
     ...(statusFilter !== ALL ? { status: statusFilter } : {}),
   };
 
   const { data, isLoading, refetch } = useGet({
-    key: ["sections", appliedName, statusFilter],
+    key: ["sections", appliedName, statusFilter, page, limit],
     url: "/sub_admin/sections",
     params,
   });
 
+  // الـ sections مرتبة بالـ order
   const sections = useMemo(() => {
-    const list = data?.data?.sections || data?.data || [];
-    return Array.isArray(list) ? list : [];
+    const list = data?.data?.sections;
+    if (!Array.isArray(list)) return [];
+    return [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, [data]);
+
+  const pagination = data?.data?.pagination ?? {
+    total: sections.length,
+    page,
+    limit,
+    totalPages: 1,
+  };
 
   const handleAdd = () => {
     navigate("/sections/add");
@@ -58,6 +305,7 @@ export default function Sections() {
 
   const handleApplyFilters = (e) => {
     e.preventDefault();
+    setPage(1);
     setAppliedName(nameInput.trim());
   };
 
@@ -65,18 +313,55 @@ export default function Sections() {
     setNameInput("");
     setAppliedName("");
     setStatusFilter(ALL);
+    setPage(1);
   };
 
   const columns = useMemo(
     () => [
       {
-        accessorKey: "name",
-        header: "Section Name",
+        accessorKey: "order",
+        header: "Order",
         cell: ({ row }) => (
-          <span className="font-mono text-xs font-semibold text-foreground sm:text-sm">
-            {row.original.name}
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.order ?? "—"}
           </span>
         ),
+      },
+      {
+        id: "preview",
+        header: "Image",
+        cell: ({ row }) => {
+          const img = getFirstImage(row.original.data);
+          return img ? (
+            <img
+              src={img}
+              alt={row.original.name}
+              className="h-10 w-16 rounded-md border object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <span className="text-xs text-muted-foreground">—</span>
+          );
+        },
+      },
+      {
+        accessorKey: "name",
+        header: "Section Name",
+        cell: ({ row }) => {
+          const { name, type } = row.original;
+          return (
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-xs font-semibold text-foreground sm:text-sm">
+                {name}
+              </span>
+              {type && type !== name && (
+                <span className="w-fit rounded-md border px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  {type}
+                </span>
+              )}
+            </div>
+          );
+        },
       },
       {
         id: "itemsCount",
@@ -93,16 +378,29 @@ export default function Sections() {
         },
       },
       {
-        accessorKey: "updatedAt",
-        header: "Updated At",
-        cell: ({ row }) => (
-          <span className="text-xs text-muted-foreground">
-            {row.original.updatedAt
-              ? new Date(row.original.updatedAt).toLocaleString()
-              : "—"}
-          </span>
-        ),
+        id: "settings",
+        header: "Settings",
+        cell: ({ row }) => {
+          const entries = Object.entries(row.original.settings ?? {});
+          if (!entries.length) {
+            return <span className="text-xs text-muted-foreground">—</span>;
+          }
+          return (
+            <div className="flex flex-wrap gap-1">
+              {entries.map(([k, v]) => (
+                <span
+                  key={k}
+                  className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                >
+                  {humanize(k)}:{" "}
+                  {typeof v === "boolean" ? (v ? "Yes" : "No") : String(v)}
+                </span>
+              ))}
+            </div>
+          );
+        },
       },
+
       {
         accessorKey: "status",
         header: "Status",
@@ -125,7 +423,10 @@ export default function Sections() {
 
       <Select
         value={statusFilter}
-        onValueChange={(val) => setStatusFilter(val)}
+        onValueChange={(val) => {
+          setPage(1);
+          setStatusFilter(val);
+        }}
       >
         <SelectTrigger className="h-9 w-full rounded-xl sm:w-44">
           <SelectValue placeholder="All statuses" />
@@ -184,7 +485,7 @@ export default function Sections() {
           <Button
             variant="ghost"
             size="icon"
-            title="Preview JSON Data"
+            title="Preview"
             onClick={() => setPreviewSection(row)}
             className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/30"
           >
@@ -193,22 +494,49 @@ export default function Sections() {
         )}
       />
 
+      {pagination.totalPages > 1 && (
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span>
+            Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() =>
+                setPage((p) => Math.min(pagination.totalPages, p + 1))
+              }
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
       <Dialog
         open={!!previewSection}
         onOpenChange={(open) => !open && setPreviewSection(null)}
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-mono text-base">
-              {previewSection?.name} — data
+            <DialogTitle className="text-base">
+              {previewSection ? humanize(previewSection.name) : ""} Preview
             </DialogTitle>
           </DialogHeader>
-          <pre className="max-h-96 overflow-auto rounded-lg border bg-muted/50 p-3.5 font-mono text-xs leading-relaxed">
-            {JSON.stringify(previewSection?.data ?? [], null, 2)}
-          </pre>
+          {previewSection && <SectionPreview section={previewSection} />}
         </DialogContent>
       </Dialog>
     </div>
   );
 }
-
