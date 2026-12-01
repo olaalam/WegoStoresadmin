@@ -1,11 +1,13 @@
 import * as React from "react"
 import { cn } from "cn"
+import { useI18n } from "@/i18n/I18nProvider"
 
 function Input({
   className,
   type,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <input
       type={type}
@@ -17,6 +19,8 @@ function Input({
         className
       )}
       {...props}
+      placeholder={props.placeholder ? t(props.placeholder) : undefined}
+      aria-label={props["aria-label"] ? t(props["aria-label"]) : undefined}
     />
   )
 }

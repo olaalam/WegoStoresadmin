@@ -5,6 +5,8 @@ import { cn } from "cn"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useI18n } from "@/i18n/I18nProvider"
+import { translateChildren } from "@/i18n/translations"
 
 function AlertDialog({
   ...props
@@ -99,8 +101,10 @@ function AlertDialogFooter({
 
 function AlertDialogTitle({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
@@ -109,20 +113,26 @@ function AlertDialogTitle({
         className
       )}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </AlertDialogPrimitive.Title>
   )
 }
 
 function AlertDialogDescription({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </AlertDialogPrimitive.Description>
   )
 }
 

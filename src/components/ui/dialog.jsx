@@ -4,6 +4,8 @@ import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useI18n } from "@/i18n/I18nProvider"
+import { translateChildren } from "@/i18n/translations"
 
 function Dialog({
   ...props
@@ -51,6 +53,7 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -62,7 +65,7 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
+        {translateChildren(children, t)}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -117,27 +120,35 @@ function DialogFooter({
 
 function DialogTitle({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn("text-lg leading-none font-semibold", className)}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </DialogPrimitive.Title>
   )
 }
 
 function DialogDescription({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </DialogPrimitive.Description>
   )
 }
 

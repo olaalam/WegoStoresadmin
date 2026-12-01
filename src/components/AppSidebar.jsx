@@ -22,6 +22,7 @@ import {
 import { adminNavItems } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { useGet } from "@/hooks/useGet";
+import { useI18n } from "@/i18n/I18nProvider";
 
 // مجموعات الموديولات: لو المستخدم دخل أي مسار جوه مجموعة، يظهر عناصر المجموعة دي فقط
 const MODULE_GROUPS = [
@@ -29,6 +30,7 @@ const MODULE_GROUPS = [
   ["/customers", "/addresses", "/contacts"],
   ["/cities", "/zones"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups"],
+  ["/bulk-apply","/settings"],
   ["/payment-methods", "/payment-gateways","/boosta"],
   ["/themes", "/sections"],
   ["/custom-domains"],
@@ -37,13 +39,14 @@ const MODULE_GROUPS = [
 
 export function AppSidebar({ side = "left", items = adminNavItems }) {
   const { open } = useSidebar();
+  const { language, t } = useI18n();
   const location = useLocation();
   const [openMenus, setOpenMenus] = useState([]);
   const { data: orderCountsData, isLoading: orderCountsLoading, isError: orderCountsError } =
     useGet({
-      key: ["order-counts"],
+      key: ["order-counts", language],
       url: "/sub_admin/orders/counts",
-      params: { lang: "en" },
+      params: { lang: language },
     });
   const orderCounts = orderCountsData?.data?.counts || {};
 
@@ -106,7 +109,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
       side={side}
       variant="sidebar"
       collapsible="icon"
-      className="border-r border-zinc-800 bg-zinc-950 text-zinc-100"
+      className={`${side === "right" ? "border-l" : "border-r"} border-zinc-800 bg-zinc-950 text-zinc-100`}
     >
       <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-zinc-950">
         <Link to="/home" className="group flex items-center gap-3 px-2">
@@ -119,7 +122,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                 WegoStores
               </span>
               <span className="text-[11px] font-medium text-zinc-400 mt-1">
-                Store Admin
+                {t("Store Admin")}
               </span>
             </div>
           )}
@@ -132,7 +135,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
             <SidebarMenu className="space-y-1.5 px-2.5">
               {/* رابط سريع للرجوع لقائمة كل الموديولات */}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="All Modules">
+                <SidebarMenuButton asChild tooltip={t("All Modules")}>
                   <Link
                     to="/home"
                     className={cn(
@@ -143,7 +146,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                     <LayoutGrid size={18} className="shrink-0" />
                     {open && (
                       <span className="text-sm font-medium truncate">
-                        All Modules
+                        {t("All Modules")}
                       </span>
                     )}
                   </Link>
@@ -171,7 +174,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                 return (
                   <div key={item.title}>
                     <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip={item.title}>
+                      <SidebarMenuButton asChild tooltip={t(item.title)}>
                         <Link
                           to={targetUrl}
                           className={cn(
@@ -198,7 +201,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                           {open && (
                             <>
                               <span className="text-sm font-medium truncate">
-                                {item.title}
+                                {t(item.title)}
                               </span>
                               {hasSubItems && (
                                 <span
@@ -255,17 +258,22 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                                     <SubIcon size={16} className="shrink-0" />
                                   )}
                                   <span className="min-w-0 flex-1 truncate">
-                                    {subItem.title}
+                                    {t(subItem.title)}
                                   </span>
                                   {isOrderSubItem && (
                                     <span
                                       className="ml-auto min-w-6 rounded-full bg-white/10 px-1.5 py-0.5 text-center text-[11px] tabular-nums text-zinc-300"
                                       aria-label={
                                         orderCountsError
-                                          ? `${subItem.title} count unavailable`
-                                          : `${subItem.title}: ${
-                                              orderCountsLoading ? "loading" : count
-                                            }`
+                                          ? t("{title} count unavailable", {
+                                              title: t(subItem.title),
+                                            })
+                                            : t("{title}: {count}", {
+                                                title: t(subItem.title),
+                                                count: orderCountsLoading
+                                                  ? t("Loading...")
+                                                  : count,
+                                              })
                                       }
                                     >
                                       {orderCountsLoading || orderCountsError
@@ -289,7 +297,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
       </SidebarContent>
 
       <SidebarFooter className="p-3 border-t border-white/10 bg-zinc-950 text-center text-[11px] text-zinc-500">
-        {open && "WegoStores Admin v1.0"}
+        {open && t("WegoStores Admin v1.0")}
       </SidebarFooter>
     </Sidebar>
   );

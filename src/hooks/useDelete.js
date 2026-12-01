@@ -4,6 +4,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import api, { extractApiError } from "@/lib/axios";
+import { useI18n } from "@/i18n/I18nProvider";
 
 /**
  * Custom DELETE hook wrapping TanStack Query, Axios, and Sonner.
@@ -18,6 +19,7 @@ export function useDelete({
   ...options
 }) {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   return useTanstackMutation({
     mutationFn: async (variables) => {
@@ -38,11 +40,11 @@ export function useDelete({
         });
       });
 
-      toast.success(data?.data?.message || successMessage);
+      toast.success(t(data?.data?.message || successMessage));
       onSuccess?.(data, variables, context);
     },
     onError: (error, variables, context) => {
-      toast.error(extractApiError(error, errorMessage));
+      toast.error(t(extractApiError(error, errorMessage)));
       onError?.(error, variables, context);
     },
     ...options,

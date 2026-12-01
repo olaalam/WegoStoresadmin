@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import {
   useReactTable,
@@ -41,6 +41,7 @@ import { useMutation } from "@/hooks/useMutation";
 import api, { extractApiError } from "@/lib/axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const getPaginationRange = (currentPage, totalPages) => {
   const current = currentPage + 1;
@@ -85,6 +86,8 @@ export default function GenericDataTable({
   hideSearch = false,
   isRTL = false,
 }) {
+  const { t, isRTL: contextIsRTL } = useI18n();
+  const rtl = isRTL || contextIsRTL;
   const [globalFilter, setGlobalFilter] = useState("");
   const [sorting, setSorting] = useState([]);
   const [deleteId, setDeleteId] = useState(null);
@@ -147,19 +150,19 @@ export default function GenericDataTable({
     }
   };
 
-  const toggleSelectAll = (checked) => {
+  const toggleSelectAll = useCallback((checked) => {
     if (checked) {
       setSelectedIds(sortedData.map((r) => r.id || r._id).filter(Boolean));
     } else {
       setSelectedIds([]);
     }
-  };
+  }, [sortedData]);
 
-  const toggleSelectRow = (id, checked) => {
+  const toggleSelectRow = useCallback((id, checked) => {
     setSelectedIds((prev) =>
       checked ? [...prev, id] : prev.filter((item) => item !== id)
     );
-  };
+  }, []);
 
   const tableColumns = useMemo(() => {
     const baseColumns = [];
@@ -212,8 +215,10 @@ export default function GenericDataTable({
     });
 
     columns.forEach((col) => {
+      const localizedColumn =
+        typeof col.header === "string" ? { ...col, header: t(col.header) } : col;
       if (col.cell) {
-        baseColumns.push(col);
+        baseColumns.push(localizedColumn);
         return;
       }
 
@@ -222,7 +227,7 @@ export default function GenericDataTable({
 
       if (isStatusField && editApiUrl) {
         baseColumns.push({
-          ...col,
+          ...localizedColumn,
           cell: ({ row }) => {
             const currentStatus = row.getValue(col.accessorKey);
             const isActive =
@@ -259,21 +264,21 @@ export default function GenericDataTable({
                       : "bg-muted text-muted-foreground"
                   )}
                 >
-                  {isActive ? "Active" : "Inactive"}
+                  {t(isActive ? "Active" : "Inactive")}
                 </span>
               </div>
             );
           },
         });
       } else {
-        baseColumns.push(col);
+        baseColumns.push(localizedColumn);
       }
     });
 
     if (actions || customActions) {
       baseColumns.push({
         id: "actions",
-        header: "Actions",
+        header: t("Actions"),
         cell: ({ row }) => {
           const rowId = row.original.id || row.original._id;
           return (
@@ -320,6 +325,9 @@ export default function GenericDataTable({
     deleteWithoutId,
     selectedIds,
     sortedData,
+    t,
+    toggleSelectAll,
+    toggleSelectRow,
   ]);
 
   const table = useReactTable({
@@ -367,11 +375,11 @@ export default function GenericDataTable({
 
           <div className="space-y-0.5">
             <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
-              {title}
+              {t(title)}
             </h2>
             <p className="text-xs text-muted-foreground font-medium">
-              Manage and monitor{" "}
-              <span className="font-semibold text-foreground">{title}</span>
+              {t("Manage and monitor")}{" "}
+              <span className="font-semibold text-foreground">{t(title)}</span>
             </p>
           </div>
         </div>
@@ -388,8 +396,10 @@ export default function GenericDataTable({
               <Trash2 className="h-4 w-4" />
               <span>
                 {isBulkDeleting
-                  ? "Deleting..."
-                  : `Delete Selected (${selectedIds.length})`}
+                  ? t("Deleting...")
+                  : t("Delete Selected ({count})", {
+                      count: selectedIds.length,
+                    })}
               </span>
             </Button>
           )}
@@ -422,16 +432,16 @@ export default function GenericDataTable({
               <Search
                 className={cn(
                   "absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground",
-                  isRTL ? "right-3" : "left-3"
+                  rtl ? "right-3" : "left-3"
                 )}
               />
               <Input
-                placeholder="Search..."
+                placeholder={t("Search...")}
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 className={cn(
                   "h-10 rounded-xl bg-background shadow-sm text-sm transition-all focus-visible:ring-slate-900",
-                  isRTL ? "pr-9 pl-4" : "pl-9 pr-4"
+                  rtl ? "pr-9 pl-4" : "pl-9 pr-4"
                 )}
               />
             </div>
@@ -443,7 +453,7 @@ export default function GenericDataTable({
               className="h-10 rounded-xl font-semibold bg-gradient-to-r from-slate-950 via-zinc-900 to-slate-800 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 gap-2 shrink-0 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Add New</span>
+              <span>{t("Add New")}</span>
             </Button>
           )}
         </div>
@@ -529,7 +539,7 @@ export default function GenericDataTable({
                     colSpan={tableColumns.length}
                     className="text-center h-48 text-sm text-muted-foreground font-medium"
                   >
-                    No data found
+                    {t("No data found")}
                   </TableCell>
                 </TableRow>
               )}
@@ -549,7 +559,7 @@ export default function GenericDataTable({
               disabled={!table.getCanPreviousPage()}
               className="h-9 w-9 p-0 rounded-xl transition-transform hover:scale-105"
             >
-              {isRTL ? (
+              {rtl ? (
                 <ChevronRight className="h-4 w-4" />
               ) : (
                 <ChevronLeft className="h-4 w-4" />
@@ -595,7 +605,7 @@ export default function GenericDataTable({
               disabled={!table.getCanNextPage()}
               className="h-9 w-9 p-0 rounded-xl transition-transform hover:scale-105"
             >
-              {isRTL ? (
+              {rtl ? (
                 <ChevronLeft className="h-4 w-4" />
               ) : (
                 <ChevronRight className="h-4 w-4" />

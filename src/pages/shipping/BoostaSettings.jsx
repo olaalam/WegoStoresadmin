@@ -16,10 +16,12 @@ import {
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import { extractApiError } from "@/lib/axios";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const ENDPOINT = "/sub_admin/boosta";
 
 export default function BoostaSettings() {
+  const { t } = useI18n();
   const { data, isLoading, isError, error, refetch } = useGet({
     key: ["boosta-settings"],
     url: ENDPOINT,
@@ -28,7 +30,7 @@ export default function BoostaSettings() {
   if (isLoading) {
     return (
       <div className="py-12 text-center text-sm text-muted-foreground">
-        Loading Boosta settings...
+        {t("Loading Boosta settings...")}
       </div>
     );
   }
@@ -38,10 +40,12 @@ export default function BoostaSettings() {
       <Card className="mx-auto max-w-4xl">
         <CardContent className="space-y-4 pt-6">
           <p role="alert" className="text-sm text-destructive">
-            Could not load Boosta settings: {extractApiError(error)}
+            {t("Could not load Boosta settings: {error}", {
+              error: extractApiError(error),
+            })}
           </p>
           <Button type="button" variant="outline" onClick={() => refetch()}>
-            Retry
+            {t("Retry")}
           </Button>
         </CardContent>
       </Card>
@@ -52,6 +56,7 @@ export default function BoostaSettings() {
 }
 
 function BoostaSettingsForm({ existing }) {
+  const { t } = useI18n();
   const [form, setForm] = useState(() => ({
     api_key: existing?.api_key || "",
     business_location_id: existing?.business_location_id || "",
@@ -70,7 +75,7 @@ function BoostaSettingsForm({ existing }) {
     event.preventDefault();
     const apiKey = form.api_key.trim();
     if (!apiKey) {
-      toast.error("Bosta API key is required");
+      toast.error(t("Bosta API key is required"));
       return;
     }
 
@@ -91,7 +96,7 @@ function BoostaSettingsForm({ existing }) {
           <CardTitle className="text-2xl font-bold">Boosta Shipping</CardTitle>
         </div>
         <CardDescription>
-          Configure the Bosta credentials and environment used for your store&apos;s shipments.
+          {t("Configure the Bosta credentials and environment used for your store's shipments.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">

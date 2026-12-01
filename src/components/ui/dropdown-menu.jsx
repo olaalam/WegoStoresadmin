@@ -4,6 +4,8 @@ import * as React from "react"
 import { cn } from "cn"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
+import { useI18n } from "@/i18n/I18nProvider"
+import { translateChildren } from "@/i18n/translations"
 
 function DropdownMenu({
   ...props
@@ -62,8 +64,10 @@ function DropdownMenuItem({
   className,
   inset,
   variant = "default",
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -74,7 +78,9 @@ function DropdownMenuItem({
         className
       )}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </DropdownMenuPrimitive.Item>
   )
 }
 
@@ -84,6 +90,7 @@ function DropdownMenuCheckboxItem({
   checked,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -99,7 +106,7 @@ function DropdownMenuCheckboxItem({
           <CheckIcon className="size-4" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
+      {translateChildren(children, t)}
     </DropdownMenuPrimitive.CheckboxItem>
   )
 }
@@ -120,6 +127,7 @@ function DropdownMenuRadioItem({
   children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -134,7 +142,7 @@ function DropdownMenuRadioItem({
           <CircleIcon className="size-2 fill-current" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
+      {translateChildren(children, t)}
     </DropdownMenuPrimitive.RadioItem>
   )
 }
@@ -142,8 +150,10 @@ function DropdownMenuRadioItem({
 function DropdownMenuLabel({
   className,
   inset,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
@@ -153,7 +163,9 @@ function DropdownMenuLabel({
         className
       )}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </DropdownMenuPrimitive.Label>
   )
 }
 
@@ -198,6 +210,7 @@ function DropdownMenuSubTrigger({
   children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
@@ -208,7 +221,7 @@ function DropdownMenuSubTrigger({
       )}
       {...props}
     >
-      {children}
+      {translateChildren(children, t)}
       <ChevronRightIcon className="ml-auto size-4" />
     </DropdownMenuPrimitive.SubTrigger>
   )

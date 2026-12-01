@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const GATEWAYS = [
   { key: "gedia", label: "Geidea", endpoint: "/sub_admin/gedia" },
@@ -30,6 +31,7 @@ const GATEWAYS = [
 ];
 
 function GatewayConfigPanel({ gateway }) {
+  const { t } = useI18n();
   const { data, isLoading } = useGet({
     key: ["gateway", gateway.key],
     url: gateway.endpoint,
@@ -92,17 +94,17 @@ function GatewayConfigPanel({ gateway }) {
     url: gateway.endpoint,
     method: "POST",
     invalidateKeys: [["gateway", gateway.key]],
-    successMessage: `${gateway.label} settings saved`,
+    successMessage: t("{gateway} settings saved", { gateway: gateway.label }),
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.name_ar.trim()) {
-      toast.error("Arabic name is required");
+      toast.error(t("Arabic name is required"));
       return;
     }
     if (!existing && !logoFile && !form.logo.trim()) {
-      toast.error("Logo file is required for initial setup");
+      toast.error(t("Logo file is required for initial setup"));
       return;
     }
 
@@ -168,7 +170,7 @@ function GatewayConfigPanel({ gateway }) {
   if (isLoading) {
     return (
       <div className="py-12 text-center text-sm text-muted-foreground">
-        Loading {gateway.label} settings...
+        {t("Loading {gateway} settings...", { gateway: gateway.label })}
       </div>
     );
   }
@@ -178,7 +180,7 @@ function GatewayConfigPanel({ gateway }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>
-            Display Name (Arabic) <span className="text-destructive">*</span>
+            {t("Display Name (Arabic)")} <span className="text-destructive">*</span>
           </Label>
           <Input
             value={form.name_ar}
@@ -187,7 +189,7 @@ function GatewayConfigPanel({ gateway }) {
           />
         </div>
         <div className="space-y-2">
-          <Label>Display Name (English)</Label>
+          <Label>{t("Display Name (English)")}</Label>
           <Input
             value={form.name_en}
             onChange={(e) => setForm({ ...form, name_en: e.target.value })}
@@ -196,7 +198,7 @@ function GatewayConfigPanel({ gateway }) {
 
         <div className="space-y-2">
           <Label>
-            Logo {!existing && <span className="text-destructive">*</span>}
+            {t("Logo")} {!existing && <span className="text-destructive">*</span>}
           </Label>
           <Input
             type="file"
@@ -223,13 +225,13 @@ function GatewayConfigPanel({ gateway }) {
             checked={form.status}
             onCheckedChange={(v) => setForm({ ...form, status: v })}
           />
-          <Label>Active</Label>
+          <Label>{t("Active")}</Label>
         </div>
 
         {gateway.key === "gedia" && (
           <>
             <div className="space-y-2">
-              <Label>Public Key *</Label>
+              <Label>{t("Public Key")} *</Label>
               <Input
                 value={form.public_key}
                 onChange={(e) => setForm({ ...form, public_key: e.target.value })}
@@ -237,7 +239,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>API Password *</Label>
+              <Label>{t("API Password")} *</Label>
               <Input
                 value={form.api_password}
                 onChange={(e) => setForm({ ...form, api_password: e.target.value })}
@@ -254,9 +256,9 @@ function GatewayConfigPanel({ gateway }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="egypt">Egypt</SelectItem>
-                  <SelectItem value="saudi_arabia">Saudi Arabia</SelectItem>
-                  <SelectItem value="uae">UAE</SelectItem>
+                  <SelectItem value="egypt">{t("Egypt")}</SelectItem>
+                  <SelectItem value="saudi_arabia">{t("Saudi Arabia")}</SelectItem>
+                  <SelectItem value="uae">{t("UAE")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -266,7 +268,7 @@ function GatewayConfigPanel({ gateway }) {
         {gateway.key === "paymob" && (
           <>
             <div className="space-y-2">
-              <Label>API Key *</Label>
+              <Label>{t("API Key")} *</Label>
               <Input
                 value={form.api_key}
                 onChange={(e) => setForm({ ...form, api_key: e.target.value })}
@@ -274,7 +276,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Iframe ID *</Label>
+              <Label>{t("Iframe ID")} *</Label>
               <Input
                 value={form.iframe_id}
                 onChange={(e) => setForm({ ...form, iframe_id: e.target.value })}
@@ -282,7 +284,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Integration ID *</Label>
+              <Label>{t("Integration ID")} *</Label>
               <Input
                 value={form.integration_id}
                 onChange={(e) =>
@@ -292,7 +294,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>HMAC *</Label>
+              <Label>{t("HMAC")} *</Label>
               <Input
                 value={form.hmac}
                 onChange={(e) => setForm({ ...form, hmac: e.target.value })}
@@ -309,8 +311,8 @@ function GatewayConfigPanel({ gateway }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="test">Test</SelectItem>
-                  <SelectItem value="live">Live</SelectItem>
+                  <SelectItem value="test">{t("Test")}</SelectItem>
+                  <SelectItem value="live">{t("Live")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -328,7 +330,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Secret Key *</Label>
+              <Label>{t("Secret Key")} *</Label>
               <Input
                 value={form.secret_key}
                 onChange={(e) => setForm({ ...form, secret_key: e.target.value })}
@@ -336,7 +338,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Merchant ID *</Label>
+              <Label>{t("Merchant ID")} *</Label>
               <Input
                 value={form.merchant_id}
                 onChange={(e) =>
@@ -351,7 +353,7 @@ function GatewayConfigPanel({ gateway }) {
         {gateway.key === "fawry" && (
           <>
             <div className="space-y-2">
-              <Label>Merchant Code</Label>
+              <Label>{t("Merchant Code")}</Label>
               <Input
                 value={form.merchant_code}
                 onChange={(e) =>
@@ -360,7 +362,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Merchant Secret Key *</Label>
+              <Label>{t("Merchant Secret Key")} *</Label>
               <Input
                 value={form.merchant_secret_key}
                 onChange={(e) =>
@@ -370,7 +372,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Fawry Environment</Label>
+              <Label>{t("Fawry Environment")}</Label>
               <Select
                 value={form.fawry_base_url}
                 onValueChange={(v) => setForm({ ...form, fawry_base_url: v })}
@@ -379,8 +381,8 @@ function GatewayConfigPanel({ gateway }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Staging">Staging</SelectItem>
-                  <SelectItem value="Live">Live</SelectItem>
+                  <SelectItem value="Staging">{t("Staging")}</SelectItem>
+                  <SelectItem value="Live">{t("Live")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -389,7 +391,7 @@ function GatewayConfigPanel({ gateway }) {
 
         {callbackUrl && (
           <div className="space-y-2 md:col-span-2">
-            <Label>Callback URL (Read-only)</Label>
+            <Label>{t("Callback URL (Read-only)")}</Label>
             <Input value={callbackUrl} readOnly className="bg-muted" />
           </div>
         )}
@@ -402,7 +404,7 @@ function GatewayConfigPanel({ gateway }) {
           ) : (
             <Save className="mr-2 h-4 w-4" />
           )}
-          Save {gateway.label} Settings
+          {t("Save {gateway} Settings", { gateway: gateway.label })}
         </Button>
       </div>
     </form>

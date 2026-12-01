@@ -19,6 +19,7 @@ import {
   Moon,
   Bell,
   CheckCheck,
+  Languages,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/I18nProvider";
 
 function getNotificationOrderId(notification) {
   const directId =
@@ -45,9 +47,10 @@ function getNotificationOrderId(notification) {
     : null;
 }
 
-export default function Layout({ isRTL = false }) {
+export default function Layout() {
   const { setLogout, user, upgrade } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
+  const { language, setLanguage, isRTL, t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -80,7 +83,11 @@ export default function Layout({ isRTL = false }) {
   // Real-time socket for new orders & notifications
   useSocket({
     new_order: (order) => {
-      toast.success(`🛒 New order #${order.id.slice(0, 8)} received!`);
+      toast.success(
+        t("New order #{orderNumber} received!", {
+          orderNumber: order.id.slice(0, 8),
+        })
+      );
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["order-counts"] });
     },
@@ -97,9 +104,9 @@ export default function Layout({ isRTL = false }) {
       await api.patch("/sub_admin/notifications/read-all");
       setUnreadCount(0);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      toast.success("All notifications marked as read");
+      toast.success(t("All notifications marked as read"));
     } catch {
-      toast.error("Failed to mark all as read");
+      toast.error(t("Failed to mark all as read"));
     }
   };
 
@@ -135,7 +142,10 @@ export default function Layout({ isRTL = false }) {
       <SidebarProvider dir={isRTL ? "rtl" : "ltr"}>
         {!isModulesHome && <AppSidebar side={isRTL ? "right" : "left"} />}
 
-        <main className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100/80 dark:from-slate-950 dark:via-zinc-950 dark:to-slate-900">
+        <main
+          dir={isRTL ? "rtl" : "ltr"}
+          className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100/80 dark:from-slate-950 dark:via-zinc-950 dark:to-slate-900"
+        >
           <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
             <div className="flex h-15 items-center justify-between gap-2 px-4 sm:px-6">
               {/* Left: Sidebar Trigger & Back Button */}
@@ -147,7 +157,7 @@ export default function Layout({ isRTL = false }) {
                   <button
                     onClick={handleBack}
                     className="p-2 rounded-xl hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-                    title="Go back"
+                    title={t("Go back")}
                   >
                     {isRTL ? (
                       <ChevronRight className="w-4 h-4 text-muted-foreground" />
@@ -166,7 +176,7 @@ export default function Layout({ isRTL = false }) {
                     <button
                       type="button"
                       className="relative rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-                      title="Notifications"
+                      title={t("Notifications")}
                     >
                       <Bell className="w-5 h-5" />
                       {unreadCount > 0 && (
@@ -186,11 +196,11 @@ export default function Layout({ isRTL = false }) {
                     <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-muted/30">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-foreground">
-                          Notifications
+                          {t("Notifications")}
                         </span>
                         {unreadCount > 0 && (
                           <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[11px] font-semibold">
-                            {unreadCount} new
+                            {t("{count} new", { count: unreadCount })}
                           </span>
                         )}
                       </div>
@@ -201,7 +211,7 @@ export default function Layout({ isRTL = false }) {
                         className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline cursor-pointer"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
-                        <span>Mark all as read</span>
+                        <span>{t("Mark all as read")}</span>
                       </button>
                     </div>
 
@@ -209,17 +219,17 @@ export default function Layout({ isRTL = false }) {
                     <div className="max-h-80 overflow-y-auto divide-y divide-border/50">
                       {notificationsLoading ? (
                         <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                          Loading notifications...
+                          {t("Loading notifications...")}
                         </div>
                       ) : notificationsError ? (
                         <div className="px-4 py-8 text-center text-sm text-destructive">
-                          Could not load notifications.
+                          {t("Could not load notifications.")}
                         </div>
                       ) : recentNotifications.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
                           <Bell className="w-7 h-7 text-muted-foreground/50 mb-2" />
                           <p className="text-sm font-medium text-muted-foreground">
-                            No notifications yet.
+                            {t("No notifications yet.")}
                           </p>
                         </div>
                       ) : (
@@ -268,9 +278,20 @@ export default function Layout({ isRTL = false }) {
                 </DropdownMenu>
 
                 <button
+                  type="button"
+                  onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-all duration-200 hover:bg-accent hover:text-foreground hover:scale-105 active:scale-95"
+                  title={t("Switch language")}
+                  aria-label={t("Switch language")}
+                >
+                  <Languages className="h-4 w-4" />
+                  {language === "en" ? "العربية" : "English"}
+                </button>
+
+                <button
                   onClick={toggleTheme}
                   className="rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-                  title={theme === "dark" ? "Light Mode" : "Dark Mode"}
+                  title={t(theme === "dark" ? "Light Mode" : "Dark Mode")}
                 >
                   {theme === "dark" ? (
                     <Sun className="w-5 h-5" />
@@ -302,7 +323,7 @@ export default function Layout({ isRTL = false }) {
                       className="cursor-pointer flex items-center gap-2"
                     >
                       <UserCircle2 size={16} />
-                      <span>Payment Gateways</span>
+                      <span>{t("Payment Gateways")}</span>
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
@@ -313,7 +334,7 @@ export default function Layout({ isRTL = false }) {
                       className="cursor-pointer flex items-center gap-2 text-destructive focus:text-destructive"
                     >
                       <LogOut size={16} />
-                      <span>Logout</span>
+                      <span>{t("Logout")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -324,8 +345,9 @@ export default function Layout({ isRTL = false }) {
           {upgrade && (
             <div className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-300 bg-gradient-to-r from-zinc-100 via-zinc-50 to-white px-4 py-3 text-zinc-900 dark:border-zinc-700 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-950 dark:text-zinc-100 sm:mx-6">
               <p className="text-sm">
-                You&apos;ve reached your package order limit. Upgrade your
-                package to keep growing your store.
+                {t(
+                  "You’ve reached your package order limit. Upgrade your package to keep growing your store."
+                )}
               </p>
               <Button
                 type="button"
@@ -333,12 +355,15 @@ export default function Layout({ isRTL = false }) {
                 className="bg-zinc-900 text-white hover:bg-black dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                 onClick={() => navigate("/upgrade")}
               >
-                View upgrade options
+                {t("View upgrade options")}
               </Button>
             </div>
           )}
 
-          <div className="flex-1 p-4 sm:p-6 lg:p-8 animate-in fade-in duration-300">
+          <div
+            key={location.pathname}
+            className="page-transition flex-1 p-4 sm:p-6 lg:p-8"
+          >
             <Outlet />
           </div>
         </main>

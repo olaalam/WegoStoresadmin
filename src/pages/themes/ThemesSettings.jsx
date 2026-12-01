@@ -17,8 +17,10 @@ import {
 } from "@/components/ui/select";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function ThemesSettings() {
+  const { t } = useI18n();
   const [selectedName, setSelectedName] = useState("");
 
   const {
@@ -57,44 +59,43 @@ export default function ThemesSettings() {
           <Palette className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Store Theme</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("Store Theme")}</h1>
           <p className="text-sm text-muted-foreground">
-            Choose one of the active themes available to your store.
+            {t("Choose one of the active themes available to your store.")}
           </p>
         </div>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Available themes</CardTitle>
+          <CardTitle>{t("Available themes")}</CardTitle>
           <CardDescription>
-            The selected theme is saved to your store immediately after
-            confirmation.
+            {t("The selected theme is saved to your store immediately after confirmation.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {availableError || selectedError ? (
             <p className="text-sm text-destructive">
-              Could not load theme settings. Refresh the page to try again.
+              {t("Could not load theme settings. Refresh the page to try again.")}
             </p>
           ) : availableLoading || selectedLoading ? (
             <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Loading themes...
+              {t("Loading themes...")}
             </div>
           ) : themes.length === 0 ? (
             <p className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
-              There are no active themes available.
+              {t("There are no active themes available.")}
             </p>
           ) : (
             <>
               <div className="space-y-2">
                 <label htmlFor="store-theme" className="text-sm font-medium">
-                  Theme
+                  {t("Theme")}
                 </label>
                 <Select value={currentName} onValueChange={setSelectedName}>
                   <SelectTrigger id="store-theme">
-                    <SelectValue placeholder="Choose a theme" />
+                    <SelectValue placeholder={t("Choose a theme")} />
                   </SelectTrigger>
                   <SelectContent>
                     {themes.map((theme) => (
@@ -108,7 +109,7 @@ export default function ThemesSettings() {
 
               {selectedTheme?.name && (
                 <p className="text-xs text-muted-foreground">
-                  Currently selected:{" "}
+                  {t("Currently selected:")}{" "}
                   <span className="font-semibold text-foreground">
                     {selectedTheme.name}
                   </span>
@@ -130,7 +131,7 @@ export default function ThemesSettings() {
                   ) : (
                     <Save className="mr-2 h-4 w-4" />
                   )}
-                  Save theme
+                  {t("Save theme")}
                 </Button>
               </div>
             </>

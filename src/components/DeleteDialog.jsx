@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useDelete } from "@/hooks/useDelete";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const DeleteDialog = ({
   isOpen,
@@ -19,6 +20,7 @@ const DeleteDialog = ({
   title = "Are you sure?",
   description = "This action cannot be undone. This will permanently delete the selected item.",
 }) => {
+  const { t } = useI18n();
   const deleteMutation = useDelete({
     url: apiUrl,
     invalidateKeys: onSuccessKey
@@ -40,12 +42,12 @@ const DeleteDialog = ({
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>{t(title)}</AlertDialogTitle>
+          <AlertDialogDescription>{t(description)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleteMutation.isPending}>
-            Cancel
+            {t("Cancel")}
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
@@ -55,7 +57,7 @@ const DeleteDialog = ({
             className="bg-destructive text-white hover:bg-destructive/90"
             disabled={deleteMutation.isPending}
           >
-            {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            {deleteMutation.isPending ? t("Deleting...") : t("Delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

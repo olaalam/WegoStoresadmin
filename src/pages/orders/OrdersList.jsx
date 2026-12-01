@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import ShippingStatusControl from "./ShippingStatusControl";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const STATUS_OPTIONS = [
   "pending",
@@ -79,7 +80,6 @@ const STATUS_BADGES = {
 };
 
 const ALL = "__all__";
-const LANG = "en";
 const OTHER_PAYMENT_TYPES = ["cash", "paymob", "fawry", "gedia", "geidea", "kashier"];
 
 const STATUS_LABELS = {
@@ -239,6 +239,7 @@ function InlineStatusSelect({ order }) {
 }
 
 export default function OrdersList() {
+  const { language, t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -269,7 +270,7 @@ export default function OrdersList() {
   const formattedDateTo = toBackendDateTime(dateTo, true);
 
   const params = {
-    lang: LANG,
+    lang: language,
     page,
     limit: 10,
     ...(search.trim() ? { search: search.trim() } : {}),
@@ -286,24 +287,28 @@ export default function OrdersList() {
       : `/sub_admin/orders/${status}`;
 
   const { data, isLoading, isFetching, refetch } = useGet({
-    key: ["orders", isRated ? "rated" : status],
+    key: ["orders", isRated ? "rated" : status, language],
     url: ordersUrl,
     params,
   });
   const { data: listsData } = useGet({
-    key: ["orders-lists"],
+    key: ["orders-lists", language],
     url: "/sub_admin/orders/lists",
-    params: { lang: LANG },
+    params: { lang: language },
   });
   const { data: countsData } = useGet({
-    key: ["order-counts"],
+    key: ["order-counts", language],
     url: "/sub_admin/orders/counts",
-    params: { lang: LANG },
+    params: { lang: language },
   });
 
   useSocket({
     new_order: (order) => {
-      toast.success(`New order #${order.id.slice(0, 8)} received!`);
+      toast.success(
+        t("New order #{orderNumber} received!", {
+          orderNumber: order.id.slice(0, 8),
+        })
+      );
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["order-counts"] });
     },
@@ -354,15 +359,15 @@ export default function OrdersList() {
   };
   const tableHeadings = [
     "#",
-    "ORDER ID",
-    "CUSTOMER INFO",
-    "DISCOUNT",
-    "TOTAL AMOUNT",
-    "PAYMENT METHOD",
-    "STATUS",
-    "SHIPPING STATUS",
-    ...(isRated ? ["RATING", "COMMENT"] : []),
-    "ACTIONS",
+    "Order ID",
+    "Customer Info",
+    "Discount",
+    "Total Amount",
+    "Payment Method",
+    "Status",
+    "Shipping Status",
+    ...(isRated ? ["Rating", "Comment"] : []),
+    "Actions",
   ];
 
   return (
@@ -376,12 +381,12 @@ export default function OrdersList() {
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-foreground">
-                {isRated ? "Rated Orders" : "Orders Management"}
+                {t(isRated ? "Rated Orders" : "Orders Management")}
               </h1>
               <p className="text-xs text-muted-foreground sm:text-sm">
                 {isRated
-                  ? "Review customer ratings and comments on completed orders"
-                  : "Manage and monitor customer orders"}
+                  ? t("Review customer ratings and comments on completed orders")
+                  : t("Manage and monitor customer orders")}
               </p>
             </div>
           </div>
@@ -389,7 +394,7 @@ export default function OrdersList() {
           <div className="flex items-center gap-2.5">
             {pagination.total !== undefined && (
               <span className="rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-foreground">
-                Total: {pagination.total}
+                {t("Total: {total}", { total: pagination.total })}
               </span>
             )}
             <Button
@@ -402,7 +407,7 @@ export default function OrdersList() {
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`}
               />
-              Refresh
+              {t("Refresh")}
             </Button>
           </div>
         </div>
@@ -412,7 +417,7 @@ export default function OrdersList() {
           <div className="relative w-full sm:col-span-2">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search order number, customer name, phone..."
+              placeholder={t("Search order number, customer name, phone...")}
               className="h-9 rounded-lg border-border/80 bg-background pl-9 text-sm"
               value={search}
               onChange={(e) => updateFilter(setSearch, e.target.value)}
@@ -426,10 +431,10 @@ export default function OrdersList() {
             }}
           >
             <SelectTrigger className="h-9 w-full rounded-lg border-border/80 bg-background text-sm">
-              <SelectValue placeholder="All Statuses" />
+              <SelectValue placeholder={t("All Statuses")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All Statuses</SelectItem>
+              <SelectItem value={ALL}>{t("All Statuses")}</SelectItem>
               {FILTER_STATUS_OPTIONS.map((s) => (
                 <SelectItem key={s} value={s} className="capitalize">
                   {STATUS_LABELS[s] || s}
@@ -443,10 +448,10 @@ export default function OrdersList() {
             onValueChange={(value) => updateFilter(setCustomerId, value)}
           >
             <SelectTrigger className="h-9 w-full rounded-lg border-border/80 bg-background text-sm">
-              <SelectValue placeholder="All customers" />
+              <SelectValue placeholder={t("All customers")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All customers</SelectItem>
+              <SelectItem value={ALL}>{t("All customers")}</SelectItem>
               {customers.map((customer) => (
                 <SelectItem key={customer.id} value={customer.id}>
                   {customer.name || customer.phone || customer.id}
@@ -462,10 +467,10 @@ export default function OrdersList() {
             }
           >
             <SelectTrigger className="h-9 w-full rounded-lg border-border/80 bg-background text-sm">
-              <SelectValue placeholder="All payment methods" />
+              <SelectValue placeholder={t("All payment methods")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All payment methods</SelectItem>
+              <SelectItem value={ALL}>{t("All payment methods")}</SelectItem>
               {paymentMethods.map((method) => (
                 <SelectItem key={method.id} value={`id:${method.id}`}>
                   {method.name}
@@ -481,14 +486,14 @@ export default function OrdersList() {
 
           <Input
             type="datetime-local"
-            aria-label="Orders from date and time"
+            aria-label={t("Orders from date and time")}
             value={dateFrom}
             onChange={(event) => updateFilter(setDateFrom, event.target.value)}
             className="h-9 rounded-lg border-border/80 bg-background text-sm"
           />
           <Input
             type="datetime-local"
-            aria-label="Orders to date and time"
+            aria-label={t("Orders to date and time")}
             value={dateTo}
             onChange={(event) => updateFilter(setDateTo, event.target.value)}
             className="h-9 rounded-lg border-border/80 bg-background text-sm"
@@ -509,7 +514,7 @@ export default function OrdersList() {
             }`}
           >
             <span className="block text-xs capitalize opacity-80">
-              {STATUS_LABELS[value] || value}
+              {t(STATUS_LABELS[value] || value)}
             </span>
             <span className="mt-1 block text-lg font-bold">
               {orderCounts[value] ?? 0}
@@ -529,7 +534,7 @@ export default function OrdersList() {
                     key={heading}
                     className="whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
                   >
-                    {heading}
+                    {heading === "#" ? heading : t(heading)}
                   </th>
                 ))}
               </tr>
@@ -581,7 +586,7 @@ export default function OrdersList() {
                               <span>
                                 {order.customer_name || order.customer?.name || (
                                   <span className="font-normal text-muted-foreground">
-                                    Guest
+                                    {t("Guest")}
                                   </span>
                                 )}
                               </span>
@@ -595,8 +600,8 @@ export default function OrdersList() {
                                 </span>
                                 <button
                                   type="button"
-                                  title="Copy phone number"
-                                  aria-label="Copy phone number"
+                                  title={t("Copy phone number")}
+                                  aria-label={t("Copy phone number")}
                                   onClick={(e) =>
                                     handleCopyPhone(
                                       e,
@@ -675,7 +680,7 @@ export default function OrdersList() {
                             onClick={() => navigate(`/orders/${order.id}`)}
                           >
                             <Eye className="h-3.5 w-3.5 text-zinc-700 dark:text-zinc-300" />
-                            Details
+                            {t("Details")}
                           </Button>
                         </td>
                       </tr>
@@ -688,7 +693,7 @@ export default function OrdersList() {
                     colSpan={9 + (isRated ? 2 : 0)}
                     className="px-4 py-14 text-center text-sm text-muted-foreground"
                   >
-                    No orders found.
+                    {t("No orders found.")}
                   </td>
                 </tr>
               )}
@@ -700,9 +705,11 @@ export default function OrdersList() {
         {pagination.totalPages > 1 && (
           <div className="flex flex-col gap-2 border-t border-border/60 bg-muted/25 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-xs text-muted-foreground">
-              Page <strong className="text-foreground">{pagination.page}</strong> of{" "}
-              <strong className="text-foreground">{pagination.totalPages}</strong> (
-              {pagination.total} orders)
+              {t("Page {page} of {totalPages} ({total} orders)", {
+                page: pagination.page,
+                totalPages: pagination.totalPages,
+                total: pagination.total,
+              })}
             </span>
             <div className="flex items-center gap-1.5">
               <Button

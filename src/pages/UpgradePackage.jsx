@@ -7,6 +7,7 @@ import {
   LogOut,
   Upload,
   Wallet,
+  Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGet } from "@/hooks/useGet";
@@ -14,8 +15,8 @@ import { useMutation } from "@/hooks/useMutation";
 import useAuthStore from "@/store/useAuthStore";
 import { extractApiError } from "@/lib/axios";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/I18nProvider";
 
-const LANG = "en";
 const OTHER_PAYMENT_METHODS = [
   "cash",
   "paymob",
@@ -31,6 +32,7 @@ function formatPrice(value) {
 }
 
 export default function UpgradePackage() {
+  const { language, setLanguage, t } = useI18n();
   const navigate = useNavigate();
   const setLogout = useAuthStore((state) => state.setLogout);
   const upgrade = useAuthStore((state) => state.upgrade);
@@ -48,9 +50,9 @@ export default function UpgradePackage() {
     isError,
     refetch,
   } = useGet({
-    key: ["upgrade-package"],
+    key: ["upgrade-package", language],
     url: "/sub_admin/packages",
-    params: { lang: LANG },
+    params: { lang: language },
   });
 
   const createOrderMutation = useMutation({
@@ -72,11 +74,11 @@ export default function UpgradePackage() {
 
     if (paymentMode === "manual") {
       if (!paymentMethodId) {
-        toast.error("Choose a payment method");
+        toast.error(t("Choose a payment method"));
         return;
       }
       if (!receipt || !receipt.type.startsWith("image/")) {
-        toast.error("Upload an image receipt");
+        toast.error(t("Upload an image receipt"));
         return;
       }
 
@@ -94,7 +96,7 @@ export default function UpgradePackage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-zinc-100 via-white to-zinc-200 px-4 py-10 text-zinc-950 dark:from-zinc-950 dark:via-zinc-900 dark:to-black dark:text-zinc-100 sm:px-6">
+    <main dir={language === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-gradient-to-br from-zinc-100 via-white to-zinc-200 px-4 py-10 text-zinc-950 dark:from-zinc-950 dark:via-zinc-900 dark:to-black dark:text-zinc-100 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between">
           {!blockedToUpgrade ? (
@@ -105,7 +107,7 @@ export default function UpgradePackage() {
               onClick={() => navigate("/home")}
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to admin
+              {t("Back to admin")}
             </Button>
           ) : (
             <span />
@@ -120,7 +122,17 @@ export default function UpgradePackage() {
             }}
           >
             <LogOut className="h-4 w-4" />
-            Sign out
+            {t("Sign out")}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+            aria-label={t("Switch language")}
+          >
+            <Languages className="h-4 w-4" />
+            {language === "en" ? "العربية" : "English"}
           </Button>
         </div>
 
@@ -137,15 +149,15 @@ export default function UpgradePackage() {
               <div>
                 <h1 className="text-2xl font-bold">
                   {blockedToUpgrade
-                    ? "Upgrade required to continue"
-                    : "Upgrade your package"}
+                    ? t("Upgrade required to continue")
+                    : t("Upgrade your package")}
                 </h1>
                 <p className="mt-2 text-sm text-zinc-300">
                   {blockedToUpgrade
-                    ? "Your order limit has been reached and the grace period has expired. Upgrade your package to restore access."
+                    ? t("Your order limit has been reached and the grace period has expired. Upgrade your package to restore access.")
                     : upgrade
-                      ? "Your store has reached its package order limit. Choose the next package to continue growing."
-                      : "Review the next package available for your store."}
+                      ? t("Your store has reached its package order limit. Choose the next package to continue growing.")
+                      : t("Review the next package available for your store.")}
                 </p>
               </div>
             </div>
@@ -155,58 +167,65 @@ export default function UpgradePackage() {
             {isLoading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading package options...
+                {t("Loading package options...")}
               </div>
             ) : isError ? (
               <div className="space-y-4 py-6 text-center">
                 <p className="text-sm text-destructive">
-                  {extractApiError(packageError, "Could not load upgrade options.")}
+                  {t(extractApiError(packageError, "Could not load upgrade options."))}
                 </p>
                 <Button variant="outline" onClick={() => refetch()}>
-                  Try again
+                  {t("Try again")}
                 </Button>
               </div>
             ) : !packageDetails ? (
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                No higher package is available for this store.
+                {t("No higher package is available for this store.")}
               </div>
             ) : (
               <>
                 <div className="rounded-xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-zinc-200/80 p-5 dark:border-zinc-700 dark:from-zinc-800 dark:to-zinc-950">
                   <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Next available package
+                    {t("Next available package")}
                   </p>
                   <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
                     <h2 className="text-xl font-bold">
-                      {packageDetails.names?.[LANG] || packageDetails.name}
+                      {packageDetails.names?.[language] || packageDetails.name}
                     </h2>
                     <span className="text-2xl font-extrabold">
                       {formatPrice(packageDetails.price)}
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Includes {packageDetails.orders_from ?? 0}–
-                    {packageDetails.orders_to ?? "unlimited"} orders
+                    {t("Includes {from}–{to} orders", {
+                      from: packageDetails.orders_from ?? 0,
+                      to: packageDetails.orders_to ?? t("unlimited"),
+                    })}
                   </p>
                 </div>
 
                 {createdOrder ? (
                   <div className="rounded-xl border border-zinc-300 bg-zinc-100 p-5 dark:border-zinc-600 dark:bg-zinc-800">
-                    <h2 className="font-semibold">Package order submitted</h2>
+                    <h2 className="font-semibold">{t("Package order submitted")}</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Status: <span className="capitalize">{createdOrder.status}</span>
+                      {t("Status")}:{" "}
+                      <span className="capitalize">
+                        {t(
+                          createdOrder.status === "faild"
+                            ? "Failed"
+                            : createdOrder.status.charAt(0).toUpperCase() +
+                                createdOrder.status.slice(1)
+                        )}
+                      </span>
                     </p>
                     {createdOrder.status === "pending" && (
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Your receipt is waiting for review. Access is restored
-                        after the package order is approved.
+                        {t("Your receipt is waiting for review. Access is restored after the package order is approved.")}
                       </p>
                     )}
                     {createdOrder.status === "faild" && (
                       <p className="mt-2 text-sm text-muted-foreground">
-                        This payment method was recorded without a receipt. The
-                        API marks this order as failed and does not start an
-                        online checkout.
+                        {t("This payment method was recorded without a receipt. The API marks this order as failed and does not start an online checkout.")}
                       </p>
                     )}
                   </div>
@@ -214,7 +233,7 @@ export default function UpgradePackage() {
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <fieldset className="space-y-3">
                       <legend className="text-sm font-semibold">
-                        Payment method
+                        {t("Payment method")}
                       </legend>
                       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 hover:bg-muted/40">
                         <input
@@ -227,11 +246,10 @@ export default function UpgradePackage() {
                         />
                         <span>
                           <span className="block text-sm font-medium">
-                            Manual payment with receipt
+                            {t("Manual payment with receipt")}
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
-                            Select one of the active payment methods and upload
-                            its receipt.
+                            {t("Select one of the active payment methods and upload its receipt.")}
                           </span>
                         </span>
                       </label>
@@ -246,12 +264,10 @@ export default function UpgradePackage() {
                         />
                         <span>
                           <span className="block text-sm font-medium">
-                            Other payment method
+                            {t("Other payment method")}
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
-                            Record a payment method without a manual receipt.
-                            The API records this order as failed and does not
-                            start an online checkout.
+                            {t("Record a payment method without a manual receipt. The API records this order as failed and does not start an online checkout.")}
                           </span>
                         </span>
                       </label>
@@ -260,7 +276,7 @@ export default function UpgradePackage() {
                     {paymentMode === "manual" ? (
                       <div className="grid gap-4 sm:grid-cols-2">
                         <label className="space-y-2 text-sm font-medium">
-                          Central payment method
+                          {t("Central payment method")}
                           <select
                             value={paymentMethodId}
                             onChange={(event) =>
@@ -270,7 +286,7 @@ export default function UpgradePackage() {
                             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                           >
                             <option value="" disabled>
-                              Choose a payment method
+                              {t("Choose a payment method")}
                             </option>
                             {paymentMethods.map((method) => (
                               <option key={method.id} value={method.id}>
@@ -281,7 +297,7 @@ export default function UpgradePackage() {
                         </label>
 
                         <label className="space-y-2 text-sm font-medium">
-                          Receipt image
+                          {t("Receipt image")}
                           <span className="flex h-10 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-normal">
                             <Upload className="h-4 w-4 text-muted-foreground" />
                             <input
@@ -298,7 +314,7 @@ export default function UpgradePackage() {
                       </div>
                     ) : (
                       <label className="block space-y-2 text-sm font-medium">
-                        Payment method
+                        {t("Payment method")}
                         <select
                           value={paymentMethod}
                           onChange={(event) => setPaymentMethod(event.target.value)}
@@ -324,11 +340,11 @@ export default function UpgradePackage() {
                       {createOrderMutation.isPending && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       )}
-                      Submit package order
+                      {t("Submit package order")}
                     </Button>
                     {paymentMode === "manual" && paymentMethods.length === 0 && (
                       <p className="text-xs text-muted-foreground">
-                        No active central payment methods are currently available.
+                        {t("No active central payment methods are currently available.")}
                       </p>
                     )}
                   </form>

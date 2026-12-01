@@ -5,8 +5,10 @@ import {
   BOOSTA_SHIPPING_STATUSES,
   isBoostaShippingOrder,
 } from "./shippingStatus";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function ShippingStatusControl({ order, compact = false }) {
+  const { t } = useI18n();
   const mutation = useMutation({
     url: `/sub_admin/orders/${order.id}/shiping-status`,
     method: "patch",
@@ -30,10 +32,10 @@ export default function ShippingStatusControl({ order, compact = false }) {
         disabled={mutation.isPending}
       >
         <SelectTrigger
-          aria-label="Shipping status"
+          aria-label={t("Shipping status")}
           className={`${compact ? "h-7 min-w-[150px] px-2.5 text-xs" : "h-9 w-full"} capitalize`}
         >
-          <SelectValue placeholder="Not updated" />
+          <SelectValue placeholder={t("Not updated")} />
         </SelectTrigger>
         <SelectContent>
           {BOOSTA_SHIPPING_STATUSES.map(({ value, label }) => (

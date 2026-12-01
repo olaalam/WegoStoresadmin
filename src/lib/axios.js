@@ -33,6 +33,12 @@ api.interceptors.request.use(
     }
 
     config.baseURL = getTenantApiUrl(subdomain);
+    if (config.method?.toLowerCase() === "get") {
+      config.params = {
+        ...config.params,
+        lang: localStorage.getItem("wego-language") || "en",
+      };
+    }
 
     if (config.data instanceof FormData) {
       delete config.headers["Content-Type"];

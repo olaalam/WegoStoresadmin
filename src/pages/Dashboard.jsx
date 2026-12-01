@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { useGet } from "@/hooks/useGet";
 import useAuthStore from "@/store/useAuthStore";
 import { extractApiError } from "@/lib/axios";
+import { useI18n } from "@/i18n/I18nProvider";
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
@@ -50,11 +51,6 @@ const HEX = "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)";
 const TRIANGLE = "polygon(50% 0%, 100% 100%, 0% 100%)";
 const DIAMOND = "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)";
 
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
@@ -73,10 +69,12 @@ function compactNumber(value) {
   return String(Math.round(n));
 }
 
-function monthLabel(ym) {
-  const [y, m] = String(ym).split("-");
-  const idx = Number(m) - 1;
-  return MONTHS[idx] ? `${MONTHS[idx]} ${String(y).slice(2)}` : String(ym);
+function monthLabel(ym, language) {
+  const [year, month] = String(ym).split("-");
+  const date = new Date(Number(year), Number(month) - 1, 1);
+  return Number.isNaN(date.getTime())
+    ? String(ym)
+    : new Intl.DateTimeFormat(language, { month: "short", year: "2-digit" }).format(date);
 }
 
 function niceMax(value) {
@@ -114,6 +112,7 @@ function ShapeBadge({ shape, className = "", children }) {
 }
 
 function PanelTitle({ icon: Icon, title, subtitle }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-3">
       <ShapeBadge
@@ -123,9 +122,9 @@ function PanelTitle({ icon: Icon, title, subtitle }) {
         <Icon className="h-4 w-4" />
       </ShapeBadge>
       <div>
-        <h3 className="text-base font-bold leading-tight">{title}</h3>
+        <h3 className="text-base font-bold leading-tight">{t(title)}</h3>
         {subtitle && (
-          <p className="text-xs text-muted-foreground">{subtitle}</p>
+          <p className="text-xs text-muted-foreground">{t(subtitle)}</p>
         )}
       </div>
     </div>
@@ -133,12 +132,13 @@ function PanelTitle({ icon: Icon, title, subtitle }) {
 }
 
 function EmptyState({ icon: Icon, text }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-10 text-center">
       <ShapeBadge shape={HEX} className="h-12 w-12 bg-muted text-muted-foreground">
         <Icon className="h-5 w-5" />
       </ShapeBadge>
-      <p className="text-sm text-muted-foreground">{text}</p>
+      <p className="text-sm text-muted-foreground">{t(text)}</p>
     </div>
   );
 }
@@ -243,6 +243,7 @@ function DonutChart({ segments, total }) {
 }
 
 function RevenueChart({ data }) {
+  const { language, t } = useI18n();
   const [active, setActive] = useState(null);
 
   const W = 640;
@@ -271,14 +272,14 @@ function RevenueChart({ data }) {
       <div className="flex min-h-[40px] items-center justify-between gap-3 rounded-xl bg-muted/50 px-3 py-2 text-xs">
         {activeItem ? (
           <>
-            <span className="font-semibold">{monthLabel(activeItem.month)}</span>
+            <span className="font-semibold">{monthLabel(activeItem.month, language)}</span>
             <span className="font-bold text-primary">
               {formatMoney(activeItem.final_price)}
             </span>
           </>
         ) : (
           <span className="text-muted-foreground">
-            Hover a bar to see the month's revenue
+            {t("Hover a bar to see the month's revenue")}
           </span>
         )}
       </div>
@@ -348,7 +349,7 @@ function RevenueChart({ data }) {
                   fill="currentColor"
                   className="text-muted-foreground"
                 >
-                  {monthLabel(d.month)}
+                  {monthLabel(d.month, language)}
                 </text>
                 <rect
                   x={xAt(i) - band / 2}
@@ -394,6 +395,7 @@ function RevenueChart({ data }) {
 /* ------------------------------------------------------------------ */
 
 export default function Dashboard() {
+  const { language, t } = useI18n();
   const subdomain = useAuthStore((s) => s.subdomain);
   const [from, setFrom] = useState(DEFAULT_FROM);
   const [to, setTo] = useState(DEFAULT_TO);
@@ -406,9 +408,9 @@ export default function Dashboard() {
     error: dashboardErrorDetails,
     refetch: refetchDashboard,
   } = useGet({
-    key: ["dashboard", from, to],
+    key: ["dashboard", from, to, language],
     url: "/sub_admin/dashboard",
-    params: { from, to, lang: "en" },
+    params: { from, to, lang: language },
     enabled: isDateRangeValid,
   });
   const dashboard = dashboardRes?.data || {};
@@ -443,6 +445,7 @@ export default function Dashboard() {
 
   const donutSegments = ORDER_STATUSES.map((s) => ({
     ...s,
+    label: t(s.label),
     value: Number(ordersByStatus[s.value]) || 0,
   }));
 
@@ -586,14 +589,17 @@ export default function Dashboard() {
         <div className="relative z-10 flex max-w-2xl flex-col gap-3">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5" />
-            {subdomain ? `Store: ${subdomain}` : "WegoStores Store Admin"}
+            {subdomain
+              ? t("Store: {subdomain}", { subdomain })
+              : t("WegoStores Store Admin")}
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Store Control Center
+            {t("Store Control Center")}
           </h1>
           <p className="text-sm leading-relaxed text-slate-300">
-            Manage your products, inventory stock, categories, customers,
-            promotions, and payment gateways from one place.
+            {t(
+              "Manage your products, inventory stock, categories, customers, promotions, and payment gateways from one place."
+            )}
           </p>
         </div>
       </div>
@@ -609,7 +615,7 @@ export default function Dashboard() {
                 <div className="pointer-events-none absolute -right-2 -top-2 h-12 w-12 rounded-full border border-slate-900/10 dark:border-white/10" />
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {stat.title}
+                    {t(stat.title)}
                   </CardTitle>
                   <ShapeBadge
                     shape={HEX}
@@ -623,7 +629,7 @@ export default function Dashboard() {
                     {stat.value}
                   </div>
                   <p className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{stat.subtitle}</span>
+                    <span>{t(stat.subtitle)}</span>
                     <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
                   </p>
                 </CardContent>
@@ -644,15 +650,15 @@ export default function Dashboard() {
               <CalendarDays className="h-4 w-4" />
             </ShapeBadge>
             <div>
-              <h2 className="text-lg font-bold">Store Analytics</h2>
+              <h2 className="text-lg font-bold">{t("Store Analytics")}</h2>
               <p className="text-sm text-muted-foreground">
-                Dashboard statistics for the selected period.
+                {t("Dashboard statistics for the selected period.")}
               </p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1 text-xs font-medium text-muted-foreground">
-              From
+              {t("From")}
               <Input
                 type="date"
                 value={from}
@@ -661,7 +667,7 @@ export default function Dashboard() {
               />
             </label>
             <label className="space-y-1 text-xs font-medium text-muted-foreground">
-              To
+              {t("To")}
               <Input
                 type="date"
                 value={to}
@@ -674,21 +680,22 @@ export default function Dashboard() {
 
         {!isDateRangeValid ? (
           <p role="alert" className="text-sm text-destructive">
-            The start date must not be later than the end date.
+            {t("The start date must not be later than the end date.")}
           </p>
         ) : dashboardError ? (
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
               <p role="alert" className="text-sm text-destructive">
-                Could not load dashboard analytics:{" "}
-                {extractApiError(dashboardErrorDetails)}
+                {t("Could not load dashboard analytics: {error}", {
+                  error: extractApiError(dashboardErrorDetails),
+                })}
               </p>
               <button
                 type="button"
                 onClick={() => refetchDashboard()}
                 className="text-sm font-semibold text-foreground underline"
               >
-                Try again
+                {t("Try again")}
               </button>
             </CardContent>
           </Card>
@@ -716,7 +723,7 @@ export default function Dashboard() {
                       </ShapeBadge>
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-muted-foreground">
-                          {kpi.title}
+                          {t(kpi.title)}
                         </p>
                         <p className="truncate text-xl font-extrabold tracking-tight">
                           {dashboardLoading ? "—" : kpi.value}
@@ -734,8 +741,8 @@ export default function Dashboard() {
                 <CardHeader>
                   <PanelTitle
                     icon={BarChart3}
-                    title="Monthly Revenue"
-                    subtitle="Excludes cancelled, failed & returned orders"
+                    title={t("Monthly Revenue")}
+                    subtitle={t("Excludes cancelled, failed & returned orders")}
                   />
                 </CardHeader>
                 <CardContent>
@@ -753,8 +760,8 @@ export default function Dashboard() {
                 <CardHeader>
                   <PanelTitle
                     icon={PieChart}
-                    title="Orders by Status"
-                    subtitle="Share of all orders"
+                    title={t("Orders by Status")}
+                    subtitle={t("Share of all orders")}
                   />
                 </CardHeader>
                 <CardContent className="space-y-5">
@@ -807,7 +814,9 @@ export default function Dashboard() {
                     className="pointer-events-none absolute -right-4 -top-4 h-14 w-14 rotate-12 rounded-lg opacity-[0.12]"
                     style={{ background: color }}
                   />
-                  <p className="pl-2 text-xs text-muted-foreground">{label} Orders</p>
+                  <p className="pl-2 text-xs text-muted-foreground">
+                    {t("{status} Orders", { status: t(label) })}
+                  </p>
                   <p className="mt-1 pl-2 text-2xl font-bold">
                     {dashboardLoading ? "—" : ordersByStatus[value] ?? 0}
                   </p>
@@ -821,8 +830,8 @@ export default function Dashboard() {
                 <CardHeader>
                   <PanelTitle
                     icon={Package}
-                    title="Top Products"
-                    subtitle="Best sellers by quantity sold"
+                    title={t("Top Products")}
+                    subtitle={t("Best sellers by quantity sold")}
                   />
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -859,10 +868,13 @@ export default function Dashboard() {
                             )}
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold">
-                                {product.name || "Unnamed product"}
+                                {product.name || t("Unnamed product")}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                {sold} sold · {formatMoney(product.price)} each
+                                {t("{count} sold · {price} each", {
+                                  count: sold,
+                                  price: formatMoney(product.price),
+                                })}
                               </p>
                             </div>
                             <span className="text-right text-xs font-bold">
@@ -886,8 +898,8 @@ export default function Dashboard() {
                 <CardHeader>
                   <PanelTitle
                     icon={Trophy}
-                    title="Top Customers"
-                    subtitle="Highest spenders in this period"
+                    title={t("Top Customers")}
+                    subtitle={t("Highest spenders in this period")}
                   />
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -931,7 +943,7 @@ export default function Dashboard() {
                             )}
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold">
-                                {customer.name || "Unnamed customer"}
+                                {customer.name || t("Unnamed customer")}
                               </p>
                               <p className="truncate text-xs text-muted-foreground">
                                 {customer.phone || customer.email || "—"}
@@ -940,8 +952,9 @@ export default function Dashboard() {
                             <div className="text-right">
                               <p className="text-sm font-bold">{formatMoney(spent)}</p>
                               <p className="text-[11px] text-muted-foreground">
-                                {customer.total_orders}{" "}
-                                {Number(customer.total_orders) === 1 ? "order" : "orders"}
+                                {t("{count} orders", {
+                                  count: customer.total_orders,
+                                })}
                               </p>
                             </div>
                           </div>
@@ -958,7 +971,7 @@ export default function Dashboard() {
 
       {/* Quick Actions */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold tracking-tight">Quick Access</h2>
+        <h2 className="text-lg font-bold tracking-tight">{t("Quick Access")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {quickLinks.map((item) => {
             const Icon = item.icon;
@@ -974,11 +987,11 @@ export default function Dashboard() {
                     </ShapeBadge>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 font-semibold">
-                        {item.title}
+                        {t(item.title)}
                         <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
                       </div>
                       <p className="truncate text-xs text-muted-foreground">
-                        {item.desc}
+                        {t(item.desc)}
                       </p>
                     </div>
                   </CardContent>

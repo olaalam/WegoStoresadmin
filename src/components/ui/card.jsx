@@ -1,5 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
+import { useI18n } from "@/i18n/I18nProvider"
+import { translateChildren } from "@/i18n/translations"
 
 function Card({
   className,
@@ -35,27 +37,35 @@ function CardHeader({
 
 function CardTitle({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <div
       data-slot="card-title"
       className={cn("leading-none font-semibold", className)}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </div>
   )
 }
 
 function CardDescription({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <div
       data-slot="card-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </div>
   )
 }
 

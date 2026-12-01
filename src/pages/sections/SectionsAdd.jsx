@@ -24,6 +24,7 @@ import {
   ArrowDown,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/I18nProvider";
 
 // Images are uploaded as real files inside a multipart/form-data body.
 const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024;
@@ -870,6 +871,7 @@ function ItemImagePreview({ file, url, title }) {
 }
 
 function LinksListEditor({ label, links = [], onChange }) {
+  const { t } = useI18n();
   const safeLinks = Array.isArray(links) ? links : [];
 
   const handleAddLink = () => {
@@ -936,7 +938,7 @@ function LinksListEditor({ label, links = [], onChange }) {
                 <Input
                   type="text"
                   value={linkItem.label ?? ""}
-                  placeholder="Link Label (e.g. Home)"
+                  placeholder={t("Link Label (e.g. Home)")}
                   onChange={(e) =>
                     handleUpdateLink(idx, { label: e.target.value })
                   }
@@ -948,7 +950,7 @@ function LinksListEditor({ label, links = [], onChange }) {
                 <Input
                   type="text"
                   value={linkItem.url ?? ""}
-                  placeholder="URL / Route (e.g. /products)"
+                  placeholder={t("URL / Route (e.g. /products)")}
                   onChange={(e) =>
                     handleUpdateLink(idx, { url: e.target.value })
                   }
@@ -959,7 +961,7 @@ function LinksListEditor({ label, links = [], onChange }) {
               <div className="flex items-center justify-end gap-1 sm:col-span-3">
                 <Switch
                   checked={linkItem.is_active !== false}
-                  title="Show / Hide link"
+                  title={t("Show / Hide link")}
                   onCheckedChange={(checked) =>
                     handleUpdateLink(idx, { is_active: checked })
                   }
@@ -969,7 +971,7 @@ function LinksListEditor({ label, links = [], onChange }) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Move up"
+                  title={t("Move up")}
                   disabled={idx === 0}
                   onClick={() => handleMoveLink(idx, -1)}
                   className="h-8 w-8 rounded-md text-muted-foreground"
@@ -981,7 +983,7 @@ function LinksListEditor({ label, links = [], onChange }) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Move down"
+                  title={t("Move down")}
                   disabled={idx === safeLinks.length - 1}
                   onClick={() => handleMoveLink(idx, 1)}
                   className="h-8 w-8 rounded-md text-muted-foreground"
@@ -993,7 +995,7 @@ function LinksListEditor({ label, links = [], onChange }) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Delete link"
+                  title={t("Delete link")}
                   onClick={() => handleRemoveLink(idx)}
                   className="h-8 w-8 rounded-md text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
                 >
@@ -1009,6 +1011,7 @@ function LinksListEditor({ label, links = [], onChange }) {
 }
 
 function DynamicSectionBuilder({ watch, setValue }) {
+  const { t } = useI18n();
   const sectionType = watch("sectionType") || "custom";
   const schema = SECTION_SCHEMAS[sectionType] || SECTION_SCHEMAS.custom;
   const items = watch("items") || [];
@@ -1064,7 +1067,9 @@ function DynamicSectionBuilder({ watch, setValue }) {
 
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
       toast.error(
-        `Image is too large. Max size is ${MAX_IMAGE_SIZE_BYTES / 1024 / 1024} MB.`
+        t("Image is too large. Max size is {size} MB.", {
+          size: MAX_IMAGE_SIZE_BYTES / 1024 / 1024,
+        })
       );
       e.target.value = "";
       return;
@@ -1080,10 +1085,10 @@ function DynamicSectionBuilder({ watch, setValue }) {
       {/* Section Template & Display Order */}
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 md:grid-cols-12">
         <div className="space-y-1.5 md:col-span-5">
-          <Label className="text-xs font-semibold">Section Template</Label>
+          <Label className="text-xs font-semibold">{t("Section Template")}</Label>
           <Select value={sectionType} onValueChange={handleTypeChange}>
             <SelectTrigger className="h-10 bg-background">
-              <SelectValue placeholder="Choose template" />
+              <SelectValue placeholder={t("Choose template")} />
             </SelectTrigger>
             <SelectContent>
               {Object.entries(SECTION_SCHEMAS).map(([key, cfg]) => (
@@ -1093,12 +1098,14 @@ function DynamicSectionBuilder({ watch, setValue }) {
               ))}
             </SelectContent>
           </Select>
-          <p className="text-[11px] text-muted-foreground">{schema.description}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {t(schema.description)}
+          </p>
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
           <Label htmlFor="section-order" className="text-xs font-semibold">
-            Display Order
+            {t("Display Order")}
           </Label>
           <Input
             id="section-order"
@@ -1115,7 +1122,7 @@ function DynamicSectionBuilder({ watch, setValue }) {
         </div>
 
         <div className="space-y-1.5 md:col-span-3">
-          <Label className="text-xs font-semibold">Theme Variant</Label>
+          <Label className="text-xs font-semibold">{t("Theme Variant")}</Label>
           <Select
             value={themeVariant}
             onValueChange={(val) =>
@@ -1126,9 +1133,9 @@ function DynamicSectionBuilder({ watch, setValue }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="default">Default</SelectItem>
-              <SelectItem value="tinted">Tinted / Soft</SelectItem>
-              <SelectItem value="dark">Dark</SelectItem>
+              <SelectItem value="default">{t("Default")}</SelectItem>
+              <SelectItem value="tinted">{t("Tinted / Soft")}</SelectItem>
+              <SelectItem value="dark">{t("Dark")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -1136,7 +1143,7 @@ function DynamicSectionBuilder({ watch, setValue }) {
         <div className="flex flex-col justify-center space-y-1.5 md:col-span-2">
           <Label className="flex items-center gap-1 text-xs font-semibold">
             <Settings2 className="h-3.5 w-3.5" />
-            Full Width
+            {t("Full Width")}
           </Label>
           <div className="pt-1">
             <Switch
@@ -1155,13 +1162,13 @@ function DynamicSectionBuilder({ watch, setValue }) {
           <div>
             <Label className="text-sm font-semibold">
               {schema.mode === "single"
-                ? `${schema.label} Content`
-                : "Section Items"}
+                ? t("{section} Content", { section: t(schema.label) })
+                : t("Section Items")}
             </Label>
             <p className="text-xs text-muted-foreground">
               {schema.mode === "single"
-                ? "Configure the content displayed in this section."
-                : "Add and manage slides or items for this section."}
+                ? t("Configure the content displayed in this section.")
+                : t("Add and manage slides or items for this section.")}
             </p>
           </div>
 
@@ -1174,7 +1181,7 @@ function DynamicSectionBuilder({ watch, setValue }) {
               className="h-9 gap-1.5 rounded-xl"
             >
               <Plus className="h-4 w-4" />
-              Add Item
+              {t("Add Item")}
             </Button>
           )}
         </div>
@@ -1182,9 +1189,11 @@ function DynamicSectionBuilder({ watch, setValue }) {
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-muted/20 p-8 text-center">
             <Layers className="h-7 w-7 text-muted-foreground" />
-            <p className="text-sm font-medium text-foreground">No items yet</p>
+            <p className="text-sm font-medium text-foreground">
+              {t("No items yet")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Click &ldquo;Add Item&rdquo; to add content to this section.
+              {t('Click "Add Item" to add content to this section.')}
             </p>
           </div>
         ) : (
@@ -1197,14 +1206,14 @@ function DynamicSectionBuilder({ watch, setValue }) {
                 {schema.mode === "repeater" && (
                   <div className="mb-3 flex items-center justify-between border-b border-border/50 pb-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Item #{index + 1}
+                      {t("Item #{index}", { index: index + 1 })}
                     </span>
 
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      title="Remove item"
+                      title={t("Remove item")}
                       onClick={() => handleRemoveItem(index)}
                       className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
                     >
@@ -1245,12 +1254,16 @@ function DynamicSectionBuilder({ watch, setValue }) {
                               />
                               {item?.imageFile instanceof File ? (
                                 <p className="truncate text-[11px] text-muted-foreground">
-                                  Selected: {item.imageFile.name}
+                                  {t("Selected: {name}", {
+                                    name: item.imageFile.name,
+                                  })}
                                 </p>
                               ) : (
                                 item?.imageUrl && (
                                   <p className="truncate text-[11px] text-muted-foreground">
-                                    Current: {item.imageUrl}
+                                    {t("Current: {url}", {
+                                      url: item.imageUrl,
+                                    })}
                                   </p>
                                 )
                               )}
@@ -1322,7 +1335,7 @@ function DynamicSectionBuilder({ watch, setValue }) {
                             min={fieldDef.min}
                             max={fieldDef.max}
                             value={item?.[fieldDef.key] ?? ""}
-                            placeholder={fieldDef.placeholder}
+                            placeholder={t(fieldDef.placeholder || "")}
                             onChange={(e) =>
                               handleFieldChange(
                                 index,
@@ -1368,7 +1381,7 @@ function DynamicSectionBuilder({ watch, setValue }) {
                           <textarea
                             rows={fieldDef.rows || 3}
                             value={item?.[fieldDef.key] ?? ""}
-                            placeholder={fieldDef.placeholder}
+                            placeholder={t(fieldDef.placeholder || "")}
                             onChange={(e) =>
                               handleFieldChange(
                                 index,
@@ -1412,6 +1425,7 @@ function DynamicSectionBuilder({ watch, setValue }) {
 }
 
 export default function SectionsAdd() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const { identifier } = useParams();
@@ -1465,7 +1479,7 @@ export default function SectionsAdd() {
   const transformPayload = (values) => {
     const cleanName = String(values.name || "").trim();
     if (!cleanName) {
-      toast.error("Section name is required");
+      toast.error(t("Section name is required"));
       throw new Error("Section name is required");
     }
 
@@ -1587,7 +1601,7 @@ export default function SectionsAdd() {
   if (isEditMode && isFetchingSection && !sectionRecord) {
     return (
       <div className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">
-        Loading section details...
+      {t("Loading section details...")}
       </div>
     );
   }

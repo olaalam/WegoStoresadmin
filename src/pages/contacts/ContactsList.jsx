@@ -22,16 +22,20 @@ import {
 } from "@/components/ui/dialog";
 import { useGet } from "@/hooks/useGet";
 import api, { extractApiError } from "@/lib/axios";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const ENDPOINT = "/sub_admin/contacts";
 
-function formatDate(value) {
+function formatDate(value, language) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString(language === "ar" ? "ar" : "en");
 }
 
 export default function ContactsList() {
+  const { language, t } = useI18n();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -66,7 +70,9 @@ export default function ContactsList() {
     onSuccess: (response, variables) => {
       toast.success(
         response?.data?.message ||
-          `${variables.ids.length} contact(s) deleted successfully`
+          t("{count} contact(s) deleted successfully", {
+            count: variables.ids.length,
+          })
       );
       queryClient.invalidateQueries({ queryKey: ["contacts"] });
       setSelectedIds((current) =>
@@ -76,7 +82,7 @@ export default function ContactsList() {
       setDeleteTargets(null);
     },
     onError: (deleteError) => {
-      toast.error(extractApiError(deleteError, "Failed to delete contacts"));
+      toast.error(t(extractApiError(deleteError, "Failed to delete contacts")));
     },
   });
 
@@ -110,16 +116,16 @@ export default function ContactsList() {
         <div className="flex items-center gap-3">
           <Contact className="h-5 w-5 text-primary" />
           <div>
-            <h1 className="text-xl font-bold">Contacts</h1>
+            <h1 className="text-xl font-bold">{t("Contacts")}</h1>
             <p className="text-sm text-muted-foreground">
-              Review and manage customer contact messages.
+              {t("Review and manage customer contact messages.")}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {pagination.total !== undefined && (
             <span className="text-sm text-muted-foreground">
-              {pagination.total} messages
+              {t("{count} messages", { count: pagination.total })}
             </span>
           )}
           {selectedIds.length > 0 && (
@@ -131,7 +137,9 @@ export default function ContactsList() {
               }
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete selected ({selectedIds.length})
+              {t("Delete selected ({count})", {
+                count: selectedIds.length,
+              })}
             </Button>
           )}
         </div>
@@ -141,10 +149,12 @@ export default function ContactsList() {
         {isError ? (
           <div className="space-y-3 p-8 text-center">
             <p role="alert" className="text-sm text-destructive">
-              Could not load contacts: {extractApiError(error)}
+              {t("Could not load contacts: {error}", {
+                error: extractApiError(error),
+              })}
             </p>
             <Button variant="outline" onClick={() => refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           </div>
         ) : (
@@ -155,16 +165,16 @@ export default function ContactsList() {
                   <th className="w-10 px-4 py-3">
                     <input
                       type="checkbox"
-                      aria-label="Select all contacts on this page"
+                      aria-label={t("Select all contacts on this page")}
                       checked={allPageSelected}
                       onChange={(event) => toggleCurrentPage(event.target.checked)}
                     />
                   </th>
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Contact</th>
-                  <th className="px-4 py-3">Subject</th>
-                  <th className="px-4 py-3">Received</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3">{t("Name")}</th>
+                  <th className="px-4 py-3">{t("Contact")}</th>
+                  <th className="px-4 py-3">{t("Subject")}</th>
+                  <th className="px-4 py-3">{t("Received")}</th>
+                  <th className="px-4 py-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -177,7 +187,7 @@ export default function ContactsList() {
                 ) : contacts.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
-                      No contact messages found.
+                      {t("No contact messages found.")}
                     </td>
                   </tr>
                 ) : (
@@ -186,7 +196,9 @@ export default function ContactsList() {
                       <td className="px-4 py-3">
                         <input
                           type="checkbox"
-                          aria-label={`Select message from ${contact.f_name} ${contact.l_name}`}
+                          aria-label={t("Select message from {name}", {
+                            name: `${contact.f_name} ${contact.l_name}`.trim(),
+                          })}
                           checked={selectedIds.includes(contact.id)}
                           onChange={(event) =>
                             toggleContact(contact.id, event.target.checked)
@@ -214,15 +226,15 @@ export default function ContactsList() {
                       </td>
                       <td className="px-4 py-3">{contact.title || "—"}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
-                        {formatDate(contact.createdAt)}
+                        {formatDate(contact.createdAt, language)}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1">
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label="View contact message"
-                            title="View message"
+                            aria-label={t("View contact message")}
+                            title={t("View message")}
                             onClick={() => setContactId(contact.id)}
                           >
                             <Eye className="h-4 w-4" />
@@ -230,8 +242,8 @@ export default function ContactsList() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label="Delete contact message"
-                            title="Delete message"
+                            aria-label={t("Delete contact message")}
+                            title={t("Delete message")}
                             onClick={() =>
                               setDeleteTargets({ ids: [contact.id], bulk: false })
                             }
@@ -251,7 +263,10 @@ export default function ContactsList() {
         {!isError && (
           <div className="flex items-center justify-between border-t px-4 py-3 text-sm">
             <span className="text-muted-foreground">
-              Page {pagination.page || page} of {totalPages}
+              {t("Page {page} of {totalPages}", {
+                page: pagination.page || page,
+                totalPages,
+              })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -263,7 +278,7 @@ export default function ContactsList() {
                   setPage((current) => Math.max(1, current - 1));
                 }}
               >
-                Previous
+                {t("Previous")}
               </Button>
               <Button
                 variant="outline"
@@ -274,7 +289,7 @@ export default function ContactsList() {
                   setPage((current) => Math.min(totalPages, current + 1));
                 }}
               >
-                Next
+                {t("Next")}
               </Button>
             </div>
           </div>
@@ -286,10 +301,10 @@ export default function ContactsList() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageSquareText className="h-5 w-5" />
-              Contact message
+              {t("Contact message")}
             </DialogTitle>
             <DialogDescription>
-              {selectedContact?.title || "Message details"}
+              {selectedContact?.title || t("Message details")}
             </DialogDescription>
           </DialogHeader>
           {isContactLoading ? (
@@ -297,7 +312,9 @@ export default function ContactsList() {
           ) : isContactError ? (
             <div className="space-y-3">
               <p role="alert" className="text-sm text-destructive">
-                Could not load this message: {extractApiError(contactError)}
+                {t("Could not load this message: {error}", {
+                  error: extractApiError(contactError),
+                })}
               </p>
               <Button variant="outline" size="sm" onClick={() => refetchContact()}>
                 Try again
@@ -307,27 +324,27 @@ export default function ContactsList() {
             <div className="space-y-4">
               <div className="grid gap-2 text-sm sm:grid-cols-2">
                 <p>
-                  <span className="text-muted-foreground">Name: </span>
+                  <span className="text-muted-foreground">{t("Name")}: </span>
                   {[selectedContact.f_name, selectedContact.l_name]
                     .filter(Boolean)
                     .join(" ") || "—"}
                 </p>
                 <p>
-                  <span className="text-muted-foreground">Received: </span>
-                  {formatDate(selectedContact.createdAt)}
+                  <span className="text-muted-foreground">{t("Received")}: </span>
+                  {formatDate(selectedContact.createdAt, language)}
                 </p>
                 <p>
-                  <span className="text-muted-foreground">Email: </span>
+                  <span className="text-muted-foreground">{t("Email")}: </span>
                   {selectedContact.email || "—"}
                 </p>
                 <p>
-                  <span className="text-muted-foreground">Phone: </span>
+                  <span className="text-muted-foreground">{t("Phone")}: </span>
                   {selectedContact.phone || "—"}
                 </p>
               </div>
               <div className="rounded-lg border bg-muted/30 p-4">
                 <p className="whitespace-pre-wrap text-sm">
-                  {selectedContact.message || "No message content."}
+                  {selectedContact.message || t("No message content.")}
                 </p>
               </div>
             </div>
@@ -343,13 +360,14 @@ export default function ContactsList() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete contact message(s)?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes {deleteTargets?.ids.length || 0} selected
-              message(s). This action cannot be undone.
+              {t("This permanently deletes {count} selected message(s). This action cannot be undone.", {
+                count: deleteTargets?.ids.length || 0,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>
-              Cancel
+              {t("Cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
@@ -359,7 +377,7 @@ export default function ContactsList() {
                 if (deleteTargets) deleteMutation.mutate(deleteTargets);
               }}
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+              {deleteMutation.isPending ? t("Deleting...") : t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

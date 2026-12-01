@@ -4,6 +4,8 @@ import * as React from "react"
 import { cn } from "cn"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
+import { useI18n } from "@/i18n/I18nProvider"
+import { translateChildren } from "@/i18n/translations"
 
 function Select({
   ...props
@@ -18,9 +20,17 @@ function SelectGroup({
 }
 
 function SelectValue({
+  placeholder,
   ...props
 }) {
-  return <SelectPrimitive.Value data-slot="select-value" {...props} />
+  const { t } = useI18n()
+  return (
+    <SelectPrimitive.Value
+      data-slot="select-value"
+      placeholder={typeof placeholder === "string" ? t(placeholder) : placeholder}
+      {...props}
+    />
+  )
 }
 
 function SelectTrigger({
@@ -29,6 +39,7 @@ function SelectTrigger({
   children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -39,7 +50,7 @@ function SelectTrigger({
       )}
       {...props}
     >
-      {children}
+      {translateChildren(children, t)}
       <SelectPrimitive.Icon asChild>
         <ChevronDownIcon className="size-4 opacity-50" />
       </SelectPrimitive.Icon>
@@ -86,14 +97,18 @@ function SelectContent({
 
 function SelectLabel({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
       className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </SelectPrimitive.Label>
   )
 }
 
@@ -102,6 +117,7 @@ function SelectItem({
   children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -119,7 +135,9 @@ function SelectItem({
           <CheckIcon className="size-4" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText>
+        {translateChildren(children, t)}
+      </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 }

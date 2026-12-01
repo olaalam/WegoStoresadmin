@@ -15,16 +15,20 @@ import DeleteDialog from "@/components/DeleteDialog";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import { extractApiError } from "@/lib/axios";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const ENDPOINT = "/sub_admin/custom_domains";
 
-function formatDate(value) {
+function formatDate(value, language) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString(language === "ar" ? "ar" : "en");
 }
 
 function StatusBadge({ status }) {
+  const { t } = useI18n();
   const styles = {
     pending_dns: "border-amber-300 bg-amber-50 text-amber-800",
     active: "border-emerald-300 bg-emerald-50 text-emerald-800",
@@ -44,12 +48,13 @@ function StatusBadge({ status }) {
         styles[status] || styles.disabled
       }`}
     >
-      {labels[status] || status || "Unknown"}
+      {t(labels[status] || status || "Unknown")}
     </span>
   );
 }
 
 export default function CustomDomains() {
+  const { language, t } = useI18n();
   const [customDomain, setCustomDomain] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [actionResult, setActionResult] = useState(null);
@@ -112,7 +117,7 @@ export default function CustomDomains() {
     event.preventDefault();
     const value = customDomain.trim();
     if (!value) {
-      toast.error("Enter a custom domain");
+      toast.error(t("Enter a custom domain"));
       return;
     }
     assignMutation.mutate({ custom_domain: value });
@@ -145,7 +150,9 @@ export default function CustomDomains() {
           ) : serverInfoError ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p role="alert" className="text-sm text-destructive">
-                Could not load DNS information: {extractApiError(serverInfoErrorDetails)}
+                {t("Could not load DNS information: {error}", {
+                  error: extractApiError(serverInfoErrorDetails),
+                })}
               </p>
               <Button variant="outline" size="sm" onClick={() => refetchServerInfo()}>
                 Try again
@@ -155,19 +162,19 @@ export default function CustomDomains() {
             <>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border p-3">
-                  <p className="text-xs text-muted-foreground">Server IP</p>
+                  <p className="text-xs text-muted-foreground">{t("Server IP")}</p>
                   <p className="mt-1 break-all text-sm font-semibold">
                     {serverInfo?.serverIp || "—"}
                   </p>
                 </div>
                 <div className="rounded-lg border p-3">
-                  <p className="text-xs text-muted-foreground">CNAME target</p>
+                  <p className="text-xs text-muted-foreground">{t("CNAME target")}</p>
                   <p className="mt-1 break-all text-sm font-semibold">
                     {serverInfo?.cnameTarget || "—"}
                   </p>
                 </div>
                 <div className="rounded-lg border p-3">
-                  <p className="text-xs text-muted-foreground">Web root</p>
+                  <p className="text-xs text-muted-foreground">{t("Web root")}</p>
                   <p className="mt-1 break-all text-sm font-semibold">
                     {serverInfo?.wwwRoot || "—"}
                   </p>
@@ -179,10 +186,10 @@ export default function CustomDomains() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
-                        <th className="px-3 py-2">Type</th>
-                        <th className="px-3 py-2">Host</th>
-                        <th className="px-3 py-2">Value</th>
-                        <th className="px-3 py-2">Description</th>
+                        <th className="px-3 py-2">{t("Type")}</th>
+                        <th className="px-3 py-2">{t("Host")}</th>
+                        <th className="px-3 py-2">{t("Value")}</th>
+                        <th className="px-3 py-2">{t("Description")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -203,7 +210,9 @@ export default function CustomDomains() {
 
               {serverInfo?.instructions && (
                 <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
-                  {serverInfo.instructions.en || serverInfo.instructions.ar}
+                  {serverInfo.instructions[language] ||
+                    serverInfo.instructions.en ||
+                    serverInfo.instructions.ar}
                 </p>
               )}
             </>
@@ -221,7 +230,9 @@ export default function CustomDomains() {
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
             <p role="alert" className="text-sm text-destructive">
-              Could not load custom domain settings: {extractApiError(domainsErrorDetails)}
+              {t("Could not load custom domain settings: {error}", {
+                error: extractApiError(domainsErrorDetails),
+              })}
             </p>
             <Button variant="outline" size="sm" onClick={() => refetchDomains()}>
               Try again
@@ -246,19 +257,19 @@ export default function CustomDomains() {
               <CardContent className="space-y-4">
                 <div className="grid gap-3 text-sm sm:grid-cols-2">
                   <p>
-                    <span className="text-muted-foreground">SSL: </span>
-                    {domain.custom_domain_ssl ? "Installed" : "Not installed"}
+                    <span className="text-muted-foreground">{t("SSL: ")}</span>
+                    {t(domain.custom_domain_ssl ? "Installed" : "Not installed")}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Created: </span>
-                    {formatDate(domain.custom_domain_created_at)}
+                    <span className="text-muted-foreground">{t("Created")}: </span>
+                    {formatDate(domain.custom_domain_created_at, language)}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">DNS verified: </span>
-                    {formatDate(domain.custom_domain_verified_at)}
+                    <span className="text-muted-foreground">{t("DNS verified: ")}</span>
+                    {formatDate(domain.custom_domain_verified_at, language)}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Store subdomain: </span>
+                    <span className="text-muted-foreground">{t("Store subdomain: ")}</span>
                     {domain.subdomain || "—"}
                   </p>
                 </div>
@@ -273,13 +284,17 @@ export default function CustomDomains() {
                     <div>
                       <p className="font-semibold">
                         {actionResult.dns_status.pointed
-                          ? "DNS points to this server."
-                          : "DNS is not pointing to this server yet."}
+                          ? t("DNS points to this server.")
+                          : t("DNS is not pointing to this server yet.")}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Expected IP: {actionResult.dns_status.expectedIp || "—"}
+                        {t("Expected IP: {ip}", {
+                          ip: actionResult.dns_status.expectedIp || "—",
+                        })}
                         {actionResult.dns_status.currentIps?.length
-                          ? ` · Current IPs: ${actionResult.dns_status.currentIps.join(", ")}`
+                          ? ` · ${t("Current IPs: {ips}", {
+                              ips: actionResult.dns_status.currentIps.join(", "),
+                            })}`
                           : ""}
                       </p>
                     </div>
@@ -299,7 +314,7 @@ export default function CustomDomains() {
                     ) : (
                       <CheckCircle2 className="mr-2 h-4 w-4" />
                     )}
-                    Verify DNS
+                    {t("Verify DNS")}
                   </Button>
                   <Button
                     variant="outline"
@@ -317,7 +332,7 @@ export default function CustomDomains() {
                     ) : (
                       <ShieldCheck className="mr-2 h-4 w-4" />
                     )}
-                    Install SSL
+                    {t("Install SSL")}
                   </Button>
                   {domain.custom_domain_status !== "disabled" && (
                     <Button
@@ -325,7 +340,7 @@ export default function CustomDomains() {
                       onClick={() => setDeleteOpen(true)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
-                      Remove domain
+                      {t("Remove domain")}
                     </Button>
                   )}
                 </div>

@@ -29,10 +29,13 @@ import {
   Contact,
   Star,
   Globe2,
+  Settings,
+  ListChecks,
 } from "lucide-react";
 
 export const adminNavItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Store Settings", url: "/settings", icon: Settings },
   {
     title: "Orders",
     url: "/orders",
@@ -110,6 +113,7 @@ export const adminNavItems = [
   { title: "Cities", url: "/cities", icon: Building2 },
   { title: "Zones", url: "/zones", icon: Map },
   { title: "Taxes", url: "/taxes", icon: Percent },
+  { title: "Bulk Apply", url: "/bulk-apply", icon: ListChecks },
   { title: "Discounts", url: "/discounts", icon: Tag },
   { title: "Flash Discounts", url: "/flash-discounts", icon: Zap },
   { title: "Warranties", url: "/warranties", icon: Shield },

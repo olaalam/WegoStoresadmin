@@ -28,6 +28,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n/I18nProvider";
 
 function ComboboxField({
   fieldItem,
@@ -37,6 +38,7 @@ function ComboboxField({
   isOpen,
   onOpenChange,
 }) {
+  const { t } = useI18n();
   const [searchVal, setSearchVal] = useState("");
   const stringVal = value != null ? String(value) : "";
 
@@ -67,7 +69,7 @@ function ComboboxField({
             ? fieldItem.options?.find(
                 (option) => String(option.value) === stringVal
               )?.label
-            : `Select ${fieldItem.label}...`}
+            : t("Select {label}...", { label: t(fieldItem.label) })}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -77,12 +79,12 @@ function ComboboxField({
       >
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder={`Search ${fieldItem.label}...`}
+            placeholder={t("Search {label}...", { label: t(fieldItem.label) })}
             value={searchVal}
             onValueChange={setSearchVal}
           />
           <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandEmpty>{t("No results found.")}</CommandEmpty>
             <CommandGroup>
               {filteredOptions?.map((option) => (
                 <CommandItem
@@ -104,7 +106,7 @@ function ComboboxField({
                         : "opacity-0"
                     )}
                   />
-                  {option.label}
+                  {t(option.label)}
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -127,6 +129,7 @@ const AddPage = ({
   transformPayload,
   bypassIdInEdit = false,
 }) => {
+  const { t } = useI18n();
   const isEdit =
     method?.toUpperCase() === "PUT" ||
     method?.toUpperCase() === "PATCH" ||
@@ -269,9 +272,13 @@ const AddPage = ({
     <Card className=" max-w-full rounded-2xl border-border/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
       <CardHeader className="space-y-1 border-b border-border/50 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/60 dark:to-zinc-900/40">
         <CardTitle className="text-2xl font-bold tracking-tight capitalize">
-          {isEdit ? `Edit ${title}` : `Add ${title}`}
+          {isEdit
+            ? t("Edit {title}", { title: t(title) })
+            : t("Add {title}", { title: t(title) })}
         </CardTitle>
-        <CardDescription>Fill in the required details below.</CardDescription>
+        <CardDescription>
+          {t("Fill in the required details below.")}
+        </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -285,7 +292,7 @@ const AddPage = ({
                 )}
               >
                 <Label htmlFor={fieldItem.name}>
-                  {fieldItem.label}{" "}
+                  {t(fieldItem.label)}{" "}
                   {fieldItem.required && (
                     <span className="text-destructive">*</span>
                   )}
@@ -377,7 +384,7 @@ const AddPage = ({
                   <textarea
                     id={fieldItem.name}
                     rows={3}
-                    placeholder={fieldItem.placeholder}
+                    placeholder={t(fieldItem.placeholder || "")}
                     {...register(fieldItem.name, {
                       required: fieldItem.required,
                     })}
@@ -405,7 +412,7 @@ const AddPage = ({
 
                 {errors[fieldItem.name] && (
                   <p className="text-destructive text-xs">
-                    This field is required
+                    {t("This field is required")}
                   </p>
                 )}
               </div>

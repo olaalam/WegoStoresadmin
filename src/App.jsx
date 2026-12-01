@@ -50,6 +50,8 @@ import SectionsPage from "@/pages/sections/SectionsPage";
 import SectionsAdd from "@/pages/sections/SectionsAdd";
 import ContactsList from "@/pages/contacts/ContactsList";
 import CustomDomains from "@/pages/custom-domains/CustomDomains";
+import StoreSettings from "@/pages/StoreSettings";
+import BulkApply from "@/pages/BulkApply";
 
 function App() {
   return (
@@ -62,6 +64,8 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/home" element={<ModulesHome />} />
           <Route path="/" element={<Dashboard />} />
+          <Route path="/settings" element={<StoreSettings />} />
+          <Route path="/bulk-apply" element={<BulkApply />} />
 
           {/* Admins */}
           <Route path="/admins" element={<AdminsList />} />

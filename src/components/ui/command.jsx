@@ -4,6 +4,8 @@ import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
 import { SearchIcon } from "lucide-react"
+import { useI18n } from "@/i18n/I18nProvider"
+import { translateChildren } from "@/i18n/translations"
 
 import {
   Dialog,
@@ -56,9 +58,11 @@ function CommandDialog({
 }
 
 function CommandInput({
+  placeholder,
   className,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <div
       data-slot="command-input-wrapper"
@@ -71,6 +75,7 @@ function CommandInput({
           "flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
+        placeholder={typeof placeholder === "string" ? t(placeholder) : placeholder}
         {...props}
       />
     </div>
@@ -94,21 +99,27 @@ function CommandList({
 }
 
 function CommandEmpty({
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
       className="py-6 text-center text-sm"
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </CommandPrimitive.Empty>
   )
 }
 
 function CommandGroup({
   className,
+  heading,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
@@ -116,6 +127,7 @@ function CommandGroup({
         "overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
         className
       )}
+      heading={typeof heading === "string" ? t(heading) : heading}
       {...props}
     />
   )
@@ -136,8 +148,10 @@ function CommandSeparator({
 
 function CommandItem({
   className,
+  children,
   ...props
 }) {
+  const { t } = useI18n()
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
@@ -146,7 +160,9 @@ function CommandItem({
         className
       )}
       {...props}
-    />
+    >
+      {translateChildren(children, t)}
+    </CommandPrimitive.Item>
   )
 }
 

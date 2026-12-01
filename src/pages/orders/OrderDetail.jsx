@@ -38,8 +38,7 @@ import {
 import { toast } from "sonner";
 import ShippingStatusControl from "./ShippingStatusControl";
 import { isBoostaShippingOrder } from "./shippingStatus";
-
-const LANG = "en";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending", icon: Clock3 },
@@ -116,6 +115,7 @@ function formatTime(value, fallbackDate) {
 }
 
 function DetailField({ icon: Icon, label, value, highlight = false }) {
+  const { t } = useI18n();
   const hasValue = value !== undefined && value !== null && value !== "";
 
   return (
@@ -124,7 +124,7 @@ function DetailField({ icon: Icon, label, value, highlight = false }) {
         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
       )}
       <div className="min-w-0 flex-1">
-        <span className="text-xs text-muted-foreground">{label}: </span>
+        <span className="text-xs text-muted-foreground">{t(label)}: </span>
         {hasValue ? (
           <span
             className={`break-words text-xs font-semibold ${
@@ -137,7 +137,7 @@ function DetailField({ icon: Icon, label, value, highlight = false }) {
           </span>
         ) : (
           <span className="text-xs font-medium text-muted-foreground">
-            Not Specified
+            {t("Not Specified")}
           </span>
         )}
       </div>
@@ -146,13 +146,14 @@ function DetailField({ icon: Icon, label, value, highlight = false }) {
 }
 
 function PanelCard({ title, icon: Icon, children, className = "" }) {
+  const { t } = useI18n();
   return (
     <section
       className={`rounded-xl border border-border/70 bg-card p-5 shadow-xs ${className}`}
     >
       <div className="mb-4 flex items-center gap-2 border-b border-border/50 pb-3">
         {Icon && <Icon className="h-4 w-4 text-zinc-700 dark:text-zinc-300" />}
-        <h2 className="text-sm font-bold text-foreground">{title}</h2>
+        <h2 className="text-sm font-bold text-foreground">{t(title)}</h2>
       </div>
       {children}
     </section>
@@ -160,6 +161,7 @@ function PanelCard({ title, icon: Icon, children, className = "" }) {
 }
 
 export default function OrderDetail() {
+  const { language, t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const [status, setStatus] = useState("");
@@ -168,9 +170,9 @@ export default function OrderDetail() {
   const [rejectReason, setRejectReason] = useState("");
 
   const { data, isLoading, isError, refetch } = useGet({
-    key: ["order", id],
+    key: ["order", id, language],
     url: `/sub_admin/orders/${id}`,
-    params: { lang: LANG },
+    params: { lang: language },
   });
 
   const order = data?.data?.order;
@@ -204,9 +206,9 @@ export default function OrderDetail() {
     if (!phone) return;
     try {
       await navigator.clipboard.writeText(String(phone));
-      toast.success("Phone number copied");
+      toast.success(t("Phone number copied"));
     } catch {
-      toast.error("Could not copy phone number");
+      toast.error(t("Could not copy phone number"));
     }
   };
 
@@ -221,11 +223,11 @@ export default function OrderDetail() {
   if (isError || !order) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-xl border border-border/70 bg-card p-6 text-muted-foreground">
-        <p>{isError ? "Could not load this order." : "Order not found."}</p>
+        <p>{t(isError ? "Could not load this order." : "Order not found.")}</p>
         <div className="flex items-center gap-2">
           {isError && (
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           )}
           <Button
@@ -233,7 +235,7 @@ export default function OrderDetail() {
             size="sm"
             onClick={() => navigate("/orders")}
           >
-            Back to Orders
+            {t("Back to Orders")}
           </Button>
         </div>
       </div>
@@ -243,7 +245,7 @@ export default function OrderDetail() {
   const selectedStatus = status || order.status;
   const address = order.address;
   const customerName =
-    order.customer_name || order.customer?.name || "Guest";
+    order.customer_name || order.customer?.name || t("Guest");
   const customerPhone = order.customer_phone || order.customer?.phone;
   const customerEmail = order.customer_email || order.customer?.email;
   const paymentMethod =
@@ -258,9 +260,11 @@ export default function OrderDetail() {
     .join(" / ");
   const fullAddress = [
     address?.address,
-    address?.street ? `Street: ${address.street}` : null,
-    address?.building_num ? `Building ${address.building_num}` : null,
-    address?.floor ? `Floor ${address.floor}` : null,
+    address?.street ? t("Street: {street}", { street: address.street }) : null,
+    address?.building_num
+      ? t("Building {number}", { number: address.building_num })
+      : null,
+    address?.floor ? t("Floor {number}", { number: address.floor }) : null,
     address?.additional_data,
   ]
     .filter(Boolean)
@@ -280,14 +284,16 @@ export default function OrderDetail() {
           <button
             type="button"
             onClick={() => navigate("/orders")}
-            aria-label="Back to orders"
+            aria-label={t("Back to orders")}
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-zinc-700 via-zinc-900 to-black text-white shadow-sm transition-all hover:from-zinc-800 hover:via-black hover:to-black"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
 
           <span className="rounded-md border border-border bg-muted/40 px-2.5 py-1 font-mono text-xs font-bold text-foreground">
-            ORDER #{order.order_number ?? order.id?.slice(0, 8)}
+            {t("ORDER #{orderNumber}", {
+              orderNumber: order.order_number ?? order.id?.slice(0, 8),
+            })}
           </span>
 
           <span
@@ -297,7 +303,10 @@ export default function OrderDetail() {
             }`}
           >
             <Clock3 className="h-3.5 w-3.5" />
-            {selectedStatus}
+            {t(
+              STATUS_OPTIONS.find((option) => option.value === selectedStatus)
+                ?.label || selectedStatus
+            )}
           </span>
 
           {shippingMethod && (
@@ -324,7 +333,7 @@ export default function OrderDetail() {
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-zinc-700 via-zinc-900 to-black px-3 text-xs font-bold text-white shadow-sm transition-all hover:from-zinc-800 hover:via-black hover:to-black"
             >
               <Receipt className="h-3.5 w-3.5" />
-              Receipt
+              {t("Receipt")}
             </a>
           )}
           <Button
@@ -334,7 +343,7 @@ export default function OrderDetail() {
             className="h-8 gap-1.5 rounded-lg bg-gradient-to-br from-zinc-700 via-zinc-900 to-black text-xs font-bold text-white shadow-sm hover:from-zinc-800 hover:via-black hover:to-black"
           >
             <Printer className="h-3.5 w-3.5" />
-            Print
+            {t("Print")}
           </Button>
         </div>
       </div>
@@ -419,19 +428,19 @@ export default function OrderDetail() {
                     <tr className="border-b border-border/60 bg-muted/40">
                       {[
                         "#",
-                        "PRODUCT",
-                        "ATTRIBUTES",
-                        "QTY",
-                        "PRICE",
-                        "DISCOUNT",
-                        "TAX",
-                        "TOTAL",
+                        "Product",
+                        "Attributes",
+                        "Qty",
+                        "Price",
+                        "Discount",
+                        "Tax",
+                        "Total",
                       ].map((h) => (
                         <th
                           key={h}
                           className="whitespace-nowrap px-3.5 py-2.5 text-left text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
                         >
-                          {h}
+                          {h === "#" ? h : t(h)}
                         </th>
                       ))}
                     </tr>
@@ -468,11 +477,13 @@ export default function OrderDetail() {
                           </td>
                           <td className="px-3.5 py-3">
                             <p className="text-xs font-bold text-foreground">
-                              {product.name || product.product?.name || "Product"}
+                              {product.name || product.product?.name || t("Product")}
                             </p>
                             <p className="mt-0.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-                              Price: {Number(product.price || 0).toFixed(2)} • Qty:{" "}
-                              {quantity}
+                              {t("Price: {price} • Qty: {quantity}", {
+                                price: Number(product.price || 0).toFixed(2),
+                                quantity,
+                              })}
                             </p>
                           </td>
                           <td className="px-3.5 py-3 text-xs text-muted-foreground">
@@ -501,7 +512,7 @@ export default function OrderDetail() {
               </div>
             ) : (
               <p className="text-xs text-muted-foreground">
-                No items in this order.
+                {t("No items in this order.")}
               </p>
             )}
           </PanelCard>
@@ -510,21 +521,21 @@ export default function OrderDetail() {
           <PanelCard title="Payment Summary" icon={CreditCard}>
             <div className="space-y-2.5 text-sm">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-muted-foreground">{t("Subtotal")}</span>
                 <span className="font-medium text-foreground">
                   {formatAmount(order.price)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Tax</span>
+                <span className="text-muted-foreground">{t("Tax")}</span>
                 <span className="font-medium text-foreground">
                   {formatAmount(taxAmount)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Shipping / Delivery</span>
+                <span className="text-muted-foreground">{t("Shipping / Delivery")}</span>
                 <span className="font-medium text-foreground">
                   {formatAmount(shippingAmount)}
                 </span>
@@ -532,7 +543,7 @@ export default function OrderDetail() {
 
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-zinc-600 dark:text-zinc-300">
-                  Discount Amount
+                  {t("Discount Amount")}
                 </span>
                 <span className="font-semibold text-zinc-600 dark:text-zinc-300">
                   {discountAmount > 0
@@ -543,7 +554,7 @@ export default function OrderDetail() {
 
               <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
                 <span className="text-sm font-bold text-foreground">
-                  Total Amount
+                  {t("Total Amount")}
                 </span>
                 <span className="text-base font-extrabold text-zinc-950 dark:text-zinc-100">
                   {formatAmount(order.final_price)}
@@ -559,7 +570,7 @@ export default function OrderDetail() {
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 hover:text-black hover:underline dark:text-zinc-300 dark:hover:text-white"
                   >
                     <Receipt className="h-3.5 w-3.5" />
-                    View Payment Receipt
+                    {t("View Payment Receipt")}
                   </a>
                 </div>
               )}
@@ -573,7 +584,7 @@ export default function OrderDetail() {
           <PanelCard title="Customer Information" icon={User}>
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-muted-foreground">Name:</span>
+                <span className="text-muted-foreground">{t("Name")}:</span>
                 <span className="font-bold text-zinc-900 dark:text-white">
                   {customerName}
                 </span>
@@ -583,7 +594,7 @@ export default function OrderDetail() {
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <Phone className="h-3.5 w-3.5 shrink-0 text-zinc-600 dark:text-zinc-400" />
-                    <span className="text-muted-foreground">Contact:</span>
+                    <span className="text-muted-foreground">{t("Contact")}:</span>
                     <span className="truncate font-semibold text-foreground">
                       {customerPhone}
                     </span>
@@ -591,8 +602,8 @@ export default function OrderDetail() {
                   <button
                     type="button"
                     onClick={() => handleCopyPhone(customerPhone)}
-                    title="Copy phone number"
-                    aria-label="Copy phone number"
+                    title={t("Copy phone number")}
+                    aria-label={t("Copy phone number")}
                     className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <Copy className="h-3.5 w-3.5" />
@@ -602,7 +613,7 @@ export default function OrderDetail() {
 
               <div className="flex items-start gap-1.5 text-xs">
                 <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                <span className="text-muted-foreground">Email:</span>
+                <span className="text-muted-foreground">{t("Email")}:</span>
                 <span className="break-all font-medium text-foreground">
                   {customerEmail || "Not Specified"}
                 </span>
@@ -610,7 +621,7 @@ export default function OrderDetail() {
 
               <div className="flex items-start gap-1.5 text-xs">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                <span className="text-muted-foreground">Address:</span>
+                <span className="text-muted-foreground">{t("Address")}:</span>
                 <span className="font-medium text-foreground">
                   {fullAddress || "Not Specified"}
                 </span>
@@ -624,7 +635,7 @@ export default function OrderDetail() {
                   className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 hover:text-black hover:underline dark:text-zinc-300 dark:hover:text-white"
                 >
                   <MapPin className="h-3.5 w-3.5" />
-                  View on Map
+                  {t("View on Map")}
                 </a>
               )}
             </div>
@@ -650,7 +661,7 @@ export default function OrderDetail() {
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{label}</span>
+                    <span className="truncate">{t(label)}</span>
                   </button>
                 );
               })}
@@ -659,13 +670,19 @@ export default function OrderDetail() {
             {updateStatusMutation.isPending && (
               <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-700 dark:text-zinc-300" />
-                Updating status...
+                {t("Updating status...")}
               </div>
             )}
 
             {!STATUS_OPTIONS.some((option) => option.value === selectedStatus) && (
               <p className="mt-3 text-xs text-muted-foreground">
-                Current status: <strong className="capitalize">{selectedStatus}</strong>
+                {t("Current status:")}{" "}
+                <strong className="capitalize">
+                  {t(
+                    STATUS_OPTIONS.find((option) => option.value === selectedStatus)
+                      ?.label || selectedStatus
+                  )}
+                </strong>
               </p>
             )}
           </PanelCard>
@@ -680,18 +697,18 @@ export default function OrderDetail() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
-                  {pendingStatus === "reject" ? "Reject order" : "Cancel order"}
+                  {t(pendingStatus === "reject" ? "Reject order" : "Cancel order")}
                 </DialogTitle>
                 <DialogDescription>
-                  A reason is required to{" "}
-                  {pendingStatus === "reject" ? "reject" : "cancel"} this
-                  order.
+                  {t("A reason is required to {action} this order.", {
+                    action: t(pendingStatus === "reject" ? "reject" : "cancel"),
+                  })}
                 </DialogDescription>
               </DialogHeader>
               <textarea
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.target.value)}
-                placeholder="Enter the reason"
+                placeholder={t("Enter the reason")}
                 className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 required
               />
@@ -701,7 +718,7 @@ export default function OrderDetail() {
                   variant="outline"
                   onClick={() => setReasonDialogOpen(false)}
                 >
-                  Back
+                  {t("Back")}
                 </Button>
                 <Button
                   type="button"
@@ -718,7 +735,7 @@ export default function OrderDetail() {
                   {updateStatusMutation.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Confirm
+                  {t("Confirm")}
                 </Button>
               </DialogFooter>
             </DialogContent>
