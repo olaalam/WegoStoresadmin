@@ -83,6 +83,22 @@ function formatMoney(val) {
   return Number.isFinite(num) ? `${num.toFixed(2)} EGP` : "0.00 EGP";
 }
 
+/**
+ * Converts a `datetime-local` string ("YYYY-MM-DDTHH:mm") into backend format.
+ * Default returns ISO string (e.g. "2026-12-01T08:00:00.000Z").
+ * If your backend expects "YYYY-MM-DD HH:mm:ss", use:
+ * return `${value.replace("T", " ")}:${endOfMinute ? "59" : "00"}`;
+ */
+function toBackendDateTime(value, endOfMinute = false) {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  if (endOfMinute && parsed.getSeconds() === 0) {
+    parsed.setSeconds(59, 999);
+  }
+  return parsed.toISOString();
+}
+
 function InlineStatusSelect({ order }) {
   const [updatingId, setUpdatingId] = useState(null);
   const [reasonDialogOpen, setReasonDialogOpen] = useState(false);
@@ -221,13 +237,16 @@ export default function OrdersList() {
         ? { payment_method: paymentMethodFilter.slice(5) }
         : {};
 
+  const formattedDateFrom = toBackendDateTime(dateFrom, false);
+  const formattedDateTo = toBackendDateTime(dateTo, true);
+
   const params = {
     lang: LANG,
     page,
     limit: 10,
     ...(search.trim() ? { search: search.trim() } : {}),
-    ...(dateFrom ? { date_from: dateFrom } : {}),
-    ...(dateTo ? { date_to: dateTo } : {}),
+    ...(formattedDateFrom ? { date_from: formattedDateFrom } : {}),
+    ...(formattedDateTo ? { date_to: formattedDateTo } : {}),
     ...(customerId !== ALL ? { customer_id: customerId } : {}),
     ...paymentMethodParams,
   };
@@ -333,7 +352,7 @@ export default function OrdersList() {
         </div>
 
         {/* Filter Bar */}
-        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border/60 pt-4 sm:grid-cols-2 xl:grid-cols-7">
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border/60 pt-4 sm:grid-cols-2 xl:grid-cols-8">
           <div className="relative w-full sm:col-span-2">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -350,7 +369,7 @@ export default function OrdersList() {
               updateStatus(v);
             }}
           >
-            <SelectTrigger className="h-9 w-full rounded-lg border-border/80 bg-background text-sm sm:w-44">
+            <SelectTrigger className="h-9 w-full rounded-lg border-border/80 bg-background text-sm">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -405,15 +424,15 @@ export default function OrdersList() {
           </Select>
 
           <Input
-            type="date"
-            aria-label="Orders from date"
+            type="datetime-local"
+            aria-label="Orders from date and time"
             value={dateFrom}
             onChange={(event) => updateFilter(setDateFrom, event.target.value)}
             className="h-9 rounded-lg border-border/80 bg-background text-sm"
           />
           <Input
-            type="date"
-            aria-label="Orders to date"
+            type="datetime-local"
+            aria-label="Orders to date and time"
             value={dateTo}
             onChange={(event) => updateFilter(setDateTo, event.target.value)}
             className="h-9 rounded-lg border-border/80 bg-background text-sm"

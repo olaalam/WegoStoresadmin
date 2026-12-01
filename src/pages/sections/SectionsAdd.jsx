@@ -1,0 +1,1584 @@
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import AddPage from "@/components/AddPage";
+import { useGet } from "@/hooks/useGet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Plus,
+  Trash2,
+  Image as ImageIcon,
+  Layers,
+  Settings2,
+  Link2,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
+import { toast } from "sonner";
+
+const DEFAULT_NAV_LINKS = [
+  { label: "Home", url: "/", is_active: true },
+  { label: "Products", url: "/products", is_active: true },
+  { label: "Offers", url: "/offers", is_active: true },
+  { label: "About Us", url: "/about", is_active: true },
+  { label: "Contact", url: "/contact", is_active: true },
+];
+
+/**
+ * Schemas for standard e-commerce sections.
+ * `mode`: "single" renders one object form; "repeater" renders a list of items.
+ */
+const SECTION_SCHEMAS = {
+  header: {
+    label: "Header (Navbar)",
+    defaultName: "header",
+    defaultOrder: 1,
+    mode: "single",
+    description:
+      "Store logo, announcement bar, navigation links, and header CTA button.",
+    fields: [
+      {
+        key: "logo_text",
+        label: "Store / Logo Text",
+        type: "text",
+        placeholder: "WegoStores",
+      },
+      { key: "image", label: "Logo Image", type: "file" },
+      {
+        key: "announcement_text",
+        label: "Top Announcement Bar",
+        type: "text",
+        placeholder: "Free shipping on orders over 500 EGP",
+      },
+      {
+        key: "cta_text",
+        label: "Action Button Text",
+        type: "text",
+        placeholder: "Shop Now",
+      },
+      {
+        key: "cta_link",
+        label: "Action Button Link",
+        type: "text",
+        placeholder: "/products",
+      },
+      {
+        key: "show_search",
+        label: "Show Search Bar",
+        type: "switch",
+        defaultValue: true,
+      },
+      {
+        key: "show_cart",
+        label: "Show Cart Icon",
+        type: "switch",
+        defaultValue: true,
+      },
+      {
+        key: "show_account",
+        label: "Show Account / Login Icon",
+        type: "switch",
+        defaultValue: true,
+      },
+      {
+        key: "show_wishlist",
+        label: "Show Wishlist Icon",
+        type: "switch",
+        defaultValue: false,
+      },
+      {
+        key: "nav_links",
+        label: "Navigation Links (Navbar Menu)",
+        type: "links",
+        defaultLinks: DEFAULT_NAV_LINKS,
+      },
+    ],
+  },
+  hero_banner: {
+    label: "Hero Banner / Slider",
+    defaultName: "hero_banner",
+    defaultOrder: 2,
+    mode: "repeater",
+    description:
+      "Main hero slides with title, subtitle, CTA button, and banner image.",
+    fields: [
+      {
+        key: "title",
+        label: "Headline Title",
+        type: "text",
+        placeholder: "Summer Collection 2026",
+      },
+      {
+        key: "subtitle",
+        label: "Subtitle",
+        type: "text",
+        placeholder: "Up to 50% off selected items",
+      },
+      {
+        key: "cta_text",
+        label: "Button Text",
+        type: "text",
+        placeholder: "Explore Deals",
+      },
+      {
+        key: "cta_link",
+        label: "Button Link",
+        type: "text",
+        placeholder: "/offers",
+      },
+      { key: "image", label: "Banner Image", type: "file" },
+    ],
+  },
+  about_us: {
+    label: "About Us",
+    defaultName: "about_us",
+    defaultOrder: 7,
+    mode: "single",
+    description: "Brand story, mission description, and featured image.",
+    fields: [
+      {
+        key: "title",
+        label: "Section Title",
+        type: "text",
+        placeholder: "About Our Store",
+      },
+      {
+        key: "subtitle",
+        label: "Tagline",
+        type: "text",
+        placeholder: "Quality products delivered to your door",
+      },
+      {
+        key: "description",
+        label: "Story / Description",
+        type: "textarea",
+        placeholder: "Write about your brand...",
+      },
+      {
+        key: "cta_text",
+        label: "Button Text",
+        type: "text",
+        placeholder: "Learn More",
+      },
+      {
+        key: "cta_link",
+        label: "Button Link",
+        type: "text",
+        placeholder: "/about",
+      },
+      { key: "image", label: "About Image", type: "file" },
+    ],
+  },
+  features: {
+    label: "Store Features / Highlights",
+    defaultName: "features",
+    defaultOrder: 6,
+    mode: "repeater",
+    description: "Trust badges like Fast Delivery, 24/7 Support, Secure Payment.",
+    fields: [
+      {
+        key: "title",
+        label: "Feature Title",
+        type: "text",
+        placeholder: "Fast Delivery",
+      },
+      {
+        key: "subtitle",
+        label: "Short Description",
+        type: "text",
+        placeholder: "Delivered within 24–48 hours",
+      },
+      { key: "image", label: "Icon / Image", type: "file" },
+    ],
+  },
+  cta_banner: {
+    label: "Promotional CTA Banner",
+    defaultName: "cta_banner",
+    defaultOrder: 8,
+    mode: "single",
+    description: "Full-width promotional call-to-action banner.",
+    fields: [
+      {
+        key: "title",
+        label: "Banner Title",
+        type: "text",
+        placeholder: "Flash Sale This Weekend!",
+      },
+      {
+        key: "subtitle",
+        label: "Offer Details",
+        type: "text",
+        placeholder: "Use code SAVE20 at checkout",
+      },
+      {
+        key: "cta_text",
+        label: "Button Text",
+        type: "text",
+        placeholder: "Grab Offer",
+      },
+      {
+        key: "cta_link",
+        label: "Button Link",
+        type: "text",
+        placeholder: "/sale",
+      },
+      { key: "image", label: "Background Image", type: "file" },
+    ],
+  },
+  categories: {
+    label: "Categories Grid / Shop by Category",
+    defaultName: "categories",
+    defaultOrder: 3,
+    mode: "repeater",
+    description:
+      "Category cards with an image, name, and link (e.g. Men, Women, Electronics).",
+    fields: [
+      {
+        key: "title",
+        label: "Category Name",
+        type: "text",
+        placeholder: "Men's Fashion",
+      },
+      {
+        key: "subtitle",
+        label: "Short Description (optional)",
+        type: "text",
+        placeholder: "120+ products",
+      },
+      {
+        key: "cta_link",
+        label: "Category Link",
+        type: "text",
+        placeholder: "/products?category=men",
+      },
+      { key: "image", label: "Category Image", type: "file" },
+    ],
+  },
+  products: {
+    label: "Products (Featured / New / Best Sellers)",
+    defaultName: "products",
+    defaultOrder: 4,
+    mode: "single",
+    description:
+      "Product showcase. Choose where products come from and how they are displayed. Add one section per list (e.g. New Arrivals, Best Sellers).",
+    fields: [
+      {
+        key: "title",
+        label: "Section Title",
+        type: "text",
+        placeholder: "New Arrivals",
+      },
+      {
+        key: "subtitle",
+        label: "Subtitle",
+        type: "text",
+        placeholder: "Fresh picks, just for you",
+      },
+      {
+        key: "source",
+        label: "Products Source",
+        type: "select",
+        defaultValue: "latest",
+        options: [
+          { value: "latest", label: "Latest Products" },
+          { value: "best_sellers", label: "Best Sellers" },
+          { value: "featured", label: "Featured Products" },
+          { value: "on_sale", label: "On Sale / Discounted" },
+          { value: "category", label: "From a Specific Category" },
+        ],
+      },
+      {
+        key: "category_slug",
+        label: "Category Slug / ID (only when source = Category)",
+        type: "text",
+        placeholder: "e.g. men-shoes",
+      },
+      {
+        key: "limit",
+        label: "Number of Products",
+        type: "number",
+        min: 1,
+        max: 24,
+        defaultValue: 8,
+        placeholder: "8",
+      },
+      {
+        key: "layout",
+        label: "Display Layout",
+        type: "select",
+        defaultValue: "grid",
+        options: [
+          { value: "grid", label: "Grid" },
+          { value: "slider", label: "Slider / Carousel" },
+        ],
+      },
+      {
+        key: "cta_text",
+        label: "View All Button Text",
+        type: "text",
+        placeholder: "View All",
+      },
+      {
+        key: "cta_link",
+        label: "View All Button Link",
+        type: "text",
+        placeholder: "/products",
+      },
+    ],
+  },
+  offers: {
+    label: "Offers / Flash Sale (Countdown)",
+    defaultName: "offers",
+    defaultOrder: 5,
+    mode: "single",
+    description:
+      "Limited-time deal block with an optional countdown timer and discounted products.",
+    fields: [
+      {
+        key: "title",
+        label: "Offer Title",
+        type: "text",
+        placeholder: "Flash Sale",
+      },
+      {
+        key: "subtitle",
+        label: "Offer Details",
+        type: "text",
+        placeholder: "Hurry up, limited stock!",
+      },
+      {
+        key: "discount_text",
+        label: "Discount Badge Text",
+        type: "text",
+        placeholder: "Up to 50% OFF",
+      },
+      {
+        key: "end_date",
+        label: "Offer Ends At (countdown)",
+        type: "datetime",
+      },
+      {
+        key: "limit",
+        label: "Number of Products",
+        type: "number",
+        min: 1,
+        max: 24,
+        defaultValue: 4,
+        placeholder: "4",
+      },
+      {
+        key: "cta_text",
+        label: "Button Text",
+        type: "text",
+        placeholder: "Shop the Sale",
+      },
+      {
+        key: "cta_link",
+        label: "Button Link",
+        type: "text",
+        placeholder: "/offers",
+      },
+      { key: "image", label: "Banner Image (optional)", type: "file" },
+    ],
+  },
+  testimonials: {
+    label: "Testimonials / Customer Reviews",
+    defaultName: "testimonials",
+    defaultOrder: 9,
+    mode: "repeater",
+    description: "Customer reviews with name, rating, comment, and photo.",
+    fields: [
+      {
+        key: "title",
+        label: "Customer Name",
+        type: "text",
+        placeholder: "Sara Ahmed",
+      },
+      {
+        key: "subtitle",
+        label: "City / Role (optional)",
+        type: "text",
+        placeholder: "Alexandria",
+      },
+      {
+        key: "description",
+        label: "Review",
+        type: "textarea",
+        placeholder: "Great quality and very fast delivery!",
+      },
+      {
+        key: "rating",
+        label: "Rating (1-5)",
+        type: "number",
+        min: 1,
+        max: 5,
+        defaultValue: 5,
+        placeholder: "5",
+      },
+      { key: "image", label: "Customer Photo", type: "file" },
+    ],
+  },
+  brands: {
+    label: "Brands / Partners Logos",
+    defaultName: "brands",
+    defaultOrder: 10,
+    mode: "repeater",
+    description: "A strip of brand or partner logos with optional links.",
+    fields: [
+      {
+        key: "title",
+        label: "Brand Name",
+        type: "text",
+        placeholder: "Nike",
+      },
+      {
+        key: "cta_link",
+        label: "Brand Link (optional)",
+        type: "text",
+        placeholder: "/products?brand=nike",
+      },
+      { key: "image", label: "Brand Logo", type: "file" },
+    ],
+  },
+  faq: {
+    label: "FAQ",
+    defaultName: "faq",
+    defaultOrder: 11,
+    mode: "repeater",
+    description: "Frequently asked questions (shipping, returns, payment...).",
+    fields: [
+      {
+        key: "title",
+        label: "Question",
+        type: "text",
+        placeholder: "How long does delivery take?",
+      },
+      {
+        key: "description",
+        label: "Answer",
+        type: "textarea",
+        placeholder: "Delivery takes 2-4 business days...",
+      },
+    ],
+  },
+  newsletter: {
+    label: "Newsletter / Subscribe",
+    defaultName: "newsletter",
+    defaultOrder: 12,
+    mode: "single",
+    description: "Email signup block to collect subscribers.",
+    fields: [
+      {
+        key: "title",
+        label: "Title",
+        type: "text",
+        placeholder: "Join our newsletter",
+      },
+      {
+        key: "subtitle",
+        label: "Subtitle",
+        type: "text",
+        placeholder: "Get exclusive offers straight to your inbox",
+      },
+      {
+        key: "input_placeholder",
+        label: "Input Placeholder",
+        type: "text",
+        placeholder: "Enter your email",
+      },
+      {
+        key: "cta_text",
+        label: "Button Text",
+        type: "text",
+        placeholder: "Subscribe",
+      },
+      { key: "image", label: "Background Image (optional)", type: "file" },
+    ],
+  },
+  contact: {
+    label: "Contact Us",
+    defaultName: "contact",
+    defaultOrder: 13,
+    mode: "single",
+    description:
+      "Contact details, working hours, map, and a message form for the /contact page.",
+    fields: [
+      {
+        key: "title",
+        label: "Section Title",
+        type: "text",
+        placeholder: "Get in Touch",
+      },
+      {
+        key: "subtitle",
+        label: "Subtitle",
+        type: "text",
+        placeholder: "We usually reply within 24 hours",
+      },
+      {
+        key: "phone",
+        label: "Phone",
+        type: "text",
+        placeholder: "+20 100 000 0000",
+      },
+      {
+        key: "whatsapp",
+        label: "WhatsApp Number / Link",
+        type: "text",
+        placeholder: "https://wa.me/2010...",
+      },
+      {
+        key: "email",
+        label: "Email",
+        type: "text",
+        placeholder: "support@store.com",
+      },
+      {
+        key: "address",
+        label: "Address",
+        type: "text",
+        placeholder: "Alexandria, Egypt",
+      },
+      {
+        key: "working_hours",
+        label: "Working Hours",
+        type: "text",
+        placeholder: "Sat - Thu: 10 AM - 10 PM",
+      },
+      {
+        key: "map_url",
+        label: "Google Maps Embed URL",
+        type: "text",
+        placeholder: "https://www.google.com/maps/embed?...",
+      },
+      {
+        key: "show_form",
+        label: "Show Contact Form",
+        type: "switch",
+        defaultValue: true,
+      },
+    ],
+  },
+  rich_text: {
+    label: "Page Content / Rich Text",
+    defaultName: "page_content",
+    defaultOrder: 14,
+    mode: "single",
+    description:
+      "Free text content for pages like Privacy Policy, Terms & Conditions, or Return Policy.",
+    fields: [
+      {
+        key: "page_slug",
+        label: "Page Slug / Route",
+        type: "text",
+        placeholder: "privacy",
+      },
+      {
+        key: "title",
+        label: "Page Title",
+        type: "text",
+        placeholder: "Privacy Policy",
+      },
+      {
+        key: "description",
+        label: "Content",
+        type: "textarea",
+        rows: 10,
+        placeholder: "Write the page content here...",
+      },
+    ],
+  },
+  footer: {
+    label: "Footer",
+    defaultName: "footer",
+    defaultOrder: 99,
+    mode: "single",
+    description:
+      "Footer bio, quick links, contact details, social links, and copyright text.",
+    fields: [
+      { key: "image", label: "Footer Logo", type: "file" },
+      {
+        key: "description",
+        label: "Short Brand Bio",
+        type: "textarea",
+        placeholder: "Your trusted online shopping destination.",
+      },
+      {
+        key: "quick_links",
+        label: "Footer Quick Links",
+        type: "links",
+        defaultLinks: [
+          { label: "Privacy Policy", url: "/privacy", is_active: true },
+          { label: "Terms & Conditions", url: "/terms", is_active: true },
+          { label: "Return Policy", url: "/returns", is_active: true },
+        ],
+      },
+      {
+        key: "phone",
+        label: "Contact Phone",
+        type: "text",
+        placeholder: "+20 100 000 0000",
+      },
+      {
+        key: "email",
+        label: "Support Email",
+        type: "text",
+        placeholder: "support@store.com",
+      },
+      {
+        key: "address",
+        label: "Address",
+        type: "text",
+        placeholder: "Cairo, Egypt",
+      },
+      {
+        key: "facebook",
+        label: "Facebook URL",
+        type: "text",
+        placeholder: "https://facebook.com/...",
+      },
+      {
+        key: "instagram",
+        label: "Instagram URL",
+        type: "text",
+        placeholder: "https://instagram.com/...",
+      },
+      {
+        key: "tiktok",
+        label: "TikTok URL",
+        type: "text",
+        placeholder: "https://tiktok.com/@...",
+      },
+      {
+        key: "youtube",
+        label: "YouTube URL",
+        type: "text",
+        placeholder: "https://youtube.com/@...",
+      },
+      {
+        key: "whatsapp",
+        label: "WhatsApp Number / Link",
+        type: "text",
+        placeholder: "https://wa.me/2010...",
+      },
+      {
+        key: "payment_methods",
+        label: "Payment Methods (comma separated)",
+        type: "text",
+        placeholder: "visa, mastercard, vodafone_cash, cod",
+      },
+      {
+        key: "copyright",
+        label: "Copyright Text",
+        type: "text",
+        placeholder: "© 2026 WegoStores. All rights reserved.",
+      },
+    ],
+  },
+  custom: {
+    label: "Custom Section",
+    defaultName: "",
+    defaultOrder: 50,
+    mode: "repeater",
+    description: "Flexible custom section with title, subtitle, link, and image.",
+    fields: [
+      { key: "title", label: "Title", type: "text", placeholder: "Item title" },
+      {
+        key: "subtitle",
+        label: "Subtitle / Description",
+        type: "text",
+        placeholder: "Item details",
+      },
+      {
+        key: "cta_text",
+        label: "Button Text",
+        type: "text",
+        placeholder: "View",
+      },
+      { key: "cta_link", label: "Link URL", type: "text", placeholder: "/..." },
+      { key: "image", label: "Image", type: "file" },
+    ],
+  },
+};
+
+function detectSectionType(sectionRecord, fallbackIdentifier = "") {
+  const rawName = String(sectionRecord?.name || fallbackIdentifier || "")
+    .trim()
+    .toLowerCase();
+
+  let parsedData = sectionRecord?.data;
+  if (typeof parsedData === "string") {
+    try {
+      parsedData = JSON.parse(parsedData);
+    } catch {
+      parsedData = [];
+    }
+  }
+
+  const firstItem = Array.isArray(parsedData) ? parsedData[0] : null;
+  const savedType = sectionRecord?.type || firstItem?._section_type || "";
+
+  if (savedType && SECTION_SCHEMAS[savedType]) return savedType;
+  if (SECTION_SCHEMAS[rawName]) return rawName;
+  if (rawName.includes("header")) return "header";
+  if (rawName.includes("footer")) return "footer";
+  if (rawName.includes("hero")) return "hero_banner";
+  if (rawName.includes("about")) return "about_us";
+  if (rawName.includes("feature")) return "features";
+  if (rawName.includes("cta")) return "cta_banner";
+  if (rawName.includes("categor")) return "categories";
+  if (rawName.includes("product")) return "products";
+  if (rawName.includes("offer") || rawName.includes("sale")) return "offers";
+  if (rawName.includes("testimon") || rawName.includes("review"))
+    return "testimonials";
+  if (rawName.includes("brand") || rawName.includes("partner")) return "brands";
+  if (rawName.includes("faq")) return "faq";
+  if (rawName.includes("newsletter") || rawName.includes("subscribe"))
+    return "newsletter";
+  if (rawName.includes("contact")) return "contact";
+  if (rawName.includes("page") || rawName.includes("rich")) return "rich_text";
+  return "custom";
+}
+
+function createEmptyItem(schemaKey) {
+  const schema = SECTION_SCHEMAS[schemaKey] || SECTION_SCHEMAS.custom;
+  const blank = { imageUrl: "", imageFile: null };
+  schema.fields.forEach((f) => {
+    if (f.type === "file") return;
+    if (f.type === "switch") {
+      blank[f.key] = f.defaultValue ?? false;
+      return;
+    }
+    if (f.type === "select") {
+      blank[f.key] = f.defaultValue ?? f.options?.[0]?.value ?? "";
+      return;
+    }
+    if (f.type === "number") {
+      blank[f.key] = f.defaultValue ?? "";
+      return;
+    }
+    if (f.type === "links") {
+      blank[f.key] = (f.defaultLinks || []).map((l) => ({ ...l }));
+      return;
+    }
+    blank[f.key] = "";
+  });
+  return blank;
+}
+
+function normalizeSectionData(rawData, schemaKey) {
+  let list = rawData;
+  if (typeof rawData === "string") {
+    try {
+      list = JSON.parse(rawData);
+    } catch {
+      list = [];
+    }
+  }
+
+  if (!Array.isArray(list) || list.length === 0) {
+    return {
+      items: [createEmptyItem(schemaKey)],
+      order: SECTION_SCHEMAS[schemaKey]?.defaultOrder ?? 10,
+      settings: {
+        full_width: false,
+        theme_variant: "default",
+      },
+    };
+  }
+
+  const first = list[0] || {};
+  const extractedOrder =
+    typeof first._order === "number"
+      ? first._order
+      : SECTION_SCHEMAS[schemaKey]?.defaultOrder ?? 10;
+
+  const extractedSettings = {
+    full_width: Boolean(first._settings?.full_width),
+    theme_variant: first._settings?.theme_variant || "default",
+  };
+
+  const items = list.map((entry) => {
+    const base = createEmptyItem(schemaKey);
+    Object.entries(entry || {}).forEach(([k, v]) => {
+      if (k.startsWith("_")) return;
+      if (k === "image") {
+        base.imageUrl = typeof v === "string" ? v : "";
+      } else if (Array.isArray(v)) {
+        base[k] = v.map((link) => ({
+          label: link?.label ?? "",
+          url: link?.url ?? "",
+          is_active: link?.is_active !== undefined ? Boolean(link.is_active) : true,
+        }));
+      } else {
+        base[k] = v ?? "";
+      }
+    });
+    return base;
+  });
+
+  return {
+    items,
+    order: extractedOrder,
+    settings: extractedSettings,
+  };
+}
+
+function ItemImagePreview({ file, url, title }) {
+  const [objectUrl, setObjectUrl] = useState(null);
+
+  useEffect(() => {
+    if (!(file instanceof File)) {
+      setObjectUrl(null);
+      return;
+    }
+    const nextUrl = URL.createObjectURL(file);
+    setObjectUrl(nextUrl);
+    return () => URL.revokeObjectURL(nextUrl);
+  }, [file]);
+
+  const previewSrc = objectUrl || (url ? url.trim() : "");
+
+  return (
+    <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-background">
+      {previewSrc ? (
+        <img
+          src={previewSrc}
+          alt={title || "Preview"}
+          className="h-full w-full object-cover"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      ) : (
+        <ImageIcon className="h-5 w-5 text-muted-foreground/60" />
+      )}
+    </div>
+  );
+}
+
+function LinksListEditor({ label, links = [], onChange }) {
+  const safeLinks = Array.isArray(links) ? links : [];
+
+  const handleAddLink = () => {
+    onChange([...safeLinks, { label: "", url: "", is_active: true }]);
+  };
+
+  const handleUpdateLink = (idx, patch) => {
+    const next = safeLinks.map((lnk, i) =>
+      i === idx ? { ...lnk, ...patch } : lnk
+    );
+    onChange(next);
+  };
+
+  const handleRemoveLink = (idx) => {
+    onChange(safeLinks.filter((_, i) => i !== idx));
+  };
+
+  const handleMoveLink = (idx, direction) => {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= safeLinks.length) return;
+    const next = [...safeLinks];
+    const [moved] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, moved);
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3 rounded-xl border border-border/70 bg-background/70 p-4 md:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Link2 className="h-4 w-4 text-muted-foreground" />
+          <div>
+            <Label className="text-xs font-semibold">{label}</Label>
+            <p className="text-[11px] text-muted-foreground">
+              Add, reorder, or hide menu links displayed in the storefront.
+            </p>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleAddLink}
+          className="h-8 gap-1.5 rounded-lg text-xs"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Link
+        </Button>
+      </div>
+
+      {safeLinks.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-border/70 py-5 text-center text-xs text-muted-foreground">
+          No links added yet. Click &ldquo;Add Link&rdquo; to add navigation items.
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {safeLinks.map((linkItem, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-1 gap-2 rounded-lg border border-border/60 bg-muted/20 p-2.5 sm:grid-cols-12 sm:items-center"
+            >
+              <div className="sm:col-span-4">
+                <Input
+                  type="text"
+                  value={linkItem.label ?? ""}
+                  placeholder="Link Label (e.g. Home)"
+                  onChange={(e) =>
+                    handleUpdateLink(idx, { label: e.target.value })
+                  }
+                  className="h-9 bg-background text-xs"
+                />
+              </div>
+
+              <div className="sm:col-span-5">
+                <Input
+                  type="text"
+                  value={linkItem.url ?? ""}
+                  placeholder="URL / Route (e.g. /products)"
+                  onChange={(e) =>
+                    handleUpdateLink(idx, { url: e.target.value })
+                  }
+                  className="h-9 bg-background font-mono text-xs"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-1 sm:col-span-3">
+                <Switch
+                  checked={linkItem.is_active !== false}
+                  title="Show / Hide link"
+                  onCheckedChange={(checked) =>
+                    handleUpdateLink(idx, { is_active: checked })
+                  }
+                />
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  title="Move up"
+                  disabled={idx === 0}
+                  onClick={() => handleMoveLink(idx, -1)}
+                  className="h-8 w-8 rounded-md text-muted-foreground"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  title="Move down"
+                  disabled={idx === safeLinks.length - 1}
+                  onClick={() => handleMoveLink(idx, 1)}
+                  className="h-8 w-8 rounded-md text-muted-foreground"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  title="Delete link"
+                  onClick={() => handleRemoveLink(idx)}
+                  className="h-8 w-8 rounded-md text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DynamicSectionBuilder({ watch, setValue }) {
+  const sectionType = watch("sectionType") || "custom";
+  const schema = SECTION_SCHEMAS[sectionType] || SECTION_SCHEMAS.custom;
+  const items = watch("items") || [];
+  const fullWidth = Boolean(watch("settings.full_width"));
+  const themeVariant = watch("settings.theme_variant") || "default";
+
+  const handleTypeChange = (nextType) => {
+    const nextSchema = SECTION_SCHEMAS[nextType] || SECTION_SCHEMAS.custom;
+    setValue("sectionType", nextType, { shouldDirty: true });
+    if (nextSchema.defaultName) {
+      setValue("name", nextSchema.defaultName, { shouldDirty: true });
+    }
+    setValue("order", nextSchema.defaultOrder, { shouldDirty: true });
+
+    const currentItems = watch("items") || [];
+    const baseFirst = {
+      ...createEmptyItem(nextType),
+      ...(currentItems[0] || {}),
+    };
+
+    if (nextSchema.mode === "single") {
+      setValue("items", [baseFirst], { shouldDirty: true });
+    } else if (currentItems.length === 0) {
+      setValue("items", [createEmptyItem(nextType)], { shouldDirty: true });
+    }
+  };
+
+  const handleAddItem = () => {
+    setValue("items", [...items, createEmptyItem(sectionType)], {
+      shouldDirty: true,
+    });
+  };
+
+  const handleRemoveItem = (index) => {
+    setValue(
+      "items",
+      items.filter((_, i) => i !== index),
+      { shouldDirty: true }
+    );
+  };
+
+  const handleFieldChange = (index, key, val) => {
+    setValue(`items.${index}.${key}`, val, { shouldDirty: true });
+  };
+
+  const handleFileChange = (index, e) => {
+    const file = e.target.files?.[0] || null;
+    setValue(`items.${index}.imageFile`, file, { shouldDirty: true });
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Section Template & Display Order */}
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 md:grid-cols-12">
+        <div className="space-y-1.5 md:col-span-5">
+          <Label className="text-xs font-semibold">Section Template</Label>
+          <Select value={sectionType} onValueChange={handleTypeChange}>
+            <SelectTrigger className="h-10 bg-background">
+              <SelectValue placeholder="Choose template" />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(SECTION_SCHEMAS).map(([key, cfg]) => (
+                <SelectItem key={key} value={key}>
+                  {cfg.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-[11px] text-muted-foreground">{schema.description}</p>
+        </div>
+
+        <div className="space-y-1.5 md:col-span-2">
+          <Label htmlFor="section-order" className="text-xs font-semibold">
+            Display Order
+          </Label>
+          <Input
+            id="section-order"
+            type="number"
+            min={1}
+            value={watch("order") ?? 1}
+            onChange={(e) =>
+              setValue("order", Number(e.target.value) || 1, {
+                shouldDirty: true,
+              })
+            }
+            className="h-10 bg-background"
+          />
+        </div>
+
+        <div className="space-y-1.5 md:col-span-3">
+          <Label className="text-xs font-semibold">Theme Variant</Label>
+          <Select
+            value={themeVariant}
+            onValueChange={(val) =>
+              setValue("settings.theme_variant", val, { shouldDirty: true })
+            }
+          >
+            <SelectTrigger className="h-10 bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">Default</SelectItem>
+              <SelectItem value="tinted">Tinted / Soft</SelectItem>
+              <SelectItem value="dark">Dark</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-col justify-center space-y-1.5 md:col-span-2">
+          <Label className="flex items-center gap-1 text-xs font-semibold">
+            <Settings2 className="h-3.5 w-3.5" />
+            Full Width
+          </Label>
+          <div className="pt-1">
+            <Switch
+              checked={fullWidth}
+              onCheckedChange={(checked) =>
+                setValue("settings.full_width", checked, { shouldDirty: true })
+              }
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Dynamic Content Fields */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <Label className="text-sm font-semibold">
+              {schema.mode === "single"
+                ? `${schema.label} Content`
+                : "Section Items"}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {schema.mode === "single"
+                ? "Configure the content displayed in this section."
+                : "Add and manage slides or items for this section."}
+            </p>
+          </div>
+
+          {schema.mode === "repeater" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleAddItem}
+              className="h-9 gap-1.5 rounded-xl"
+            >
+              <Plus className="h-4 w-4" />
+              Add Item
+            </Button>
+          )}
+        </div>
+
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-muted/20 p-8 text-center">
+            <Layers className="h-7 w-7 text-muted-foreground" />
+            <p className="text-sm font-medium text-foreground">No items yet</p>
+            <p className="text-xs text-muted-foreground">
+              Click &ldquo;Add Item&rdquo; to add content to this section.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {items.map((item, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-border/70 bg-muted/15 p-4 transition-colors hover:bg-muted/25"
+              >
+                {schema.mode === "repeater" && (
+                  <div className="mb-3 flex items-center justify-between border-b border-border/50 pb-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Item #{index + 1}
+                    </span>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      title="Remove item"
+                      onClick={() => handleRemoveItem(index)}
+                      className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {schema.fields.map((fieldDef) => {
+                    if (fieldDef.type === "links") {
+                      return (
+                        <LinksListEditor
+                          key={fieldDef.key}
+                          label={fieldDef.label}
+                          links={item?.[fieldDef.key]}
+                          onChange={(updatedLinks) =>
+                            handleFieldChange(index, fieldDef.key, updatedLinks)
+                          }
+                        />
+                      );
+                    }
+
+                    if (fieldDef.type === "file") {
+                      return (
+                        <div
+                          key={fieldDef.key}
+                          className="space-y-1.5 md:col-span-2"
+                        >
+                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <div className="flex-1 space-y-1">
+                              <Input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleFileChange(index, e)}
+                                className="h-10 bg-background file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted/80"
+                              />
+                              {item?.imageFile instanceof File ? (
+                                <p className="truncate text-[11px] text-muted-foreground">
+                                  Selected: {item.imageFile.name}
+                                </p>
+                              ) : (
+                                item?.imageUrl && (
+                                  <p className="truncate text-[11px] text-muted-foreground">
+                                    Current: {item.imageUrl}
+                                  </p>
+                                )
+                              )}
+                            </div>
+
+                            <ItemImagePreview
+                              file={item?.imageFile}
+                              url={item?.imageUrl}
+                              title={item?.title || item?.logo_text}
+                            />
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (fieldDef.type === "switch") {
+                      return (
+                        <div
+                          key={fieldDef.key}
+                          className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-background px-3 py-2.5"
+                        >
+                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Switch
+                            checked={Boolean(item?.[fieldDef.key])}
+                            onCheckedChange={(checked) =>
+                              handleFieldChange(index, fieldDef.key, checked)
+                            }
+                          />
+                        </div>
+                      );
+                    }
+
+                    if (fieldDef.type === "select") {
+                      return (
+                        <div key={fieldDef.key} className="space-y-1.5">
+                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Select
+                            value={String(
+                              item?.[fieldDef.key] ??
+                                fieldDef.defaultValue ??
+                                fieldDef.options?.[0]?.value ??
+                                ""
+                            )}
+                            onValueChange={(val) =>
+                              handleFieldChange(index, fieldDef.key, val)
+                            }
+                          >
+                            <SelectTrigger className="h-10 bg-background">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(fieldDef.options || []).map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      );
+                    }
+
+                    if (fieldDef.type === "number") {
+                      return (
+                        <div key={fieldDef.key} className="space-y-1.5">
+                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Input
+                            type="number"
+                            min={fieldDef.min}
+                            max={fieldDef.max}
+                            value={item?.[fieldDef.key] ?? ""}
+                            placeholder={fieldDef.placeholder}
+                            onChange={(e) =>
+                              handleFieldChange(
+                                index,
+                                fieldDef.key,
+                                e.target.value === ""
+                                  ? ""
+                                  : Number(e.target.value)
+                              )
+                            }
+                            className="h-10 bg-background"
+                          />
+                        </div>
+                      );
+                    }
+
+                    if (fieldDef.type === "datetime") {
+                      return (
+                        <div key={fieldDef.key} className="space-y-1.5">
+                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Input
+                            type="datetime-local"
+                            value={item?.[fieldDef.key] ?? ""}
+                            onChange={(e) =>
+                              handleFieldChange(
+                                index,
+                                fieldDef.key,
+                                e.target.value
+                              )
+                            }
+                            className="h-10 bg-background"
+                          />
+                        </div>
+                      );
+                    }
+
+                    if (fieldDef.type === "textarea") {
+                      return (
+                        <div
+                          key={fieldDef.key}
+                          className="space-y-1.5 md:col-span-2"
+                        >
+                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <textarea
+                            rows={fieldDef.rows || 3}
+                            value={item?.[fieldDef.key] ?? ""}
+                            placeholder={fieldDef.placeholder}
+                            onChange={(e) =>
+                              handleFieldChange(
+                                index,
+                                fieldDef.key,
+                                e.target.value
+                              )
+                            }
+                            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          />
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div key={fieldDef.key} className="space-y-1.5">
+                        <Label className="text-xs">{fieldDef.label}</Label>
+                        <Input
+                          type="text"
+                          value={item?.[fieldDef.key] ?? ""}
+                          placeholder={fieldDef.placeholder}
+                          onChange={(e) =>
+                            handleFieldChange(
+                              index,
+                              fieldDef.key,
+                              e.target.value
+                            )
+                          }
+                          className="h-10 bg-background"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function SectionsAdd() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { identifier } = useParams();
+
+  const stateSection = location.state?.section || null;
+  const isEditMode = Boolean(identifier || stateSection);
+
+  const { data: fetchedResponse, isLoading: isFetchingSection } = useGet({
+    key: ["section", identifier],
+    url: `/sub_admin/sections/${encodeURIComponent(identifier || "")}`,
+    enabled: Boolean(identifier && !stateSection),
+  });
+
+  const sectionRecord = useMemo(() => {
+    if (stateSection) return stateSection;
+    return fetchedResponse?.data?.section || fetchedResponse?.data || null;
+  }, [stateSection, fetchedResponse]);
+
+  const initialData = useMemo(() => {
+    if (!isEditMode) {
+      return {
+        name: "hero_banner",
+        sectionType: "hero_banner",
+        order: 2,
+        settings: {
+          full_width: false,
+          theme_variant: "default",
+        },
+        items: [createEmptyItem("hero_banner")],
+        status: true,
+      };
+    }
+
+    const detectedType = detectSectionType(sectionRecord, identifier);
+    const normalized = normalizeSectionData(sectionRecord?.data, detectedType);
+
+    return {
+      id: sectionRecord?.id,
+      name: sectionRecord?.name || decodeURIComponent(identifier || ""),
+      sectionType: detectedType,
+      order: sectionRecord?.order ?? normalized.order,
+      settings: sectionRecord?.settings ?? normalized.settings,
+      items: normalized.items,
+      status:
+        sectionRecord?.status !== undefined
+          ? Boolean(sectionRecord.status)
+          : true,
+    };
+  }, [isEditMode, sectionRecord, identifier]);
+
+  const transformPayload = (values) => {
+    const cleanName = String(values.name || "").trim();
+    if (!cleanName) {
+      toast.error("Section name is required");
+      throw new Error("Section name is required");
+    }
+
+    const sectionType = values.sectionType || "custom";
+    const order = Number(values.order) || 1;
+    const settings = {
+      full_width: Boolean(values.settings?.full_width),
+      theme_variant: values.settings?.theme_variant || "default",
+    };
+
+    const itemsList = values.items || [];
+    const uploadedFiles = [];
+
+    const formattedItems = itemsList
+      .map((item, idx) => {
+        const hasNewFile = item?.imageFile instanceof File;
+        const existingUrl = String(item?.imageUrl || "").trim();
+
+        if (hasNewFile) {
+          uploadedFiles.push({ index: idx, file: item.imageFile });
+        }
+
+        const cleanedEntry = {};
+        Object.entries(item || {}).forEach(([k, v]) => {
+          if (k === "imageFile" || k === "imageUrl") return;
+
+          if (Array.isArray(v)) {
+            const validLinks = v
+              .map((lnk) => ({
+                label: String(lnk?.label || "").trim(),
+                url: String(lnk?.url || "").trim(),
+                is_active: lnk?.is_active !== false,
+              }))
+              .filter((lnk) => lnk.label || lnk.url);
+
+            if (validLinks.length > 0) {
+              cleanedEntry[k] = validLinks;
+            }
+            return;
+          }
+
+          const strVal = typeof v === "string" ? v.trim() : v;
+          if (strVal !== "" && strVal !== undefined && strVal !== null) {
+            cleanedEntry[k] = strVal;
+          }
+        });
+
+        const imageValue = hasNewFile ? `__file_${idx}__` : existingUrl;
+        if (imageValue) {
+          cleanedEntry.image = imageValue;
+        }
+
+        if (idx === 0) {
+          cleanedEntry._section_type = sectionType;
+          cleanedEntry._order = order;
+          cleanedEntry._settings = settings;
+        }
+
+        return cleanedEntry;
+      })
+      .filter((entry) => Object.keys(entry).some((k) => !k.startsWith("_")));
+
+    const payload = {
+      name: cleanName,
+      type: sectionType,
+      order,
+      settings,
+      data: formattedItems,
+      status: Boolean(values.status),
+    };
+
+    uploadedFiles.forEach(({ index, file }) => {
+      payload[`image_${index}`] = file;
+    });
+
+    return payload;
+  };
+
+  const fields = useMemo(
+    () => [
+      {
+        name: "name",
+        label: "Section Key / Name",
+        type: "text",
+        required: true,
+        placeholder: "e.g. header, footer, hero_banner, about_us",
+      },
+      {
+        name: "status",
+        label: "Active Status",
+        type: "switch",
+      },
+    ],
+    []
+  );
+
+  const handleSuccess = (res) => {
+    const savedSection = res?.data?.section || res?.data;
+    navigate("/sections", {
+      replace: true,
+      state: {
+        highlightedId: savedSection?.id || sectionRecord?.id,
+      },
+    });
+  };
+
+  if (isEditMode && isFetchingSection && !sectionRecord) {
+    return (
+      <div className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">
+        Loading section details...
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-4">
+      <AddPage
+        key={isEditMode ? `edit-${sectionRecord?.id || identifier}` : "add-section"}
+        title="Section"
+        apiUrl="/sub_admin/sections"
+        queryKey={["sections"]}
+        method={isEditMode ? "put" : "post"}
+        bypassIdInEdit
+        fields={fields}
+        initialData={initialData}
+        transformPayload={transformPayload}
+        onSuccessAction={handleSuccess}
+      >
+        {({ watch, setValue }) => (
+          <DynamicSectionBuilder watch={watch} setValue={setValue} />
+        )}
+      </AddPage>
+    </div>
+  );
+}

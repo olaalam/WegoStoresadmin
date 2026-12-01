@@ -29,7 +29,7 @@ const MODULE_GROUPS = [
   ["/customers", "/addresses"],
   ["/cities", "/zones"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups"],
-  ["/payment-methods", "/payment-gateways"],
+  ["/payment-methods", "/payment-gateways","/boosta"],
   ["/themes", "/sections"],
   ["/admins", "/roles"],
 ];

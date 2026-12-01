@@ -43,9 +43,11 @@ import PopupForm from "@/pages/popups/PopupForm";
 import PaymentMethodsList from "@/pages/payment-methods/PaymentMethodsList";
 import PaymentMethodForm from "@/pages/payment-methods/PaymentMethodForm";
 import PaymentGateways from "@/pages/payment-gateways/PaymentGateways";
+import BoostaSettings from "@/pages/shipping/BoostaSettings";
 import UpgradePackage from "@/pages/UpgradePackage";
 import ThemesSettings from "@/pages/themes/ThemesSettings";
 import SectionsPage from "@/pages/sections/SectionsPage";
+import SectionsAdd from "@/pages/sections/SectionsAdd";
 
 function App() {
   return (
@@ -151,8 +153,11 @@ function App() {
 
           {/* Payment Gateways */}
           <Route path="/payment-gateways" element={<PaymentGateways />} />
+          <Route path="/boosta" element={<BoostaSettings />} />
           <Route path="/themes" element={<ThemesSettings />} />
           <Route path="/sections" element={<SectionsPage />} />
+          <Route path="/sections/add" element={<SectionsAdd />} />
+          <Route path="/sections/edit/:id" element={<SectionsAdd />} />
 
           {/* Orders */}
           <Route path="/orders" element={<OrdersList />} />

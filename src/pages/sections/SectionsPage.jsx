@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,33 +16,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import GenericDataTable from "@/components/GenericDataTable";
-import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
-import { toast } from "sonner";
-import { Eye, X } from "lucide-react";
+import { Eye, X, RotateCcw } from "lucide-react";
 
 const ALL = "__all__";
 
-function parseJsonArray(value) {
-  if (Array.isArray(value)) return value;
-  if (typeof value !== "string" || !value.trim()) return [];
-  const parsed = JSON.parse(value);
-  if (!Array.isArray(parsed)) {
-    throw new Error("Section data must be a JSON array");
-  }
-  return parsed;
-}
+export default function Sections() {
+  const navigate = useNavigate();
 
-export default function SectionsPage() {
   const [nameInput, setNameInput] = useState("");
   const [appliedName, setAppliedName] = useState("");
   const [statusFilter, setStatusFilter] = useState(ALL);
-
-  // modal state for Add / Edit via AddPage
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingSection, setEditingSection] = useState(null);
-
-  // optional quick JSON preview modal
   const [previewSection, setPreviewSection] = useState(null);
 
   const params = {
@@ -50,7 +35,7 @@ export default function SectionsPage() {
   };
 
   const { data, isLoading, refetch } = useGet({
-    key: ["sections"],
+    key: ["sections", appliedName, statusFilter],
     url: "/sub_admin/sections",
     params,
   });
@@ -60,74 +45,27 @@ export default function SectionsPage() {
     return Array.isArray(list) ? list : [];
   }, [data]);
 
-  const handleOpenAdd = () => {
-    setEditingSection(null);
-    setFormOpen(true);
+  const handleAdd = () => {
+    navigate("/sections/add");
   };
 
-  const handleOpenEdit = (section) => {
-    setEditingSection({
-      ...section,
-      dataText: JSON.stringify(
-        Array.isArray(section.data) ? section.data : [],
-        null,
-        2
-      ),
-      status: Boolean(section.status),
+  const handleEdit = (section) => {
+    const identifier = section?.id || section?.name;
+    navigate(`/sections/edit/${encodeURIComponent(identifier)}`, {
+      state: { section },
     });
-    setFormOpen(true);
   };
 
-  const handleCloseForm = () => {
-    setFormOpen(false);
-    setEditingSection(null);
+  const handleApplyFilters = (e) => {
+    e.preventDefault();
+    setAppliedName(nameInput.trim());
   };
 
-  const transformPayload = (values) => {
-    try {
-      const parsedData = parseJsonArray(values.dataText ?? values.data);
-      const cleanName = String(values.name || "").trim();
-      if (!cleanName) {
-        toast.error("Section name is required");
-        throw new Error("Section name is required");
-      }
-      return {
-        name: cleanName,
-        data: parsedData,
-        status: Boolean(values.status),
-      };
-    } catch (err) {
-      toast.error(err?.message || "Enter valid JSON for section data");
-      throw err;
-    }
+  const handleResetFilters = () => {
+    setNameInput("");
+    setAppliedName("");
+    setStatusFilter(ALL);
   };
-
-  const fields = useMemo(
-    () => [
-      {
-        name: "name",
-        label: "Section Name",
-        type: "text",
-        required: true,
-        placeholder: "e.g. hero_banners",
-        fullWidth: true,
-      },
-      {
-        name: "dataText",
-        label: "Section Data (JSON Array)",
-        type: "textarea",
-        required: true,
-        placeholder: '[{"title":"Welcome"}]',
-        fullWidth: true,
-      },
-      {
-        name: "status",
-        label: "Active Status",
-        type: "switch",
-      },
-    ],
-    []
-  );
 
   const columns = useMemo(
     () => [
@@ -135,28 +73,28 @@ export default function SectionsPage() {
         accessorKey: "name",
         header: "Section Name",
         cell: ({ row }) => (
-          <span className="font-semibold text-foreground">
+          <span className="font-mono text-xs font-semibold text-foreground sm:text-sm">
             {row.original.name}
           </span>
         ),
       },
       {
         id: "itemsCount",
-        header: "Items Count",
+        header: "Items",
         cell: ({ row }) => {
           const items = Array.isArray(row.original.data)
             ? row.original.data
             : [];
           return (
-            <span className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-medium">
-              {items.length} item(s)
+            <span className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-medium text-foreground">
+              {items.length} {items.length === 1 ? "item" : "items"}
             </span>
           );
         },
       },
       {
         accessorKey: "updatedAt",
-        header: "Last Updated",
+        header: "Updated At",
         cell: ({ row }) => (
           <span className="text-xs text-muted-foreground">
             {row.original.updatedAt
@@ -173,11 +111,6 @@ export default function SectionsPage() {
     []
   );
 
-  const handleApplyFilters = (e) => {
-    e.preventDefault();
-    setAppliedName(nameInput.trim());
-  };
-
   const filterSlot = (
     <form
       onSubmit={handleApplyFilters}
@@ -186,7 +119,7 @@ export default function SectionsPage() {
       <Input
         value={nameInput}
         onChange={(e) => setNameInput(e.target.value)}
-        placeholder="Filter by exact section name..."
+        placeholder="Exact section name (e.g. hero_banner)..."
         className="h-9 w-full rounded-xl sm:w-64"
       />
 
@@ -213,12 +146,8 @@ export default function SectionsPage() {
           type="button"
           variant="ghost"
           size="sm"
+          onClick={handleResetFilters}
           className="h-9 gap-1 rounded-xl text-muted-foreground"
-          onClick={() => {
-            setNameInput("");
-            setAppliedName("");
-            setStatusFilter(ALL);
-          }}
         >
           <X className="h-3.5 w-3.5" />
           Reset
@@ -229,9 +158,10 @@ export default function SectionsPage() {
         type="button"
         variant="ghost"
         size="sm"
-        className="ml-auto h-9 rounded-xl"
         onClick={() => refetch()}
+        className="ml-auto h-9 gap-1.5 rounded-xl"
       >
+        <RotateCcw className="h-3.5 w-3.5" />
         Refresh
       </Button>
     </form>
@@ -240,13 +170,13 @@ export default function SectionsPage() {
   return (
     <div className="space-y-6">
       <GenericDataTable
-        title="Store Sections"
+        title="Sections"
         columns={columns}
         data={sections}
         isLoading={isLoading}
         queryKey={["sections"]}
-        onAdd={handleOpenAdd}
-        onEdit={handleOpenEdit}
+        onAdd={handleAdd}
+        onEdit={handleEdit}
         editApiUrl="/sub_admin/sections"
         statusWithoutId
         filterSlot={filterSlot}
@@ -254,7 +184,7 @@ export default function SectionsPage() {
           <Button
             variant="ghost"
             size="icon"
-            title="View JSON"
+            title="Preview JSON Data"
             onClick={() => setPreviewSection(row)}
             className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/30"
           >
@@ -263,48 +193,22 @@ export default function SectionsPage() {
         )}
       />
 
-      {/* Add / Edit Modal using AddPage */}
-      <Dialog open={formOpen} onOpenChange={(open) => !open && handleCloseForm()}>
-        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto border-0 bg-transparent p-0 shadow-none">
-          <DialogHeader className="sr-only">
-            <DialogTitle>
-              {editingSection ? "Edit Section" : "Add Section"}
-            </DialogTitle>
-          </DialogHeader>
-          <AddPage
-            title="Section"
-            apiUrl="/sub_admin/sections"
-            queryKey={["sections"]}
-            method={editingSection ? "put" : "post"}
-            bypassIdInEdit
-            fields={fields}
-            initialData={
-              editingSection || {
-                name: "",
-                dataText: "[]",
-                status: true,
-              }
-            }
-            transformPayload={transformPayload}
-            onSuccessAction={handleCloseForm}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* JSON Preview Modal */}
       <Dialog
         open={!!previewSection}
         onOpenChange={(open) => !open && setPreviewSection(null)}
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>{previewSection?.name} — JSON Data</DialogTitle>
+            <DialogTitle className="font-mono text-base">
+              {previewSection?.name} — data
+            </DialogTitle>
           </DialogHeader>
-          <pre className="max-h-96 overflow-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs">
-            {JSON.stringify(previewSection?.data || [], null, 2)}
+          <pre className="max-h-96 overflow-auto rounded-lg border bg-muted/50 p-3.5 font-mono text-xs leading-relaxed">
+            {JSON.stringify(previewSection?.data ?? [], null, 2)}
           </pre>
         </DialogContent>
       </Dialog>
     </div>
   );
 }
+
