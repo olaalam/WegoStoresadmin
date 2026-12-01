@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import ShippingStatusControl from "./ShippingStatusControl";
 
 const STATUS_OPTIONS = ["pending", "approve", "reject", "faild", "canceled", "returned"];
 const FILTER_STATUS_OPTIONS = ["pending", "approve", "reject", "canceled", "returned"];
@@ -476,6 +477,7 @@ export default function OrdersList() {
                   "TOTAL AMOUNT",
                   "PAYMENT METHOD",
                   "STATUS",
+                  "SHIPPING STATUS",
                   "ACTIONS",
                 ].map((heading) => (
                   <th
@@ -491,7 +493,7 @@ export default function OrdersList() {
               {isLoading
                 ? Array.from({ length: 6 }).map((_, i) => (
                     <tr key={i} className="animate-pulse">
-                      {Array.from({ length: 8 }).map((__, j) => (
+                      {Array.from({ length: 9 }).map((__, j) => (
                         <td key={j} className="px-4 py-3.5">
                           <div className="h-4 w-20 rounded bg-muted" />
                         </td>
@@ -588,6 +590,10 @@ export default function OrdersList() {
                           <InlineStatusSelect order={order} />
                         </td>
 
+                        <td className="px-4 py-3.5">
+                          <ShippingStatusControl order={order} compact />
+                        </td>
+
                         <td
                           className="px-4 py-3.5"
                           onClick={(e) => e.stopPropagation()}
@@ -609,7 +615,7 @@ export default function OrdersList() {
               {!isLoading && orders.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-4 py-14 text-center text-sm text-muted-foreground"
                   >
                     No orders found.

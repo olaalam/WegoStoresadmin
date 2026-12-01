@@ -34,6 +34,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import ShippingStatusControl from "./ShippingStatusControl";
+import { isBoostaShippingOrder } from "./shippingStatus";
 
 const LANG = "en";
 
@@ -635,6 +637,12 @@ export default function OrderDetail() {
               </p>
             )}
           </PanelCard>
+
+          {isBoostaShippingOrder(order) && (
+            <PanelCard title="Shipping Status" icon={Truck}>
+              <ShippingStatusControl order={order} />
+            </PanelCard>
+          )}
 
           <Dialog open={reasonDialogOpen} onOpenChange={setReasonDialogOpen}>
             <DialogContent>
