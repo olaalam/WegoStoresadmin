@@ -12,6 +12,7 @@ import {
   Truck,
   Contact,
   CalendarDays,
+  Globe2,
   TrendingUp,
   ShoppingBag,
   Wallet,
@@ -565,6 +566,12 @@ export default function Dashboard() {
       desc: "Configure Bosta credentials and shipping environment",
       to: "/boosta",
       icon: Truck,
+    },
+    {
+      title: "Custom Domain",
+      desc: "Connect your domain and manage DNS and SSL",
+      to: "/custom-domains",
+      icon: Globe2,
     },
   ];
 

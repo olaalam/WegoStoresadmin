@@ -28,6 +28,7 @@ import {
   Truck,
   Contact,
   Star,
+  Globe2,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -116,6 +117,7 @@ export const adminNavItems = [
   { title: "Payment Methods", url: "/payment-methods", icon: CreditCard },
   { title: "Payment Gateways", url: "/payment-gateways", icon: Landmark },
   { title: "Boosta Shipping", url: "/boosta", icon: Truck },
+  { title: "Custom Domain", url: "/custom-domains", icon: Globe2 },
   { title: "Themes", url: "/themes", icon: Palette },
   { title: "Sections", url: "/sections", icon: Layers3 },
   { title: "Admins", url: "/admins", icon: ShieldCheck },

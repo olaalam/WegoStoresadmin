@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   Palette,
   Contact,
+  Globe2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -48,6 +49,12 @@ const modules = [
     description: "Review and manage customer contact messages.",
     icon: Contact,
     url: "/contacts",
+  },
+  {
+    title: "Custom Domain",
+    description: "Connect and verify your store's own domain.",
+    icon: Globe2,
+    url: "/custom-domains",
   },
   {
     title: "Location",

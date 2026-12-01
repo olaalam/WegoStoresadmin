@@ -49,6 +49,7 @@ import ThemesSettings from "@/pages/themes/ThemesSettings";
 import SectionsPage from "@/pages/sections/SectionsPage";
 import SectionsAdd from "@/pages/sections/SectionsAdd";
 import ContactsList from "@/pages/contacts/ContactsList";
+import CustomDomains from "@/pages/custom-domains/CustomDomains";
 
 function App() {
   return (
@@ -87,6 +88,7 @@ function App() {
           <Route path="/customers/add" element={<CustomerForm />} />
           <Route path="/customers/edit/:id" element={<CustomerForm />} />
           <Route path="/contacts" element={<ContactsList />} />
+          <Route path="/custom-domains" element={<CustomDomains />} />
 
           {/* Addresses */}
           <Route path="/addresses" element={<AddressesList />} />
