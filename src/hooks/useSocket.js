@@ -1,14 +1,11 @@
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import useAuthStore from "@/store/useAuthStore";
-
-const rawApiUrl =
-  import.meta.env.VITE_API_URL || "https://wegostores.com/api";
-const BASE_URL = /^https?:\/\//i.test(rawApiUrl)
-  ? rawApiUrl.replace(/\/api\/?$/, "")
-  : `https://${rawApiUrl}`.replace(/\/api\/?$/, "");
+import { getTenantSocketUrl } from "@/lib/tenantApiUrl";
 
 let socketInstance = null;
+let socketBaseUrl = "";
+let socketSubdomain = "";
 
 /**
  * Returns and manages a singleton Socket.IO connection for the admin room.
@@ -22,13 +19,21 @@ export function useSocket(onEvent = {}) {
   useEffect(() => {
     if (!subdomain) return;
 
-    if (!socketInstance) {
-      socketInstance = io(BASE_URL, {
+    const tenantSocketUrl = getTenantSocketUrl(subdomain);
+    if (
+      !socketInstance ||
+      socketBaseUrl !== tenantSocketUrl ||
+      socketSubdomain !== subdomain
+    ) {
+      socketInstance?.disconnect();
+      socketInstance = io(tenantSocketUrl, {
         query: { subdomain },
         auth: { subdomain },
         transports: ["websocket", "polling"],
         reconnection: true,
       });
+      socketBaseUrl = tenantSocketUrl;
+      socketSubdomain = subdomain;
     }
 
     const sock = socketInstance;

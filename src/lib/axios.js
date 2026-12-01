@@ -1,11 +1,13 @@
 import axios from "axios";
 import useAuthStore from "@/store/useAuthStore";
+import { getTenantApiUrl } from "@/lib/tenantApiUrl";
 
-const rawApiUrl =
-  import.meta.env.VITE_API_URL || "https://wegostores.com/api";
-const baseURL = /^https?:\/\//i.test(rawApiUrl)
-  ? rawApiUrl
-  : `https://${rawApiUrl}`;
+const apiUrlTemplate =
+  import.meta.env.VITE_API_URL ||
+  "https://api-{subdomain}.wegostores.com/api";
+const baseURL = /^https?:\/\//i.test(apiUrlTemplate)
+  ? apiUrlTemplate
+  : `https://${apiUrlTemplate}`;
 
 const api = axios.create({
   baseURL,
@@ -18,6 +20,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
+    config.headers = config.headers || {};
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -28,6 +31,8 @@ api.interceptors.request.use(
     if (subdomain) {
       config.headers["x-subdomain"] = subdomain;
     }
+
+    config.baseURL = getTenantApiUrl(subdomain);
 
     if (config.data instanceof FormData) {
       delete config.headers["Content-Type"];
