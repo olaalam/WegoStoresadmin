@@ -35,7 +35,15 @@ import {
 
 export const adminNavItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Store Settings", url: "/settings", icon: Settings },
+  {
+    title: "Settings & Languages",
+    url: "/languages",
+    icon: Languages,
+    subItems: [
+      { title: "Languages", url: "/languages", icon: Languages },
+      { title: "Store Settings", url: "/settings", icon: Settings },
+    ],
+  },
   {
     title: "Orders",
     url: "/orders",
@@ -126,5 +134,4 @@ export const adminNavItems = [
   { title: "Sections", url: "/sections", icon: Layers3 },
   { title: "Admins", url: "/admins", icon: ShieldCheck },
   { title: "Roles", url: "/roles", icon: KeyRound },
-  { title: "Languages", url: "/languages", icon: Languages },
 ];

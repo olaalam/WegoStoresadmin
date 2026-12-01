@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
   ShoppingBag,
   Package,
   Headset,
@@ -11,6 +10,7 @@ import {
   Wallet,
   ShieldCheck,
   Languages,
+  Settings,
   Store,
   Search,
 } from "lucide-react";
@@ -91,7 +91,11 @@ const moduleGroups = [
     title: "Settings & Languages",
     icon: Languages,
     url: "/languages",
-    links: ["Languages"],
+    links: ["Languages", "Store Settings"],
+    actions: [
+      { title: "Languages", url: "/languages", icon: Languages },
+      { title: "Store Settings", url: "/settings", icon: Settings },
+    ],
   },
 ];
 
@@ -106,7 +110,7 @@ export default function ModulesHome() {
     return moduleGroups.filter(
       (g) =>
         t(g.title).toLowerCase().includes(q) ||
-        g.links.some((l) => t(l).toLowerCase().includes(q))
+          g.links.some((l) => t(l).toLowerCase().includes(q))
     );
   }, [search, t]);
 
@@ -146,13 +150,8 @@ export default function ModulesHome() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((group) => {
             const Icon = group.icon;
-            return (
-              <button
-                key={group.title}
-                type="button"
-                onClick={() => navigate(group.url)}
-                className="group flex min-h-[220px] flex-col items-center justify-center rounded-3xl border border-zinc-200 bg-white px-6 py-8 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-900 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-400"
-              >
+            const cardContent = (
+              <>
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-900 transition-colors duration-200 group-hover:bg-zinc-950 group-hover:text-white dark:bg-zinc-800 dark:text-zinc-100">
                   <Icon className="h-6 w-6" />
                 </div>
@@ -161,8 +160,46 @@ export default function ModulesHome() {
                   {t(group.title)}
                 </h3>
                 <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                  {group.links.map((l) => t(l)).join(", ")}
+                  {group.links.map((link) => t(link)).join(", ")}
                 </p>
+              </>
+            );
+
+            if (group.actions) {
+              return (
+                <section
+                  key={group.title}
+                  className="flex min-h-[220px] flex-col items-center justify-center rounded-3xl border border-zinc-200 bg-white px-6 py-8 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-900 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-400"
+                >
+                  {cardContent}
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    {group.actions.map((action) => {
+                      const ActionIcon = action.icon;
+                      return (
+                        <button
+                          key={action.url}
+                          type="button"
+                          onClick={() => navigate(action.url)}
+                          className="inline-flex items-center gap-2 rounded-full border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-900 hover:bg-zinc-950 hover:text-white dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-400"
+                        >
+                          <ActionIcon className="h-3.5 w-3.5" />
+                          {t(action.title)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            }
+
+            return (
+              <button
+                key={group.title}
+                type="button"
+                onClick={() => navigate(group.url)}
+                className="group flex min-h-[220px] flex-col items-center justify-center rounded-3xl border border-zinc-200 bg-white px-6 py-8 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-900 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-400"
+              >
+                {cardContent}
               </button>
             );
           })}

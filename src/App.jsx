@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/Login";
@@ -55,8 +56,9 @@ import BulkApply from "@/pages/BulkApply";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
+    <I18nProvider>
+      <Routes>
+        <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/upgrade" element={<UpgradePackage />} />
@@ -182,8 +184,9 @@ function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </I18nProvider>
   );
 }
 
