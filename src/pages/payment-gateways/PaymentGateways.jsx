@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Save, Loader2, Landmark } from "lucide-react";
+import { Save, Loader2, Landmark, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,14 @@ import { useI18n } from "@/i18n/I18nProvider";
 
 const GATEWAYS = [
   { key: "gedia", label: "Geidea", endpoint: "/sub_admin/gedia" },
-  { key: "paymob", label: "Paymob", endpoint: "/sub_admin/paymob" },
+  { key: "paymob", label: "Paymob Cards", endpoint: "/sub_admin/paymob" },
+  {
+    key: "paymob",
+    tabKey: "vodafone_cash",
+    label: "Vodafone Cash",
+    endpoint: "/sub_admin/paymob",
+    section: "wallet",
+  },
   { key: "kashier", label: "Kashier", endpoint: "/sub_admin/kashier" },
   { key: "fawry", label: "Fawry", endpoint: "/sub_admin/fawry" },
 ];
@@ -54,6 +61,10 @@ function GatewayConfigPanel({ gateway }) {
     iframe_id: "",
     integration_id: "",
     wallet_integration_id: "",
+    wallet_name_ar: "",
+    wallet_name_en: "",
+    wallet_logo: "",
+    wallet_status: true,
     hmac: "",
     type: "test",
     // Kashier
@@ -66,9 +77,15 @@ function GatewayConfigPanel({ gateway }) {
   });
 
   const [logoFile, setLogoFile] = useState(null);
+  const [walletLogoFile, setWalletLogoFile] = useState(null);
 
   useEffect(() => {
     if (existing) {
+      const walletNames =
+        existing.wallet_names ||
+        (existing.wallet_name && typeof existing.wallet_name === "object"
+          ? existing.wallet_name
+          : {});
       setForm({
         name_ar: existing.names?.ar || existing.name || "",
         name_en: existing.names?.en || "",
@@ -81,6 +98,15 @@ function GatewayConfigPanel({ gateway }) {
         iframe_id: existing.iframe_id || existing.iframid || "",
         integration_id: existing.integration_id || "",
         wallet_integration_id: existing.wallet_integration_id || "",
+        wallet_name_ar:
+          walletNames.ar ||
+          (typeof existing.wallet_name === "string" ? existing.wallet_name : ""),
+        wallet_name_en: walletNames.en || "",
+        wallet_logo: existing.wallet_logo || "",
+        wallet_status:
+          existing.wallet_status !== undefined
+            ? Boolean(existing.wallet_status)
+            : true,
         hmac: existing.hmac || "",
         type: existing.type || "test",
         secret_key: existing.secret_key || "",
@@ -89,6 +115,8 @@ function GatewayConfigPanel({ gateway }) {
         merchant_secret_key: existing.merchant_secret_key || "",
         fawry_base_url: existing.fawry_base_url || "Staging",
       });
+      setLogoFile(null);
+      setWalletLogoFile(null);
     }
   }, [existing]);
 
@@ -110,6 +138,17 @@ function GatewayConfigPanel({ gateway }) {
       return;
     }
 
+    if (gateway.key === "paymob") {
+      if (!form.api_key.trim()) {
+        toast.error(t("API Key is required"));
+        return;
+      }
+      if (!form.hmac.trim()) {
+        toast.error(t("HMAC is required"));
+        return;
+      }
+    }
+
     const iframeId = form.iframe_id.trim();
     const integrationId = form.integration_id.trim();
     const walletIntegrationId = form.wallet_integration_id.trim();
@@ -119,7 +158,7 @@ function GatewayConfigPanel({ gateway }) {
         return;
       }
       if (!iframeId && !walletIntegrationId) {
-        toast.error(t("Enter card credentials or a wallet Integration ID"));
+        toast.error(t("Configure card IDs in Paymob Cards or a wallet Integration ID in Vodafone Cash"));
         return;
       }
     }
@@ -147,6 +186,21 @@ function GatewayConfigPanel({ gateway }) {
         iframe_id: iframeId || null,
         integration_id: integrationId || null,
         wallet_integration_id: walletIntegrationId || null,
+        wallet_name:
+          form.wallet_name_ar.trim() || form.wallet_name_en.trim()
+            ? {
+                ...(form.wallet_name_ar.trim()
+                  ? { ar: form.wallet_name_ar.trim() }
+                  : {}),
+                ...(form.wallet_name_en.trim()
+                  ? { en: form.wallet_name_en.trim() }
+                  : {}),
+              }
+            : null,
+        wallet_logo: walletLogoFile
+          ? undefined
+          : form.wallet_logo.trim() || null,
+        wallet_status: Boolean(form.wallet_status),
         hmac: form.hmac,
         type: form.type,
       };
@@ -166,17 +220,22 @@ function GatewayConfigPanel({ gateway }) {
       };
     }
 
-    if (logoFile) {
+    if (logoFile || walletLogoFile) {
       const fd = new FormData();
       Object.entries(payload).forEach(([k, v]) => {
-        if (v === undefined || v === null) return;
+        if (v === undefined) return;
+        if (v === null) {
+          if (k === "wallet_logo") fd.append(k, "");
+          return;
+        }
         if (typeof v === "object") {
           fd.append(k, JSON.stringify(v));
         } else {
           fd.append(k, String(v));
         }
       });
-      fd.append("logo", logoFile);
+      if (logoFile) fd.append("logo", logoFile);
+      if (walletLogoFile) fd.append("wallet_logo", walletLogoFile);
       mutation.mutate(fd);
       return;
     }
@@ -195,55 +254,59 @@ function GatewayConfigPanel({ gateway }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label>
-            {t("Display Name (Arabic)")} <span className="text-destructive">*</span>
-          </Label>
-          <Input
-            value={form.name_ar}
-            onChange={(e) => setForm({ ...form, name_ar: e.target.value })}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label>{t("Display Name (English)")}</Label>
-          <Input
-            value={form.name_en}
-            onChange={(e) => setForm({ ...form, name_en: e.target.value })}
-          />
-        </div>
+        {gateway.section !== "wallet" && (
+          <>
+            <div className="space-y-2">
+              <Label>
+                {t("Display Name (Arabic)")} <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                value={form.name_ar}
+                onChange={(e) => setForm({ ...form, name_ar: e.target.value })}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{t("Display Name (English)")}</Label>
+              <Input
+                value={form.name_en}
+                onChange={(e) => setForm({ ...form, name_en: e.target.value })}
+              />
+            </div>
 
-        <div className="space-y-2">
-          <Label>
-            {t("Logo")} {!existing && <span className="text-destructive">*</span>}
-          </Label>
-          <Input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) {
-                setLogoFile(f);
-                setForm((prev) => ({ ...prev, logo: URL.createObjectURL(f) }));
-              }
-            }}
-          />
-          {form.logo && (
-            <img
-              src={form.logo}
-              alt={gateway.label}
-              className="h-12 w-auto object-contain rounded border p-1 bg-white mt-2"
-            />
-          )}
-        </div>
+            <div className="space-y-2">
+              <Label>
+                {t("Logo")} {!existing && <span className="text-destructive">*</span>}
+              </Label>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) {
+                    setLogoFile(f);
+                    setForm((prev) => ({ ...prev, logo: URL.createObjectURL(f) }));
+                  }
+                }}
+              />
+              {form.logo && (
+                <img
+                  src={form.logo}
+                  alt={gateway.label}
+                  className="mt-2 h-12 w-auto rounded border bg-white object-contain p-1"
+                />
+              )}
+            </div>
 
-        <div className="flex items-center gap-3 pt-7">
-          <Switch
-            checked={form.status}
-            onCheckedChange={(v) => setForm({ ...form, status: v })}
-          />
-          <Label>{t("Active")}</Label>
-        </div>
+            <div className="flex items-center gap-3 pt-7">
+              <Switch
+                checked={form.status}
+                onCheckedChange={(v) => setForm({ ...form, status: v })}
+              />
+              <Label>{t("Active")}</Label>
+            </div>
+          </>
+        )}
 
         {gateway.key === "gedia" && (
           <>
@@ -282,7 +345,7 @@ function GatewayConfigPanel({ gateway }) {
           </>
         )}
 
-        {gateway.key === "paymob" && (
+        {gateway.key === "paymob" && gateway.section !== "wallet" && (
           <>
             <div className="space-y-2">
               <Label>{t("API Key")} *</Label>
@@ -308,17 +371,8 @@ function GatewayConfigPanel({ gateway }) {
                 }
               />
             </div>
-            <div className="space-y-2">
-              <Label>{t("Wallet Integration ID")}</Label>
-              <Input
-                value={form.wallet_integration_id}
-                onChange={(e) =>
-                  setForm({ ...form, wallet_integration_id: e.target.value })
-                }
-              />
-            </div>
             <p className="text-sm text-muted-foreground md:col-span-2">
-              {t("Provide both card IDs together, or configure a wallet Integration ID (or both).")}
+              {t("Enter both card IDs to enable card payments. Configure Vodafone Cash in its separate tab.")}
             </p>
             <div className="space-y-2">
               <Label>{t("HMAC")} *</Label>
@@ -342,6 +396,93 @@ function GatewayConfigPanel({ gateway }) {
                   <SelectItem value="live">{t("Live")}</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+          </>
+        )}
+
+        {gateway.key === "paymob" && gateway.section === "wallet" && (
+          <>
+            <div className="space-y-1 md:col-span-2">
+              <h3 className="text-lg font-semibold">
+                {t("Vodafone Cash (Paymob Mobile Wallet)")}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {t("These settings control Vodafone Cash separately from Paymob card payments. Shared Paymob credentials are managed in the Paymob Cards tab.")}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label>{t("Wallet Integration ID")}</Label>
+              <Input
+                value={form.wallet_integration_id}
+                onChange={(e) =>
+                  setForm({ ...form, wallet_integration_id: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{t("Wallet Name (Arabic)")}</Label>
+              <Input
+                value={form.wallet_name_ar}
+                onChange={(e) =>
+                  setForm({ ...form, wallet_name_ar: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{t("Wallet Name (English)")}</Label>
+              <Input
+                value={form.wallet_name_en}
+                onChange={(e) =>
+                  setForm({ ...form, wallet_name_en: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{t("Wallet Logo")}</Label>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setWalletLogoFile(file);
+                    setForm((prev) => ({
+                      ...prev,
+                      wallet_logo: URL.createObjectURL(file),
+                    }));
+                  }
+                }}
+              />
+              {form.wallet_logo && (
+                <div className="flex items-center gap-2">
+                  <img
+                    src={form.wallet_logo}
+                    alt={t("Wallet Logo")}
+                    className="h-12 w-auto rounded border bg-white object-contain p-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("Remove wallet logo")}
+                    onClick={() => {
+                      setWalletLogoFile(null);
+                      setForm((prev) => ({ ...prev, wallet_logo: "" }));
+                    }}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-3 pt-7">
+              <Switch
+                checked={form.wallet_status}
+                onCheckedChange={(value) =>
+                  setForm({ ...form, wallet_status: value })
+                }
+              />
+              <Label>{t("Vodafone Cash Active")}</Label>
             </div>
           </>
         )}
@@ -445,7 +586,9 @@ function GatewayConfigPanel({ gateway }) {
 
 export default function PaymentGateways() {
   const [activeTab, setActiveTab] = useState("gedia");
-  const currentGateway = GATEWAYS.find((g) => g.key === activeTab) || GATEWAYS[0];
+  const currentGateway =
+    GATEWAYS.find((gateway) => (gateway.tabKey || gateway.key) === activeTab) ||
+    GATEWAYS[0];
 
   return (
     <Card className="mx-auto max-w-5xl rounded-2xl border-border/70 shadow-lg">
@@ -462,10 +605,10 @@ export default function PaymentGateways() {
         <div className="flex flex-wrap gap-2 border-b pb-4">
           {GATEWAYS.map((g) => (
             <Button
-              key={g.key}
+              key={g.tabKey || g.key}
               type="button"
-              variant={activeTab === g.key ? "default" : "outline"}
-              onClick={() => setActiveTab(g.key)}
+              variant={activeTab === (g.tabKey || g.key) ? "default" : "outline"}
+              onClick={() => setActiveTab(g.tabKey || g.key)}
             >
               {g.label}
             </Button>

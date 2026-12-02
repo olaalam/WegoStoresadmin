@@ -451,6 +451,12 @@ const ar = {
   "Boosta settings saved": "تم حفظ إعدادات بوسطة",
   "Configure your store's payment gateway credentials and callback settings.":
     "أعد بيانات بوابات الدفع وإعدادات الاستدعاء لمتجرك.",
+  "Paymob Cards": "بطاقات Paymob",
+  "Vodafone Cash (Paymob Mobile Wallet)": "فودافون كاش (محفظة Paymob الإلكترونية)",
+  "These settings control Vodafone Cash separately from Paymob card payments. Shared Paymob credentials are managed in the Paymob Cards tab.":
+    "تتحكم هذه الإعدادات في فودافون كاش بشكل منفصل عن الدفع ببطاقات Paymob. تُدار بيانات Paymob المشتركة من تبويب بطاقات Paymob.",
+  "API Key is required": "مفتاح API مطلوب",
+  "HMAC is required": "HMAC مطلوب",
   "Save {gateway} Settings": "حفظ إعدادات {gateway}",
   "{gateway} settings saved": "تم حفظ إعدادات {gateway}",
   "Loading {gateway} settings...": "جارٍ تحميل إعدادات {gateway}...",
@@ -466,13 +472,18 @@ const ar = {
   "Iframe ID": "معرّف Iframe",
   "Integration ID": "معرّف التكامل",
   "Wallet Integration ID": "معرّف تكامل المحفظة",
+  "Wallet Name (Arabic)": "اسم المحفظة (عربي)",
+  "Wallet Name (English)": "اسم المحفظة (إنجليزي)",
+  "Wallet Logo": "شعار المحفظة",
+  "Remove wallet logo": "إزالة شعار المحفظة",
+  "Vodafone Cash Active": "تفعيل فودافون كاش",
   "Card payment": "الدفع بالبطاقة",
   "Enter both card Iframe ID and Integration ID":
     "أدخل معرّف Iframe ومعرّف تكامل البطاقة معًا",
-  "Enter card credentials or a wallet Integration ID":
-    "أدخل بيانات البطاقة أو معرّف تكامل المحفظة",
-  "Provide both card IDs together, or configure a wallet Integration ID (or both).":
-    "أدخل معرّفي البطاقة معًا، أو أعدّ معرّف تكامل المحفظة (أو كليهما).",
+  "Configure card IDs in Paymob Cards or a wallet Integration ID in Vodafone Cash":
+    "أعدّ معرّفي البطاقة في تبويب Paymob Cards أو معرّف تكامل المحفظة في تبويب فودافون كاش",
+  "Enter both card IDs to enable card payments. Configure Vodafone Cash in its separate tab.":
+    "أدخل معرّفي البطاقة لتفعيل الدفع بالبطاقة. أعدّ فودافون كاش من تبويبها المنفصل.",
   "Set this same full callback URL in the Paymob Mobile Wallet Integration settings.":
     "أدخل رابط الاستدعاء الكامل نفسه في إعدادات تكامل المحفظة الإلكترونية في Paymob.",
   HMAC: "HMAC",
