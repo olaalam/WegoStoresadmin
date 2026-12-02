@@ -1,6 +1,6 @@
 import axios from "axios";
 import useAuthStore from "@/store/useAuthStore";
-import { getTenantApiUrl } from "@/lib/tenantApiUrl";
+import { getTenantApiUrl, getSubdomainFromHost } from "@/lib/tenantApiUrl";
 
 const apiUrlTemplate =
   import.meta.env.VITE_API_URL ||
@@ -26,8 +26,11 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    // الأولوية: header صريح، ثم الـ URL، ثم المحفوظ في localStorage
     const subdomain =
-      config.headers["x-subdomain"] || localStorage.getItem("subdomain");
+      config.headers["x-subdomain"] ||
+      getSubdomainFromHost() ||
+      localStorage.getItem("subdomain");
     if (subdomain) {
       config.headers["x-subdomain"] = subdomain;
     }

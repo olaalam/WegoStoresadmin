@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import api, { extractApiError } from "@/lib/axios";
+import { getSubdomainFromHost } from "@/lib/tenantApiUrl";
 import useAuthStore from "@/store/useAuthStore";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -27,7 +28,8 @@ export default function Login() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const savedSubdomain = useAuthStore((s) => s.subdomain);
 
-  const [subdomain] = useState(savedSubdomain || "");
+  // Priority: subdomain from the URL, then the saved one from the store
+  const [subdomain] = useState(getSubdomainFromHost() || savedSubdomain || "");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,8 +40,15 @@ export default function Login() {
     const cleanSubdomain = subdomain.trim();
     const cleanIdentifier = identifier.trim();
 
-    if ( !cleanIdentifier || !password) {
-      toast.error(t("Please enter subdomain, email/phone, and password"));
+    if (!cleanSubdomain) {
+      toast.error(
+        t("Store subdomain not found in the URL. Open your store admin link.")
+      );
+      return;
+    }
+
+    if (!cleanIdentifier || !password) {
+      toast.error(t("Please enter email/phone and password"));
       return;
     }
 
@@ -150,8 +159,6 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-
-
             <div className="space-y-2">
               <Label htmlFor="identifier" className="text-sm font-medium">
                 {t("Email or Phone")}
