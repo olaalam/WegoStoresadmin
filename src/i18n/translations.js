@@ -465,6 +465,16 @@ const ar = {
   UAE: "الإمارات",
   "Iframe ID": "معرّف Iframe",
   "Integration ID": "معرّف التكامل",
+  "Wallet Integration ID": "معرّف تكامل المحفظة",
+  "Card payment": "الدفع بالبطاقة",
+  "Enter both card Iframe ID and Integration ID":
+    "أدخل معرّف Iframe ومعرّف تكامل البطاقة معًا",
+  "Enter card credentials or a wallet Integration ID":
+    "أدخل بيانات البطاقة أو معرّف تكامل المحفظة",
+  "Provide both card IDs together, or configure a wallet Integration ID (or both).":
+    "أدخل معرّفي البطاقة معًا، أو أعدّ معرّف تكامل المحفظة (أو كليهما).",
+  "Set this same full callback URL in the Paymob Mobile Wallet Integration settings.":
+    "أدخل رابط الاستدعاء الكامل نفسه في إعدادات تكامل المحفظة الإلكترونية في Paymob.",
   HMAC: "HMAC",
   Test: "اختبار",
   "Secret Key": "المفتاح السري",

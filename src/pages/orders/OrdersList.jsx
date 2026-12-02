@@ -80,7 +80,16 @@ const STATUS_BADGES = {
 };
 
 const ALL = "__all__";
-const OTHER_PAYMENT_TYPES = ["cash", "paymob", "fawry", "gedia", "geidea", "kashier"];
+const OTHER_PAYMENT_TYPES = [
+  "cash",
+  "paymob",
+  "vodafone_cash",
+  "paymob_wallet",
+  "fawry",
+  "gedia",
+  "geidea",
+  "kashier",
+];
 
 const STATUS_LABELS = {
   approve: "Accepted",

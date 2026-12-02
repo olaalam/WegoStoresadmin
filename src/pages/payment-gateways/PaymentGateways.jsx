@@ -53,6 +53,7 @@ function GatewayConfigPanel({ gateway }) {
     api_key: "",
     iframe_id: "",
     integration_id: "",
+    wallet_integration_id: "",
     hmac: "",
     type: "test",
     // Kashier
@@ -79,6 +80,7 @@ function GatewayConfigPanel({ gateway }) {
         api_key: existing.api_key || "",
         iframe_id: existing.iframe_id || existing.iframid || "",
         integration_id: existing.integration_id || "",
+        wallet_integration_id: existing.wallet_integration_id || "",
         hmac: existing.hmac || "",
         type: existing.type || "test",
         secret_key: existing.secret_key || "",
@@ -108,6 +110,20 @@ function GatewayConfigPanel({ gateway }) {
       return;
     }
 
+    const iframeId = form.iframe_id.trim();
+    const integrationId = form.integration_id.trim();
+    const walletIntegrationId = form.wallet_integration_id.trim();
+    if (gateway.key === "paymob") {
+      if (Boolean(iframeId) !== Boolean(integrationId)) {
+        toast.error(t("Enter both card Iframe ID and Integration ID"));
+        return;
+      }
+      if (!iframeId && !walletIntegrationId) {
+        toast.error(t("Enter card credentials or a wallet Integration ID"));
+        return;
+      }
+    }
+
     const nameObj = { ar: form.name_ar.trim() };
     if (form.name_en.trim()) nameObj.en = form.name_en.trim();
 
@@ -128,8 +144,9 @@ function GatewayConfigPanel({ gateway }) {
       payload = {
         ...payload,
         api_key: form.api_key,
-        iframe_id: form.iframe_id,
-        integration_id: form.integration_id,
+        iframe_id: iframeId || null,
+        integration_id: integrationId || null,
+        wallet_integration_id: walletIntegrationId || null,
         hmac: form.hmac,
         type: form.type,
       };
@@ -276,23 +293,33 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>{t("Iframe ID")} *</Label>
+              <Label>{t("Iframe ID")} ({t("Card payment")})</Label>
               <Input
                 value={form.iframe_id}
                 onChange={(e) => setForm({ ...form, iframe_id: e.target.value })}
-                required
               />
             </div>
             <div className="space-y-2">
-              <Label>{t("Integration ID")} *</Label>
+              <Label>{t("Integration ID")} ({t("Card payment")})</Label>
               <Input
                 value={form.integration_id}
                 onChange={(e) =>
                   setForm({ ...form, integration_id: e.target.value })
                 }
-                required
               />
             </div>
+            <div className="space-y-2">
+              <Label>{t("Wallet Integration ID")}</Label>
+              <Input
+                value={form.wallet_integration_id}
+                onChange={(e) =>
+                  setForm({ ...form, wallet_integration_id: e.target.value })
+                }
+              />
+            </div>
+            <p className="text-sm text-muted-foreground md:col-span-2">
+              {t("Provide both card IDs together, or configure a wallet Integration ID (or both).")}
+            </p>
             <div className="space-y-2">
               <Label>{t("HMAC")} *</Label>
               <Input
@@ -393,6 +420,11 @@ function GatewayConfigPanel({ gateway }) {
           <div className="space-y-2 md:col-span-2">
             <Label>{t("Callback URL (Read-only)")}</Label>
             <Input value={callbackUrl} readOnly className="bg-muted" />
+            {gateway.key === "paymob" && (
+              <p className="text-sm text-muted-foreground">
+                {t("Set this same full callback URL in the Paymob Mobile Wallet Integration settings.")}
+              </p>
+            )}
           </div>
         )}
       </div>
