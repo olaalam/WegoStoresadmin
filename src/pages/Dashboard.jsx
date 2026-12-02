@@ -455,7 +455,7 @@ export default function Dashboard() {
       value: formatMoney(totalRevenue),
       icon: TrendingUp,
       shape: HEX,
-      tone: "from-indigo-600 to-violet-500",
+      tone: "from-zinc-800 to-zinc-600",
     },
     {
       title: "Total Orders",
@@ -463,21 +463,21 @@ export default function Dashboard() {
       icon: ShoppingBag,
       shape: undefined,
       round: "rounded-xl",
-      tone: "from-sky-600 to-cyan-500",
+      tone: "from-zinc-800 to-zinc-500",
     },
     {
       title: "Avg. Order Value",
       value: formatMoney(avgOrderValue),
       icon: Wallet,
       shape: DIAMOND,
-      tone: "from-emerald-600 to-teal-500",
+      tone: "from-zinc-700 to-zinc-500",
     },
     {
       title: "Success Rate",
       value: `${successRate.toFixed(1)}%`,
       icon: Percent,
       shape: TRIANGLE,
-      tone: "from-amber-500 to-orange-500",
+      tone: "from-zinc-700 to-zinc-400",
     },
   ];
 
@@ -581,9 +581,9 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Dark Gradient Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-slate-950 via-zinc-900 to-slate-900 p-6 text-white shadow-xl sm:p-8">
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-950 via-zinc-800 to-zinc-600 p-6 text-white shadow-xl shadow-black/15 sm:p-8">
         <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-zinc-300/10 blur-3xl" />
         <HeroPattern />
 
         <div className="relative z-10 flex max-w-2xl flex-col gap-3">
@@ -610,16 +610,16 @@ export default function Dashboard() {
           const Icon = stat.icon;
           return (
             <Link key={stat.title} to={stat.to} className="group block">
-              <Card className="relative h-full overflow-hidden rounded-2xl border-border/70 bg-card/90 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-400/50 hover:shadow-xl dark:hover:border-slate-700">
-                <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-slate-900/[0.04] dark:bg-white/[0.05]" />
-                <div className="pointer-events-none absolute -right-2 -top-2 h-12 w-12 rounded-full border border-slate-900/10 dark:border-white/10" />
+              <Card className="relative h-full overflow-hidden rounded-2xl border-border/70 bg-gradient-to-br from-card via-card to-zinc-100/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl hover:shadow-black/5 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70">
+                <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-zinc-500/[0.06] dark:bg-white/[0.04]" />
+                <div className="pointer-events-none absolute -right-2 -top-2 h-12 w-12 rounded-full border border-zinc-500/15 dark:border-white/10" />
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     {t(stat.title)}
                   </CardTitle>
                   <ShapeBadge
                     shape={HEX}
-                    className="h-11 w-11 bg-gradient-to-br from-slate-900 to-slate-700 text-white transition-transform duration-300 group-hover:scale-110"
+                    className="h-11 w-11 bg-gradient-to-br from-zinc-900 to-zinc-600 text-white shadow-md shadow-black/15 transition-transform duration-300 group-hover:scale-110"
                   >
                     <Icon className="h-4 w-4" />
                   </ShapeBadge>
@@ -645,12 +645,12 @@ export default function Dashboard() {
           <div className="flex items-center gap-3">
             <ShapeBadge
               shape={DIAMOND}
-              className="h-11 w-11 bg-gradient-to-br from-indigo-600 to-violet-500 text-white"
+              className="h-11 w-11 bg-gradient-to-br from-zinc-800 to-zinc-600 text-white"
             >
               <CalendarDays className="h-4 w-4" />
             </ShapeBadge>
             <div>
-              <h2 className="text-lg font-bold">{t("Store Analytics")}</h2>
+              <h2 className="text-gradient text-lg font-bold">{t("Store Analytics")}</h2>
               <p className="text-sm text-muted-foreground">
                 {t("Dashboard statistics for the selected period.")}
               </p>
@@ -883,7 +883,7 @@ export default function Dashboard() {
                           </div>
                           <div className="ml-11 h-1.5 overflow-hidden rounded-full bg-muted">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all"
+                              className="h-full rounded-full bg-gradient-to-r from-zinc-800 to-zinc-500 transition-all"
                               style={{ width: `${Math.max(4, (sold / maxSold) * 100)}%` }}
                             />
                           </div>
@@ -916,7 +916,7 @@ export default function Dashboard() {
                           className="relative overflow-hidden rounded-xl border border-border/70 p-3"
                         >
                           <div
-                            className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-indigo-500/10 to-transparent"
+                            className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-zinc-500/10 to-transparent"
                             style={{ width: `${Math.max(6, (spent / maxSpent) * 100)}%` }}
                           />
                           <div className="relative flex items-center gap-3">
@@ -937,7 +937,7 @@ export default function Dashboard() {
                                 className="h-10 w-10 rounded-full border object-cover"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-zinc-800 to-zinc-600 text-xs font-bold text-white">
                                 {initials(customer.name)}
                               </div>
                             )}

@@ -6,7 +6,10 @@ export const useAuthStore = create(
     (set) => ({
       user: null,
       token: localStorage.getItem("token") || null,
-      subdomain: localStorage.getItem("subdomain") || "",
+      subdomain:
+        localStorage.getItem("subdomain") ||
+        import.meta.env.VITE_STORE_SUBDOMAIN ||
+        "",
       upgrade: false,
       blockedToUpgrade: false,
 

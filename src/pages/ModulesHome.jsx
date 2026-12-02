@@ -13,6 +13,7 @@ import {
   Settings,
   Store,
   Search,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -27,12 +28,14 @@ const moduleGroups = [
     title: "Store Overview",
     icon: Store,
     url: "/",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Dashboard", "Store Settings", "Custom Domain"],
   },
   {
     title: "Order Management",
     icon: ShoppingBag,
     url: "/orders",
+    accent: "from-zinc-800 to-zinc-600",
     links: [
       "All Orders",
       "Pending",
@@ -49,53 +52,64 @@ const moduleGroups = [
     title: "Product Management",
     icon: Package,
     url: "/products",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Products", "Categories", "Brands", "Attributes", "Warranties"],
   },
   {
     title: "Customers & Support",
     icon: Headset,
     url: "/customers",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Customers", "Contacts"],
   },
   {
     title: "Marketing & Pricing",
     icon: Tag,
     url: "/taxes",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Taxes", "Discounts", "Flash Discounts", "Bulk Apply", "Popups"],
   },
   {
     title: "Storefront Design",
     icon: Paintbrush,
     url: "/themes",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Themes", "Sections"],
   },
   {
     title: "Location & Shipping",
     icon: MapPin,
     url: "/cities",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Cities", "Zones", "Boosta Shipping"],
   },
   {
     title: "Payments",
     icon: Wallet,
     url: "/payment-methods",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Payment Methods", "Payment Gateways"],
+  },
+  {
+    title: "Reports",
+    icon: ChartNoAxesCombined,
+    url: "/reports",
+    accent: "from-zinc-800 to-zinc-600",
+    links: ["Reports"],
   },
   {
     title: "Users & Permissions",
     icon: ShieldCheck,
     url: "/admins",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Admins", "Roles"],
   },
   {
     title: "Settings & Languages",
     icon: Languages,
     url: "/languages",
+    accent: "from-zinc-800 to-zinc-600",
     links: ["Languages", "Store Settings"],
-    actions: [
-      { title: "Languages", url: "/languages", icon: Languages },
-      { title: "Store Settings", url: "/settings", icon: Settings },
-    ],
   },
 ];
 
@@ -115,23 +129,23 @@ export default function ModulesHome() {
   }, [search, t]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 text-zinc-900 dark:text-zinc-100">
+    <div className="mx-auto max-w-7xl space-y-8 text-foreground">
       {/* Header + search */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">
+          <h1 className="text-gradient text-3xl font-extrabold tracking-tight">
             {t("Modules")}
           </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             {t("Everything you can manage, in one place.")}
           </p>
         </div>
 
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <Input
             placeholder={t("Search modules...")}
-            className="h-11 rounded-full border-zinc-200 bg-white pl-11 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-11 rounded-full border-border bg-card pl-11 shadow-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -140,26 +154,26 @@ export default function ModulesHome() {
 
       {/* Modules grid */}
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-300 bg-white py-20 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40">
-          <Search className="h-9 w-9 opacity-40" />
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-300 bg-gradient-to-br from-card to-zinc-100/70 py-20 text-muted-foreground dark:border-zinc-700 dark:from-zinc-900 dark:to-zinc-800/60">
+          <Search className="h-9 w-9 text-zinc-500 opacity-70" />
           <p className="text-sm">
             {t("No modules found for “{search}”", { search })}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((group) => {
             const Icon = group.icon;
             const cardContent = (
               <>
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-900 transition-colors duration-200 group-hover:bg-zinc-950 group-hover:text-white dark:bg-zinc-800 dark:text-zinc-100">
-                  <Icon className="h-6 w-6" />
+                <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${group.accent} text-white shadow-md shadow-black/10 transition-transform duration-200 group-hover:scale-105`}>
+                  <Icon className="h-5 w-5" />
                 </div>
 
-                <h3 className="mt-5 text-base font-bold text-zinc-900 dark:text-zinc-100">
+                <h3 className="mt-4 text-base font-bold text-foreground">
                   {t(group.title)}
                 </h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1 min-h-10 text-xs leading-relaxed text-muted-foreground">
                   {group.links.map((link) => t(link)).join(", ")}
                 </p>
               </>
@@ -169,7 +183,7 @@ export default function ModulesHome() {
               return (
                 <section
                   key={group.title}
-                  className="flex min-h-[220px] flex-col items-center justify-center rounded-3xl border border-zinc-200 bg-white px-6 py-8 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-900 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-400"
+                  className="flex min-h-[190px] flex-col items-center justify-center rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card to-zinc-100/80 px-5 py-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg hover:shadow-black/5 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70"
                 >
                   {cardContent}
                   <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -180,7 +194,7 @@ export default function ModulesHome() {
                           key={action.url}
                           type="button"
                           onClick={() => navigate(action.url)}
-                          className="inline-flex items-center gap-2 rounded-full border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-900 hover:bg-zinc-950 hover:text-white dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-400"
+                          className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
                         >
                           <ActionIcon className="h-3.5 w-3.5" />
                           {t(action.title)}
@@ -197,7 +211,7 @@ export default function ModulesHome() {
                 key={group.title}
                 type="button"
                 onClick={() => navigate(group.url)}
-                className="group flex min-h-[220px] flex-col items-center justify-center rounded-3xl border border-zinc-200 bg-white px-6 py-8 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-900 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-400"
+                className="group flex min-h-[190px] flex-col items-center justify-center rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card to-zinc-100/80 px-5 py-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg hover:shadow-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70"
               >
                 {cardContent}
               </button>

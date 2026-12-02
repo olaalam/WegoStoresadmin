@@ -10,16 +10,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default:
+          "bg-gradient-to-r from-zinc-950 via-zinc-800 to-zinc-600 text-white shadow-sm hover:from-zinc-900 hover:via-zinc-700 hover:to-zinc-500 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-400 dark:text-zinc-950 dark:hover:from-white dark:hover:via-zinc-200 dark:hover:to-zinc-300",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border bg-gradient-to-r from-white via-zinc-50 to-zinc-100 text-foreground shadow-xs hover:from-zinc-100 hover:via-zinc-200 hover:to-zinc-200 dark:border-input dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-700 dark:hover:from-zinc-700 dark:hover:via-zinc-600 dark:hover:to-zinc-600",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-gradient-to-r from-zinc-100 via-zinc-200 to-zinc-300 text-zinc-900 hover:from-zinc-200 hover:via-zinc-300 hover:to-zinc-400 dark:from-zinc-700 dark:via-zinc-600 dark:to-zinc-500 dark:text-zinc-50 dark:hover:from-zinc-600 dark:hover:via-zinc-500 dark:hover:to-zinc-400",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "hover:bg-gradient-to-r hover:from-zinc-100 hover:via-zinc-200 hover:to-zinc-300 hover:text-zinc-950 dark:hover:from-zinc-700 dark:hover:via-zinc-600 dark:hover:to-zinc-500 dark:hover:text-zinc-50",
+        link: "bg-gradient-to-r from-zinc-950 via-zinc-600 to-zinc-500 bg-clip-text text-transparent underline-offset-4 hover:underline dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

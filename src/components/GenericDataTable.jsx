@@ -177,7 +177,7 @@ export default function GenericDataTable({
               sortedData.length > 0 && selectedIds.length === sortedData.length
             }
             onChange={(e) => toggleSelectAll(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 accent-slate-900 cursor-pointer"
+            className="h-4 w-4 cursor-pointer rounded border-zinc-300 accent-zinc-800"
           />
         ),
         cell: ({ row }) => {
@@ -187,7 +187,7 @@ export default function GenericDataTable({
               type="checkbox"
               checked={selectedIds.includes(rowId)}
               onChange={(e) => toggleSelectRow(rowId, e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 accent-slate-900 cursor-pointer"
+              className="h-4 w-4 cursor-pointer rounded border-zinc-300 accent-zinc-800"
             />
           );
         },
@@ -260,7 +260,7 @@ export default function GenericDataTable({
                   className={cn(
                     "text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full",
                     isActive
-                      ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                       : "bg-muted text-muted-foreground"
                   )}
                 >
@@ -289,7 +289,7 @@ export default function GenericDataTable({
                   variant="ghost"
                   size="icon"
                   onClick={() => onEdit(row.original)}
-                  className="h-8 w-8 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded-lg transition-all duration-200 hover:scale-110"
+                  className="h-8 w-8 rounded-lg text-muted-foreground transition-all duration-200 hover:scale-110 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -369,17 +369,17 @@ export default function GenericDataTable({
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-border/60">
         <div className="flex items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 via-zinc-800 to-slate-700 text-white shadow-md sm:h-12 sm:w-12">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-600 text-white shadow-md shadow-black/15 sm:h-12 sm:w-12">
             <span className="text-xl font-black uppercase">{title?.[0]}</span>
           </div>
 
           <div className="space-y-0.5">
-            <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+            <h2 className="text-gradient truncate text-lg font-bold tracking-tight sm:text-xl">
               {t(title)}
             </h2>
             <p className="text-xs text-muted-foreground font-medium">
               {t("Manage and monitor")}{" "}
-              <span className="font-semibold text-foreground">{t(title)}</span>
+              <span className="font-semibold text-primary">{t(title)}</span>
             </p>
           </div>
         </div>
@@ -440,7 +440,7 @@ export default function GenericDataTable({
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 className={cn(
-                  "h-10 rounded-xl bg-background shadow-sm text-sm transition-all focus-visible:ring-slate-900",
+                  "h-10 rounded-xl bg-background text-sm shadow-sm transition-all focus-visible:ring-ring",
                   rtl ? "pr-9 pl-4" : "pl-9 pr-4"
                 )}
               />
@@ -450,7 +450,7 @@ export default function GenericDataTable({
           {onAdd && (
             <Button
               onClick={onAdd}
-              className="h-10 rounded-xl font-semibold bg-gradient-to-r from-slate-950 via-zinc-900 to-slate-800 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 gap-2 shrink-0 cursor-pointer"
+              className="h-10 shrink-0 cursor-pointer gap-2 rounded-xl bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
             >
               <Plus className="h-4 w-4" />
               <span>{t("Add New")}</span>
@@ -460,16 +460,16 @@ export default function GenericDataTable({
       </div>
 
       {filterSlot && (
-        <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 shadow-sm">
+        <div className="flex flex-wrap items-end gap-2.5 rounded-2xl border border-border/80 bg-card p-3 shadow-sm sm:p-4">
           {filterSlot}
         </div>
       )}
 
       {/* TABLE BOX */}
-      <div className="rounded-2xl border border-border/70 bg-card shadow-md shadow-slate-200/40 dark:shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-black/[0.04]">
         <div className="overflow-x-auto">
           <Table className="min-w-[680px]">
-            <TableHeader className="bg-gradient-to-r from-slate-100/90 to-slate-50/90 dark:from-slate-900/90 dark:to-zinc-900/90 border-b">
+            <TableHeader className="border-b bg-gradient-to-r from-zinc-100/90 to-zinc-50/90 dark:from-zinc-800/90 dark:to-zinc-900/90">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow
                   key={headerGroup.id}
@@ -478,7 +478,7 @@ export default function GenericDataTable({
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="h-13 align-middle text-xs font-bold uppercase tracking-wider text-muted-foreground py-3.5 px-4 text-center"
+                      className="h-12 px-3 py-3 text-center align-middle text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:px-4"
                     >
                       {flexRender(
                         header.column.columnDef.header,
@@ -513,14 +513,14 @@ export default function GenericDataTable({
                       className={cn(
                         "group border-b border-border/50 transition-all duration-200",
                         isHighlighted
-                          ? "bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100/70 border-l-4 border-l-amber-500 font-semibold"
-                          : "hover:bg-slate-50/90 dark:hover:bg-slate-900/60"
+                          ? "border-l-4 border-l-zinc-500 bg-zinc-100 font-semibold hover:bg-zinc-100 dark:border-l-zinc-400 dark:bg-zinc-800 dark:hover:bg-zinc-800"
+                          : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           key={cell.id}
-                          className="py-3.5 px-4 align-middle text-sm font-medium text-center"
+                          className="px-3 py-2.5 text-center align-middle text-sm font-medium sm:px-4"
                         >
                           <div className="flex items-center justify-center w-full">
                             {flexRender(

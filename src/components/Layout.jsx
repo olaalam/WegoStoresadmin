@@ -144,9 +144,9 @@ export default function Layout() {
 
         <main
           dir={isRTL ? "rtl" : "ltr"}
-          className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100/80 dark:from-slate-950 dark:via-zinc-950 dark:to-slate-900"
+          className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-zinc-50 via-white to-zinc-100/70 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900"
         >
-          <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
+          <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 shadow-sm shadow-black/[0.03] backdrop-blur-md">
             <div className="flex h-15 items-center justify-between gap-2 px-4 sm:px-6">
               {/* Left: Sidebar Trigger & Back Button */}
               <div className="flex items-center gap-2">

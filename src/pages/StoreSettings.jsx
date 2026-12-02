@@ -129,7 +129,7 @@ function StoreSettingsForm({ settings }) {
           <Settings className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("Store Settings")}</h1>
+          <h1 className="text-gradient text-2xl font-bold tracking-tight">{t("Store Settings")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("Manage your store contact details, brand name, logo, and location.")}
           </p>

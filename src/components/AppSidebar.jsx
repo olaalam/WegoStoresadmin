@@ -110,19 +110,19 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
       side={side}
       variant="sidebar"
       collapsible="icon"
-      className={`${side === "right" ? "border-l" : "border-r"} border-zinc-800 bg-zinc-950 text-zinc-100`}
+      className={`${side === "right" ? "border-l" : "border-r"} app-sidebar-gradient border-zinc-800 bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-800 text-zinc-100`}
     >
-      <SidebarHeader className="flex items-center justify-center py-5 border-b border-white/10 bg-zinc-950">
+      <SidebarHeader className="flex items-center justify-center border-b border-white/10 bg-transparent py-5">
         <Link to="/home" className="group flex items-center gap-3 px-2">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-white/15 text-white shadow transition-transform duration-200 group-hover:scale-105">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-zinc-700 to-zinc-900 text-white shadow-lg shadow-black/30 transition-transform duration-200 group-hover:scale-105">
             <Store className="h-5 w-5" />
           </div>
           {open && (
             <div className="flex flex-col">
-              <span className="text-lg font-black tracking-tight leading-none text-white">
+              <span className="sidebar-gradient-text text-lg font-black tracking-tight leading-none">
                 WegoStores
               </span>
-              <span className="text-[11px] font-medium text-zinc-400 mt-1">
+              <span className="mt-1 text-[11px] font-medium text-zinc-400">
                 {t("Store Admin")}
               </span>
             </div>
@@ -130,7 +130,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="pt-4 bg-zinc-950">
+      <SidebarContent className="bg-transparent pt-4">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="space-y-1.5 px-2.5">
@@ -140,13 +140,13 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                   <Link
                     to="/home"
                     className={cn(
-                      "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none text-zinc-400 hover:bg-white/10 hover:text-white",
+                      "group flex w-full select-none items-center gap-3 rounded-xl px-3 py-2.5 text-zinc-300 transition-all duration-200 hover:bg-white/8 hover:text-white",
                       open ? "justify-start" : "justify-center"
                     )}
                   >
                     <LayoutGrid size={18} className="shrink-0" />
                     {open && (
-                      <span className="text-sm font-medium truncate">
+                      <span className="sidebar-gradient-text text-sm font-medium truncate">
                         {t("All Modules")}
                       </span>
                     )}
@@ -182,8 +182,8 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                             "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none",
                             open ? "justify-start" : "justify-center",
                             isActive
-                              ? "bg-white/15 text-white font-semibold border border-white/15 shadow-sm"
-                              : "text-zinc-400 hover:bg-white/8 hover:text-white"
+                              ? "border border-white/15 bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-600 font-semibold text-white shadow-sm shadow-black/20"
+                              : "text-zinc-300 hover:bg-white/8 hover:text-white"
                           )}
                         >
                           {IconComponent ? (
@@ -193,7 +193,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                                 "shrink-0 transition-transform duration-200 group-hover:scale-110",
                                 isActive
                                   ? "text-white"
-                                  : "text-zinc-400 group-hover:text-white"
+                                  : "text-zinc-400 group-hover:text-zinc-100"
                               )}
                             />
                           ) : (
@@ -201,7 +201,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                           )}
                           {open && (
                             <>
-                              <span className="text-sm font-medium truncate">
+                              <span className="sidebar-gradient-text text-sm font-medium truncate">
                                 {t(item.title)}
                               </span>
                               {hasSubItems && (
@@ -251,14 +251,14 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                                   className={cn(
                                     "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200",
                                     isSubActive
-                                      ? "bg-white/15 text-white font-medium"
-                                      : "text-zinc-400 hover:bg-white/8 hover:text-white"
+                                      ? "bg-gradient-to-r from-zinc-800 to-zinc-700 font-medium text-white"
+                                      : "text-zinc-300 hover:bg-white/8 hover:text-white"
                                   )}
                                 >
                                   {SubIcon && (
                                     <SubIcon size={16} className="shrink-0" />
                                   )}
-                                  <span className="min-w-0 flex-1 truncate">
+                                  <span className="sidebar-gradient-text min-w-0 flex-1 truncate">
                                     {t(subItem.title)}
                                   </span>
                                   {isOrderSubItem && (
@@ -297,7 +297,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-3 border-t border-white/10 bg-zinc-950 text-center text-[11px] text-zinc-500">
+      <SidebarFooter className="border-t border-white/10 bg-transparent p-3 text-center text-[11px] text-zinc-500">
         {open && t("WegoStores Admin v1.0")}
       </SidebarFooter>
     </Sidebar>

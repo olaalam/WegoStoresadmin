@@ -31,7 +31,7 @@ function StatusBadge({ status }) {
   const { t } = useI18n();
   const styles = {
     pending_dns: "border-amber-300 bg-amber-50 text-amber-800",
-    active: "border-emerald-300 bg-emerald-50 text-emerald-800",
+    active: "border-zinc-300 bg-zinc-100 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
     failed: "border-destructive/30 bg-destructive/10 text-destructive",
     disabled: "border-border bg-muted text-muted-foreground",
   };
@@ -277,7 +277,7 @@ export default function CustomDomains() {
                 {actionResult?.dns_status && (
                   <div className="flex items-start gap-2 rounded-lg border p-3 text-sm">
                     {actionResult.dns_status.pointed ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-300" />
                     ) : (
                       <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                     )}

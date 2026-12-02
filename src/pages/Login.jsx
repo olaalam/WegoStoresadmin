@@ -38,7 +38,7 @@ export default function Login() {
     const cleanSubdomain = subdomain.trim();
     const cleanIdentifier = identifier.trim();
 
-    if (!cleanSubdomain || !cleanIdentifier || !password) {
+    if ( !cleanIdentifier || !password) {
       toast.error(t("Please enter subdomain, email/phone, and password"));
       return;
     }
@@ -86,12 +86,12 @@ export default function Login() {
       className="min-h-screen w-full grid lg:grid-cols-2 bg-background"
     >
       {/* Left Brand Showcase */}
-      <div className="hidden lg:flex flex-col justify-between relative overflow-hidden bg-slate-950 text-white p-12">
-        <div className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none" />
+      <div className="login-hero relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-800 to-zinc-700 p-12 text-white lg:flex">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-zinc-300/10 blur-3xl" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-zinc-600/70 to-zinc-900/80 shadow-lg shadow-black/30 backdrop-blur-sm">
             <Store className="h-6 w-6 text-white" />
           </div>
           <div>
@@ -103,7 +103,7 @@ export default function Login() {
         </div>
 
         <div className="relative z-10 space-y-6 max-w-md">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-medium text-indigo-200">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-zinc-100">
             <Sparkles className="h-3.5 w-3.5" />
             SubAdmin Portal
           </div>
@@ -118,7 +118,7 @@ export default function Login() {
         </div>
 
         <div className="relative z-10 flex items-center gap-3 text-xs text-slate-400">
-          <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+          <ShieldCheck className="h-4 w-4 shrink-0 text-zinc-200" />
           <span>
             {t("Protected by Multi-Tenant JWT Admin Authentication")}
           </span>
@@ -126,8 +126,8 @@ export default function Login() {
       </div>
 
       {/* Right Login Form */}
-      <div className="flex items-center justify-center p-6 sm:p-12 bg-slate-50/60 dark:bg-background">
-        <div className="relative w-full max-w-md space-y-8 bg-card border rounded-3xl p-8 sm:p-10 shadow-xl shadow-slate-200/50 dark:shadow-none">
+      <div className="flex items-center justify-center bg-gradient-to-br from-zinc-100 via-white to-zinc-50 p-6 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 sm:p-12">
+        <div className="relative w-full max-w-md space-y-8 rounded-3xl border border-zinc-200 bg-card p-8 shadow-xl shadow-black/10 sm:p-10 dark:border-zinc-800 dark:shadow-none">
           <button
             type="button"
             onClick={() => setLanguage(language === "en" ? "ar" : "en")}
@@ -141,7 +141,7 @@ export default function Login() {
             <div className="lg:hidden mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
               <Store className="h-6 w-6" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h2 className="text-gradient text-2xl font-bold tracking-tight sm:text-3xl">
               {t("Welcome back")}
             </h2>
             <p className="text-sm text-muted-foreground">

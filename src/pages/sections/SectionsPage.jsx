@@ -84,8 +84,8 @@ function ValueView({ fieldKey, value }) {
       <span
         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
           value
-            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-            : "bg-muted text-muted-foreground"
+            ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+            : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
         }`}
       >
         {value ? "Yes" : "No"}
@@ -100,7 +100,7 @@ function ValueView({ fieldKey, value }) {
           src={value}
           alt={humanize(fieldKey)}
           loading="lazy"
-          className="h-28 w-full max-w-xs rounded-lg border object-cover"
+          className="h-24 w-full max-w-xs rounded-md border object-cover"
         />
       </a>
     );
@@ -202,8 +202,8 @@ function SectionPreview({ section }) {
         <span
           className={`rounded-full px-2 py-0.5 font-medium ${
             section?.status
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-              : "bg-muted text-muted-foreground"
+              ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+              : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
           }`}
         >
           {section?.status ? "Active" : "Inactive"}
@@ -336,7 +336,7 @@ export default function Sections() {
             <img
               src={img}
               alt={row.original.name}
-              className="h-10 w-16 rounded-md border object-cover"
+              className="h-9 w-14 rounded-md border border-zinc-200 object-cover dark:border-zinc-700"
               loading="lazy"
             />
           ) : (
@@ -371,7 +371,7 @@ export default function Sections() {
             ? row.original.data
             : [];
           return (
-            <span className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-medium text-foreground">
+            <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
               {items.length} {items.length === 1 ? "item" : "items"}
             </span>
           );
@@ -390,7 +390,7 @@ export default function Sections() {
               {entries.map(([k, v]) => (
                 <span
                   key={k}
-                  className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                  className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                 >
                   {humanize(k)}:{" "}
                   {typeof v === "boolean" ? (v ? "Yes" : "No") : String(v)}
@@ -412,13 +412,13 @@ export default function Sections() {
   const filterSlot = (
     <form
       onSubmit={handleApplyFilters}
-      className="flex w-full flex-wrap items-center gap-3"
+      className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1fr)_170px_auto_auto_auto] lg:items-center"
     >
       <Input
         value={nameInput}
         onChange={(e) => setNameInput(e.target.value)}
         placeholder="Exact section name (e.g. hero_banner)..."
-        className="h-9 w-full rounded-xl sm:w-64"
+        className="h-9 w-full rounded-lg bg-background"
       />
 
       <Select
@@ -428,7 +428,7 @@ export default function Sections() {
           setStatusFilter(val);
         }}
       >
-        <SelectTrigger className="h-9 w-full rounded-xl sm:w-44">
+        <SelectTrigger className="h-9 w-full rounded-lg bg-background">
           <SelectValue placeholder="All statuses" />
         </SelectTrigger>
         <SelectContent>
@@ -438,7 +438,7 @@ export default function Sections() {
         </SelectContent>
       </Select>
 
-      <Button type="submit" variant="outline" size="sm" className="h-9 rounded-xl">
+      <Button type="submit" size="sm" className="h-9 rounded-lg px-4 shadow-sm">
         Apply
       </Button>
 
@@ -448,7 +448,7 @@ export default function Sections() {
           variant="ghost"
           size="sm"
           onClick={handleResetFilters}
-          className="h-9 gap-1 rounded-xl text-muted-foreground"
+          className="h-9 gap-1 rounded-lg text-muted-foreground"
         >
           <X className="h-3.5 w-3.5" />
           Reset
@@ -460,7 +460,7 @@ export default function Sections() {
         variant="ghost"
         size="sm"
         onClick={() => refetch()}
-        className="ml-auto h-9 gap-1.5 rounded-xl"
+        className="h-9 gap-1.5 rounded-lg lg:col-start-5 lg:justify-self-end"
       >
         <RotateCcw className="h-3.5 w-3.5" />
         Refresh
@@ -487,7 +487,7 @@ export default function Sections() {
             size="icon"
             title="Preview"
             onClick={() => setPreviewSection(row)}
-            className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/30"
+            className="h-8 w-8 rounded-lg text-muted-foreground transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             <Eye className="h-4 w-4" />
           </Button>

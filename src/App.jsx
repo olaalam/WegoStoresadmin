@@ -53,6 +53,7 @@ import ContactsList from "@/pages/contacts/ContactsList";
 import CustomDomains from "@/pages/custom-domains/CustomDomains";
 import StoreSettings from "@/pages/StoreSettings";
 import BulkApply from "@/pages/BulkApply";
+import Reports from "@/pages/Reports";
 
 function App() {
   return (
@@ -68,6 +69,7 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/settings" element={<StoreSettings />} />
           <Route path="/bulk-apply" element={<BulkApply />} />
+          <Route path="/reports" element={<Reports />} />
 
           {/* Admins */}
           <Route path="/admins" element={<AdminsList />} />

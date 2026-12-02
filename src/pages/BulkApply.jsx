@@ -138,7 +138,7 @@ export default function BulkApply() {
           <Sparkles className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("Bulk apply")}</h1>
+          <h1 className="text-gradient text-2xl font-bold tracking-tight">{t("Bulk apply")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("Apply a discount, flash discount, or tax to selected products or categories.")}
           </p>

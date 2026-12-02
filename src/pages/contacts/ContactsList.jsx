@@ -116,7 +116,7 @@ export default function ContactsList() {
         <div className="flex items-center gap-3">
           <Contact className="h-5 w-5 text-primary" />
           <div>
-            <h1 className="text-xl font-bold">{t("Contacts")}</h1>
+            <h1 className="text-gradient text-xl font-bold">{t("Contacts")}</h1>
             <p className="text-sm text-muted-foreground">
               {t("Review and manage customer contact messages.")}
             </p>
