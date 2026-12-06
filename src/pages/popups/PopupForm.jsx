@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Save, Loader2, Trash2 } from "lucide-react";
+import { Save, Loader2, Trash2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Card,
   CardContent,
@@ -26,6 +34,11 @@ export default function PopupForm() {
     url: `/sub_admin/popups/${id}`,
     enabled: Boolean(id) && !initialFromState,
   });
+  const { data: popupListsData } = useGet({
+    key: ["popup-lists"],
+    url: "/sub_admin/popups/lists",
+  });
+  const popupLists = popupListsData?.data || {};
 
   const raw = initialFromState || data?.data?.popup;
 
@@ -34,6 +47,14 @@ export default function PopupForm() {
   const [descAr, setDescAr] = useState("");
   const [descEn, setDescEn] = useState("");
   const [link, setLink] = useState("");
+  const [type, setType] = useState("link");
+  const [productId, setProductId] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [discountId, setDiscountId] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [status, setStatus] = useState(true);
+  const [imageUrl, setImageUrl] = useState("");
   const [existingImages, setExistingImages] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
 
@@ -44,6 +65,13 @@ export default function PopupForm() {
       setDescAr(raw.descriptions?.ar || raw.description || "");
       setDescEn(raw.descriptions?.en || "");
       setLink(raw.link || "");
+      setType(raw.type || "link");
+      setProductId(raw.product_id || raw.product?.id || "");
+      setCategoryId(raw.category_id || raw.category?.id || "");
+      setDiscountId(raw.discount_id || raw.discount?.id || "");
+      setStartDate(raw.start_date?.slice(0, 10) || "");
+      setEndDate(raw.end_date?.slice(0, 10) || "");
+      setStatus(raw.status !== undefined ? Boolean(raw.status) : true);
       setExistingImages(Array.isArray(raw.image) ? raw.image : []);
     }
   }, [raw]);
@@ -68,6 +96,30 @@ export default function PopupForm() {
       toast.error("At least one popup image file is required");
       return;
     }
+    if (existingImages.length + newFiles.length > 10) {
+      toast.error("A popup can contain at most 10 images");
+      return;
+    }
+    if (startDate && endDate && endDate < startDate) {
+      toast.error("End date must be on or after the start date");
+      return;
+    }
+    if (type === "link" && !link.trim()) {
+      toast.error("A link is required for this popup type");
+      return;
+    }
+    if (type === "product" && !productId) {
+      toast.error("Select a product for this popup");
+      return;
+    }
+    if (type === "category" && !categoryId) {
+      toast.error("Select a category for this popup");
+      return;
+    }
+    if (type === "discount" && !discountId) {
+      toast.error("Select a discount for this popup");
+      return;
+    }
 
     const nameObj = { ar: nameAr.trim() };
     if (nameEn.trim()) nameObj.en = nameEn.trim();
@@ -76,25 +128,56 @@ export default function PopupForm() {
     if (descAr.trim()) descObj.ar = descAr.trim();
     if (descEn.trim()) descObj.en = descEn.trim();
 
+    const payload = {
+      name: nameObj,
+      image: existingImages,
+      type,
+      link: type === "link" ? link.trim() : null,
+      product_id: type === "product" ? productId : null,
+      category_id: type === "category" ? categoryId : null,
+      discount_id: type === "discount" ? discountId : null,
+      description: Object.keys(descObj).length > 0 ? descObj : null,
+      start_date: startDate || null,
+      end_date: endDate || null,
+      status,
+    };
+
     if (newFiles.length > 0) {
       const fd = new FormData();
       fd.append("name", JSON.stringify(nameObj));
-      if (Object.keys(descObj).length > 0) {
-        fd.append("description", JSON.stringify(descObj));
-      }
-      if (link.trim()) fd.append("link", link.trim());
+      fd.append("description", JSON.stringify(payload.description));
+      fd.append("type", type);
+      fd.append("link", JSON.stringify(payload.link));
+      fd.append("product_id", JSON.stringify(payload.product_id));
+      fd.append("category_id", JSON.stringify(payload.category_id));
+      fd.append("discount_id", JSON.stringify(payload.discount_id));
+      fd.append("start_date", JSON.stringify(payload.start_date));
+      fd.append("end_date", JSON.stringify(payload.end_date));
+      fd.append("status", String(status));
+      fd.append("image", JSON.stringify(existingImages));
       newFiles.forEach((file) => fd.append("image", file));
       mutation.mutate(fd);
       return;
     }
 
-    mutation.mutate({
-      name: nameObj,
-      image: existingImages,
-      link: link.trim() || null,
-      description: Object.keys(descObj).length > 0 ? descObj : null,
-    });
+    mutation.mutate(payload);
   };
+
+  const relatedOptions = {
+    product: popupLists.products || [],
+    category: popupLists.categories || [],
+    discount: popupLists.discounts || [],
+  }[type];
+  const relatedValue = {
+    product: productId,
+    category: categoryId,
+    discount: discountId,
+  }[type];
+  const setRelatedValue = {
+    product: setProductId,
+    category: setCategoryId,
+    discount: setDiscountId,
+  }[type];
 
   return (
     <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg">
@@ -145,11 +228,75 @@ export default function PopupForm() {
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <Label>Link</Label>
+              <Label htmlFor="popup-type">Popup type</Label>
+              <Select value={type} onValueChange={setType}>
+                <SelectTrigger id="popup-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {["link", "product", "category", "discount", "without"].map(
+                    (value) => (
+                      <SelectItem key={value} value={value}>
+                        {value}
+                      </SelectItem>
+                    )
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            {type === "link" && (
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="popup-link">Link</Label>
               <Input
+                id="popup-link"
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
                 placeholder="https://wegostores.com/offers"
+              />
+              </div>
+            )}
+            {["product", "category", "discount"].includes(type) && (
+              <div className="space-y-2 md:col-span-2">
+                <Label htmlFor="popup-related">{`Target ${type}`}</Label>
+                <Select value={relatedValue} onValueChange={setRelatedValue}>
+                  <SelectTrigger id="popup-related">
+                    <SelectValue placeholder={`Select ${type}`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {relatedOptions.map((option) => (
+                      <SelectItem key={option.id} value={option.id}>
+                        {option.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="popup-start-date">Start date</Label>
+              <Input
+                id="popup-start-date"
+                type="date"
+                value={startDate}
+                onChange={(event) => setStartDate(event.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="popup-end-date">End date</Label>
+              <Input
+                id="popup-end-date"
+                type="date"
+                min={startDate || undefined}
+                value={endDate}
+                onChange={(event) => setEndDate(event.target.value)}
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-md border p-3 md:col-span-2">
+              <Label htmlFor="popup-status">Active</Label>
+              <Switch
+                id="popup-status"
+                checked={status}
+                onCheckedChange={setStatus}
               />
             </div>
           </div>
@@ -162,11 +309,40 @@ export default function PopupForm() {
               type="file"
               accept="image/*"
               multiple
-              onChange={(e) =>
-                setNewFiles(Array.from(e.target.files || []).slice(0, 10))
-              }
+              onChange={(e) => {
+                const files = Array.from(e.target.files || []);
+                const remaining = Math.max(0, 10 - existingImages.length);
+                if (files.length > remaining) {
+                  toast.error("A popup can contain at most 10 images");
+                }
+                setNewFiles(files.slice(0, remaining));
+              }}
             />
-            {existingImages.length > 0 && newFiles.length === 0 && (
+            <div className="flex gap-2">
+              <Input
+                aria-label="Image URL"
+                type="url"
+                value={imageUrl}
+                onChange={(event) => setImageUrl(event.target.value)}
+                placeholder="https://example.com/popup.jpg"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={
+                  !imageUrl.trim() ||
+                  existingImages.length + newFiles.length >= 10
+                }
+                onClick={() => {
+                  setExistingImages((images) => [...images, imageUrl.trim()]);
+                  setImageUrl("");
+                }}
+              >
+                <Plus className="mr-1 h-4 w-4" />
+                Add URL
+              </Button>
+            </div>
+            {existingImages.length > 0 && (
               <div className="flex flex-wrap gap-3 pt-2">
                 {existingImages.map((url, idx) => (
                   <div key={idx} className="relative group">
@@ -189,6 +365,11 @@ export default function PopupForm() {
                   </div>
                 ))}
               </div>
+            )}
+            {newFiles.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {newFiles.map((file) => file.name).join(", ")}
+              </p>
             )}
           </div>
 

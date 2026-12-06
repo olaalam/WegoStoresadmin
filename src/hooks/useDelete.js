@@ -23,15 +23,27 @@ export function useDelete({
 
   return useTanstackMutation({
     mutationFn: async (variables) => {
+      const hasPayload = variables && typeof variables === "object";
+      const hasData =
+        hasPayload && Object.prototype.hasOwnProperty.call(variables, "data");
+      const id =
+        hasPayload &&
+        (hasData || Object.prototype.hasOwnProperty.call(variables, "id"))
+          ? variables.id
+          : variables;
+      const data = hasPayload ? variables.data : undefined;
       const endpoint =
         typeof url === "function"
           ? url(variables)
-          : variables !== undefined && variables !== null
-            ? `${url}/${variables}`
+          : id !== undefined && id !== null
+            ? `${url}/${id}`
             : url;
 
-      const { data } = await api.delete(endpoint);
-      return data;
+      const { data: response } = await api.delete(
+        endpoint,
+        data ? { data } : undefined
+      );
+      return response;
     },
     onSuccess: (data, variables, context) => {
       invalidateKeys.forEach((key) => {

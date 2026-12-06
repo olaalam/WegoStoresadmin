@@ -29,7 +29,12 @@ export default function Login() {
   const savedSubdomain = useAuthStore((s) => s.subdomain);
 
   // Priority: subdomain from the URL, then the saved one from the store
-  const [subdomain] = useState(getSubdomainFromHost() || savedSubdomain || "");
+  const [subdomain] = useState(
+    getSubdomainFromHost() ||
+      import.meta.env.VITE_STORE_SUBDOMAIN ||
+      savedSubdomain ||
+      ""
+  );
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -77,7 +82,14 @@ export default function Login() {
       const upgrade = Boolean(data?.data?.upgrade);
       const blockedToUpgrade = Boolean(data?.data?.blocked_to_upgrade);
 
-      setAuth(admin, token, cleanSubdomain, upgrade, blockedToUpgrade);
+      setAuth(
+        admin,
+        token,
+        cleanSubdomain,
+        upgrade,
+        blockedToUpgrade,
+        data?.data?.permissions || admin?.permissions || []
+      );
       toast.success(data?.data?.message || t("Admin login successful"));
       navigate(blockedToUpgrade ? "/upgrade" : "/home", { replace: true });
     } catch (error) {

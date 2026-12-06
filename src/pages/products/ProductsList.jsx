@@ -92,6 +92,7 @@ export default function ProductsList() {
       editApiUrl="/sub_admin/products"
       deleteApiUrl="/sub_admin/products"
       bulkDeleteApiUrl="/sub_admin/products/bulk"
+      supportsDeleteChildren
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}

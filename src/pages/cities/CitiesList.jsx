@@ -52,6 +52,7 @@ export default function CitiesList() {
       editApiUrl="/sub_admin/cities"
       deleteApiUrl="/sub_admin/cities"
       bulkDeleteApiUrl="/sub_admin/cities/bulk"
+      supportsDeleteChildren
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}

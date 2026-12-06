@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PermissionRoute from "@/components/PermissionRoute";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import ModulesHome from "@/pages/ModulesHome";
@@ -65,6 +66,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/upgrade" element={<UpgradePackage />} />
 
+        <Route element={<PermissionRoute />}>
         <Route element={<Layout />}>
           <Route path="/home" element={<ModulesHome />} />
           <Route path="/" element={<Dashboard />} />
@@ -186,6 +188,7 @@ function App() {
           <Route path="/orders/rated" element={<OrdersList />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
 
+        </Route>
         </Route>
       </Route>
 

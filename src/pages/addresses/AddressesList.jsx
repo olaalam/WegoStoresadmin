@@ -105,6 +105,7 @@ export default function AddressesList() {
       queryKey={["addresses", selectedCustomerId]}
       deleteApiUrl="/sub_admin/addresses"
       bulkDeleteApiUrl="/sub_admin/addresses/bulk"
+      supportsDeleteChildren
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}

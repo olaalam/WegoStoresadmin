@@ -85,6 +85,7 @@ export default function GenericDataTable({
   statusWithoutId = false,
   hideSearch = false,
   isRTL = false,
+  supportsDeleteChildren = false,
 }) {
   const { t, isRTL: contextIsRTL } = useI18n();
   const rtl = isRTL || contextIsRTL;
@@ -93,6 +94,8 @@ export default function GenericDataTable({
   const [deleteId, setDeleteId] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+  const [deleteChildren, setDeleteChildren] = useState(false);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
 
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -129,6 +132,10 @@ export default function GenericDataTable({
 
   const handleBulkDelete = async () => {
     if (!bulkDeleteApiUrl || selectedIds.length === 0) return;
+    if (supportsDeleteChildren) {
+      setBulkDeleteDialogOpen(true);
+      return;
+    }
     setIsBulkDeleting(true);
     try {
       const { data: res } = await api.delete(bulkDeleteApiUrl, {
@@ -617,11 +624,23 @@ export default function GenericDataTable({
 
       {/* DELETE DIALOG */}
       <DeleteDialog
-        isOpen={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        apiUrl={deleteApiUrl}
+        isOpen={supportsDeleteChildren ? !!deleteId || bulkDeleteDialogOpen : !!deleteId}
+        onClose={() => {
+          setDeleteId(null);
+          setBulkDeleteDialogOpen(false);
+          setDeleteChildren(false);
+        }}
+        apiUrl={bulkDeleteDialogOpen ? bulkDeleteApiUrl : deleteApiUrl}
         onSuccessKey={queryKey}
         id={deleteWithoutId ? null : deleteId}
+        bulkIds={bulkDeleteDialogOpen ? selectedIds : undefined}
+        supportsDeleteChildren={supportsDeleteChildren}
+        deleteChildren={deleteChildren}
+        onDeleteChildrenChange={setDeleteChildren}
+        onSuccess={() => {
+          setSelectedIds([]);
+          setBulkDeleteDialogOpen(false);
+        }}
       />
     </div>
   );

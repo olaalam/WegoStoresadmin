@@ -50,10 +50,15 @@ export default function ProductForm() {
 
   const [activeTab, setActiveTab] = useState("basic");
 
-  const { data } = useGet({
+  const {
+    data,
+    isLoading: productLoading,
+    isError: productError,
+    refetch: refetchProduct,
+  } = useGet({
     key: ["product", id],
     url: `/sub_admin/products/${id}`,
-    enabled: Boolean(id) && !initialFromState,
+    enabled: Boolean(id),
   });
 
   const { data: listsRes } = useGet({
@@ -72,7 +77,7 @@ export default function ProductForm() {
 
   const lists = listsRes?.data || {};
   const attributes = attrsRes?.data?.attributes || [];
-  const rawProduct = initialFromState || data?.data?.product;
+  const rawProduct = data?.data?.product || initialFromState;
   const recommendedProducts = productSelectRes?.data?.products || [];
 
   // خريطة سريعة لمعرفة كل valueId يتبع أي attributeId
@@ -111,6 +116,7 @@ export default function ProductForm() {
     related_stock: true,
     stock_status: "show",
     specific_stock: "",
+    price_tiers: [],
   });
 
   const [mainImageFile, setMainImageFile] = useState(null);
@@ -159,6 +165,12 @@ export default function ProductForm() {
             : true,
         stock_status: rawProduct.stock_status || "show",
         specific_stock: rawProduct.specific_stock ?? "",
+        price_tiers: Array.isArray(rawProduct.price_tiers)
+          ? rawProduct.price_tiers.map((tier) => ({
+              quantity: tier.quantity,
+              price: tier.price,
+            }))
+          : [],
       });
       setMainImagePreview(rawProduct.image || "");
       setExistingGallery(
@@ -185,6 +197,12 @@ export default function ProductForm() {
                 sku: v.sku || "",
                 quantity: v.quantity ?? 1,
                 price: v.price ?? 0,
+                price_tiers: Array.isArray(v.price_tiers)
+                  ? v.price_tiers.map((tier) => ({
+                      quantity: tier.quantity,
+                      price: tier.price,
+                    }))
+                  : [],
                 image: v.image || "",
                 imagePreview: v.image || "",
                 uploading: false,
@@ -205,6 +223,30 @@ export default function ProductForm() {
       : "Product created successfully",
     onSuccess: () => navigate("/products"),
   });
+
+  if (id && productLoading) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        Loading product details...
+      </div>
+    );
+  }
+
+  if (id && productError) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
+          <p className="text-sm text-destructive">
+            Could not load complete product details.
+          </p>
+          <Button type="button" variant="outline" onClick={() => refetchProduct()}>
+            Try again
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const handleVariantAttributeChange = (variantIdx, attrId, val) => {
     setVariants((prev) =>
@@ -391,11 +433,35 @@ export default function ProductForm() {
         sku: v.sku || null,
         quantity: Number(v.quantity || 1),
         price: Number(v.price || 0),
+        price_tiers: (v.price_tiers || []).map((tier) => ({
+          quantity: Number(tier.quantity),
+          price: Number(tier.price),
+        })),
         image: v.image || null,
       }))
       .filter((v) => v.value_ids.length > 0);
 
     const galleryFiles = galleryItems.map((item) => item.file);
+    const validateTiers = (tiers) => {
+      const quantities = tiers.map((tier) => Number(tier.quantity));
+      return (
+        tiers.every(
+          (tier) =>
+            Number.isInteger(Number(tier.quantity)) &&
+            Number(tier.quantity) >= 1 &&
+            Number.isFinite(Number(tier.price)) &&
+            Number(tier.price) >= 0
+        ) && new Set(quantities).size === quantities.length
+      );
+    };
+    if (
+      !validateTiers(form.price_tiers) ||
+      variants.some((variant) => !validateTiers(variant.price_tiers || []))
+    ) {
+      setActiveTab("pricing");
+      toast.error("Price tiers need unique positive quantities and valid prices");
+      return;
+    }
     if (
       form.stock_status === "specific" &&
       (!Number.isInteger(Number(form.specific_stock)) ||
@@ -432,6 +498,10 @@ export default function ProductForm() {
       stock_status: form.stock_status,
       specific_stock:
         form.stock_status === "specific" ? Number(form.specific_stock) : null,
+      price_tiers: form.price_tiers.map((tier) => ({
+        quantity: Number(tier.quantity),
+        price: Number(tier.price),
+      })),
       image: mainImagePreview || undefined,
       gallery: existingGallery.length > 0 ? existingGallery : null,
     };
@@ -467,6 +537,28 @@ export default function ProductForm() {
 
     mutation.mutate(payload);
   };
+
+  const updateProductTier = (index, field, value) =>
+    setForm((current) => ({
+      ...current,
+      price_tiers: current.price_tiers.map((tier, tierIndex) =>
+        tierIndex === index ? { ...tier, [field]: value } : tier
+      ),
+    }));
+
+  const updateVariantTier = (variantIndex, tierIndex, field, value) =>
+    setVariants((current) =>
+      current.map((variant, index) =>
+        index === variantIndex
+          ? {
+              ...variant,
+              price_tiers: variant.price_tiers.map((tier, index) =>
+                index === tierIndex ? { ...tier, [field]: value } : tier
+              ),
+            }
+          : variant
+      )
+    );
 
   const renderSelect = (label, fieldKey, options = [], required = false) => (
     <div className="space-y-2">
@@ -660,6 +752,7 @@ export default function ProductForm() {
 
           {/* Tab 3: Pricing & Stock */}
           {activeTab === "pricing" && (
+            <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label>Price</Label>
@@ -786,6 +879,75 @@ export default function ProductForm() {
                 </div>
               </div>
             </div>
+            <section className="space-y-3 rounded-xl border p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-base font-semibold">Quantity Price Tiers</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Set the total price for each bundle quantity.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setForm((current) => ({
+                      ...current,
+                      price_tiers: [
+                        ...current.price_tiers,
+                        { quantity: 1, price: "" },
+                      ],
+                    }))
+                  }
+                >
+                  Add Tier
+                </Button>
+              </div>
+              {form.price_tiers.map((tier, index) => (
+                <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <Input
+                    type="number"
+                    min={1}
+                    step={1}
+                    aria-label={`Tier ${index + 1} quantity`}
+                    placeholder="Quantity"
+                    value={tier.quantity}
+                    onChange={(event) =>
+                      updateProductTier(index, "quantity", event.target.value)
+                    }
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    aria-label={`Tier ${index + 1} total price`}
+                    placeholder="Total price"
+                    value={tier.price}
+                    onChange={(event) =>
+                      updateProductTier(index, "price", event.target.value)
+                    }
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Remove tier"
+                    onClick={() =>
+                      setForm((current) => ({
+                        ...current,
+                        price_tiers: current.price_tiers.filter(
+                          (_, tierIndex) => tierIndex !== index
+                        ),
+                      }))
+                    }
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </section>
+            </div>
           )}
 
           {/* Tab 4: Variants */}
@@ -814,6 +976,7 @@ export default function ProductForm() {
                         sku: "",
                         quantity: 1,
                         price: 0,
+                        price_tiers: [],
                         image: "",
                         imagePreview: "",
                         uploading: false,
@@ -909,6 +1072,94 @@ export default function ProductForm() {
                           )}
                         </Button>
                       </div>
+                      <section className="space-y-3 border-t pt-3">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-semibold">Variant Quantity Tiers</Label>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setVariants((current) =>
+                                current.map((item, index) =>
+                                  index === idx
+                                    ? {
+                                        ...item,
+                                        price_tiers: [
+                                          ...item.price_tiers,
+                                          { quantity: 1, price: "" },
+                                        ],
+                                      }
+                                    : item
+                                )
+                              )
+                            }
+                          >
+                            Add Tier
+                          </Button>
+                        </div>
+                        {(variant.price_tiers || []).map((tier, tierIdx) => (
+                          <div
+                            key={tierIdx}
+                            className="grid grid-cols-[1fr_1fr_auto] gap-2"
+                          >
+                            <Input
+                              type="number"
+                              min={1}
+                              step={1}
+                              aria-label={`Variant ${idx + 1} tier ${tierIdx + 1} quantity`}
+                              placeholder="Quantity"
+                              value={tier.quantity}
+                              onChange={(event) =>
+                                updateVariantTier(
+                                  idx,
+                                  tierIdx,
+                                  "quantity",
+                                  event.target.value
+                                )
+                              }
+                            />
+                            <Input
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              aria-label={`Variant ${idx + 1} tier ${tierIdx + 1} total price`}
+                              placeholder="Total price"
+                              value={tier.price}
+                              onChange={(event) =>
+                                updateVariantTier(
+                                  idx,
+                                  tierIdx,
+                                  "price",
+                                  event.target.value
+                                )
+                              }
+                            />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label="Remove variant tier"
+                              onClick={() =>
+                                setVariants((current) =>
+                                  current.map((item, index) =>
+                                    index === idx
+                                      ? {
+                                          ...item,
+                                          price_tiers: item.price_tiers.filter(
+                                            (_, i) => i !== tierIdx
+                                          ),
+                                        }
+                                      : item
+                                  )
+                                )
+                              }
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </section>
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Quantity</Label>

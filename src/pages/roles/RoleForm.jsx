@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Save, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -15,28 +15,7 @@ import {
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 
-const AVAILABLE_ACTIONS = ["view", "create", "edit", "delete"];
-const SUGGESTED_MODULES = [
-  "admins",
-  "roles",
-  "staff",
-  "languages",
-  "customers",
-  "addresses",
-  "cities",
-  "zones",
-  "categories",
-  "brands",
-  "products",
-  "attributes",
-  "taxes",
-  "discounts",
-  "flash_discounts",
-  "warranties",
-  "popups",
-  "payment_methods",
-  "orders",
-];
+const EMPTY_PERMISSIONS = [];
 
 export default function RoleForm() {
   const { id } = useParams();
@@ -49,8 +28,19 @@ export default function RoleForm() {
     url: `/sub_admin/roles/${id}`,
     enabled: Boolean(id) && !initialFromState,
   });
+  const {
+    data: permissionsData,
+    isLoading: permissionsLoading,
+    isError: permissionsError,
+    refetch: refetchPermissions,
+  } = useGet({
+    key: ["role-permissions-selection"],
+    url: "/sub_admin/roles/permissions",
+  });
 
   const rawRole = initialFromState || data?.data?.role;
+  const permissionOptions =
+    permissionsData?.data?.permissions || EMPTY_PERMISSIONS;
 
   const [name, setName] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -66,7 +56,11 @@ export default function RoleForm() {
           if (p?.permission) {
             nextMap[p.permission] = {
               ...(p.id ? { id: p.id } : {}),
-              actions: Array.isArray(p.actions) ? p.actions : [],
+              actions: Array.isArray(p.actions)
+                ? p.actions.map((action) =>
+                    action === "create" ? "add" : action
+                  )
+                : [],
             };
           }
         });
@@ -85,12 +79,20 @@ export default function RoleForm() {
     onSuccess: () => navigate("/roles"),
   });
 
+  const getModuleActions = useCallback(
+    (moduleName) =>
+      permissionOptions.find((option) => option.permission === moduleName)
+        ?.actions || permissionsMap[moduleName]?.actions || [],
+    [permissionOptions, permissionsMap]
+  );
+
   const allModules = useMemo(() => {
+    const availableModules = permissionOptions.map((option) => option.permission);
     const extraModules = Object.keys(permissionsMap).filter(
-      (m) => !SUGGESTED_MODULES.includes(m)
+      (moduleName) => !availableModules.includes(moduleName)
     );
-    return [...SUGGESTED_MODULES, ...extraModules];
-  }, [permissionsMap]);
+    return [...availableModules, ...extraModules];
+  }, [permissionOptions, permissionsMap]);
 
   const filteredModules = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -101,12 +103,16 @@ export default function RoleForm() {
   const allSelected = useMemo(() => {
     if (filteredModules.length === 0) return false;
     return filteredModules.every(
-      (mod) =>
-        AVAILABLE_ACTIONS.every((act) =>
-          (permissionsMap[mod]?.actions || []).includes(act)
-        )
+      (moduleName) => {
+        const allowed = getModuleActions(moduleName);
+        const selected = permissionsMap[moduleName]?.actions || [];
+        return selected.includes("all") ||
+          allowed.filter((action) => action !== "all").every((action) =>
+            selected.includes(action)
+          );
+      }
     );
-  }, [filteredModules, permissionsMap]);
+  }, [filteredModules, getModuleActions, permissionsMap]);
 
   const toggleSelectAll = () => {
     setPermissionsMap((prev) => {
@@ -120,9 +126,10 @@ export default function RoleForm() {
         });
       } else {
         filteredModules.forEach((mod) => {
+          const allowed = getModuleActions(mod);
           next[mod] = {
             ...(next[mod]?.id ? { id: next[mod].id } : {}),
-            actions: [...AVAILABLE_ACTIONS],
+            actions: allowed.includes("all") ? ["all"] : [...allowed],
           };
         });
       }
@@ -133,14 +140,21 @@ export default function RoleForm() {
   const toggleModuleAll = (mod) => {
     setPermissionsMap((prev) => {
       const currentActions = prev[mod]?.actions || [];
-      const isAllChecked = AVAILABLE_ACTIONS.every((a) =>
-        currentActions.includes(a)
-      );
+      const allowed = getModuleActions(mod);
+      const isAllChecked =
+        currentActions.includes("all") ||
+        allowed
+          .filter((action) => action !== "all")
+          .every((action) => currentActions.includes(action));
       return {
         ...prev,
         [mod]: {
           ...(prev[mod]?.id ? { id: prev[mod].id } : {}),
-          actions: isAllChecked ? [] : [...AVAILABLE_ACTIONS],
+          actions: isAllChecked
+            ? []
+            : allowed.includes("all")
+              ? ["all"]
+              : [...allowed],
         },
       };
     });
@@ -152,7 +166,9 @@ export default function RoleForm() {
       const exists = currentActions.includes(action);
       const nextActions = exists
         ? currentActions.filter((a) => a !== action)
-        : [...currentActions, action];
+        : action === "all"
+          ? ["all"]
+          : [...currentActions.filter((item) => item !== "all"), action];
       return {
         ...prev,
         [mod]: {
@@ -222,7 +238,27 @@ export default function RoleForm() {
             />
           </div>
 
+          {permissionsLoading && (
+            <p className="text-sm text-muted-foreground">
+              Loading available permissions...
+            </p>
+          )}
+          {permissionsError && (
+            <div className="flex items-center justify-between rounded-lg border border-destructive/40 p-3 text-sm text-destructive">
+              <span>Could not load available permissions.</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => refetchPermissions()}
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+
           {/* Select All */}
+          {!permissionsLoading && !permissionsError && (
           <div className="flex items-center gap-2.5 pt-1">
             <input
               id="select-all-modules"
@@ -238,14 +274,18 @@ export default function RoleForm() {
               Select All
             </label>
           </div>
+          )}
 
           {/* Modules Cards */}
           <div className="space-y-4">
             {filteredModules.map((mod) => {
               const currentActions = permissionsMap[mod]?.actions || [];
-              const isModuleAllChecked = AVAILABLE_ACTIONS.every((a) =>
-                currentActions.includes(a)
-              );
+              const allowedActions = getModuleActions(mod);
+              const isModuleAllChecked =
+                currentActions.includes("all") ||
+                allowedActions
+                  .filter((action) => action !== "all")
+                  .every((action) => currentActions.includes(action));
 
               return (
                 <div
@@ -269,7 +309,7 @@ export default function RoleForm() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 pl-6 max-w-2xl">
-                    {AVAILABLE_ACTIONS.map((action) => {
+                    {allowedActions.map((action) => {
                       const checked = currentActions.includes(action);
                       return (
                         <div key={action} className="flex items-center gap-2.5">
@@ -310,7 +350,10 @@ export default function RoleForm() {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button
+              type="submit"
+              disabled={mutation.isPending || permissionsLoading || permissionsError}
+            >
               {mutation.isPending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (

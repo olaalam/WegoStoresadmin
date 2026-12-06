@@ -54,8 +54,21 @@ export default function PopupsList() {
         </div>
       ),
     },
+    { accessorKey: "type", header: "Type" },
+    {
+      id: "target",
+      header: "Target",
+      cell: ({ row }) =>
+        row.original.product?.name ||
+        row.original.category?.name ||
+        row.original.discount?.name ||
+        "—",
+    },
     { accessorKey: "link", header: "Link" },
     { accessorKey: "description", header: "Description" },
+    { accessorKey: "start_date", header: "Start Date" },
+    { accessorKey: "end_date", header: "End Date" },
+    { accessorKey: "status", header: "Active" },
   ];
 
   return (

@@ -47,6 +47,7 @@ export default function CategoriesList() {
       queryKey="categories"
       deleteApiUrl="/sub_admin/categories"
       bulkDeleteApiUrl="/sub_admin/categories/bulk"
+      supportsDeleteChildren
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}

@@ -6,6 +6,7 @@ export const useAuthStore = create(
     (set) => ({
       user: null,
       token: localStorage.getItem("token") || null,
+      permissions: [],
       subdomain:
         localStorage.getItem("subdomain") ||
         import.meta.env.VITE_STORE_SUBDOMAIN ||
@@ -13,7 +14,14 @@ export const useAuthStore = create(
       upgrade: false,
       blockedToUpgrade: false,
 
-      setAuth: (user, token, subdomain, upgrade = false, blockedToUpgrade = false) => {
+      setAuth: (
+        user,
+        token,
+        subdomain,
+        upgrade = false,
+        blockedToUpgrade = false,
+        permissions = user?.permissions || []
+      ) => {
         if (token) localStorage.setItem("token", token);
         if (subdomain !== undefined) {
           localStorage.setItem("subdomain", subdomain);
@@ -21,6 +29,7 @@ export const useAuthStore = create(
         set((state) => ({
           user,
           token,
+          permissions: Array.isArray(permissions) ? permissions : [],
           subdomain: subdomain !== undefined ? subdomain : state.subdomain,
           upgrade: Boolean(upgrade),
           blockedToUpgrade: Boolean(blockedToUpgrade),
@@ -43,6 +52,7 @@ export const useAuthStore = create(
         set({
           user: null,
           token: null,
+          permissions: [],
           upgrade: false,
           blockedToUpgrade: false,
         });

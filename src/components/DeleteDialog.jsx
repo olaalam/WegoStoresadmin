@@ -17,6 +17,11 @@ const DeleteDialog = ({
   apiUrl,
   onSuccessKey,
   id,
+  bulkIds,
+  supportsDeleteChildren = false,
+  deleteChildren = false,
+  onDeleteChildrenChange,
+  onSuccess,
   title = "Are you sure?",
   description = "This action cannot be undone. This will permanently delete the selected item.",
 }) => {
@@ -30,12 +35,28 @@ const DeleteDialog = ({
       : [],
     onSuccess: () => {
       onClose?.();
+      onSuccess?.();
     },
   });
 
   const handleConfirm = () => {
     const actualId = id === "single" || id === null ? undefined : id;
-    deleteMutation.mutate(actualId);
+    if (bulkIds) {
+      deleteMutation.mutate({
+        data: {
+          ids: bulkIds,
+          ...(supportsDeleteChildren && deleteChildren
+            ? { delete_children: true }
+            : {}),
+        },
+      });
+      return;
+    }
+    deleteMutation.mutate(
+      supportsDeleteChildren && deleteChildren
+        ? { id: actualId, data: { delete_children: true } }
+        : actualId
+    );
   };
 
   return (
@@ -44,6 +65,26 @@ const DeleteDialog = ({
         <AlertDialogHeader>
           <AlertDialogTitle>{t(title)}</AlertDialogTitle>
           <AlertDialogDescription>{t(description)}</AlertDialogDescription>
+          {supportsDeleteChildren && (
+            <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+              <input
+                type="checkbox"
+                checked={deleteChildren}
+                onChange={(event) =>
+                  onDeleteChildrenChange?.(event.target.checked)
+                }
+                className="mt-0.5 h-4 w-4 accent-primary"
+              />
+              <span>
+                <span className="block font-medium">
+                  {t("Also delete child records and their files")}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t("This permanently deletes all dependent records and uploaded files.")}
+                </span>
+              </span>
+            </label>
+          )}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleteMutation.isPending}>

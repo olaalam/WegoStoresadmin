@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
+import useAuthStore from "@/store/useAuthStore";
+import { canAccessRoute } from "@/lib/permissions";
 
 /**
  * كل كارت = مجموعة (Module).
@@ -128,16 +130,57 @@ export default function ModulesHome() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const [search, setSearch] = useState("");
+  const user = useAuthStore((state) => state.user);
+  const permissions = useAuthStore((state) => state.permissions);
+
+  const permittedGroups = useMemo(
+    () =>
+      moduleGroups
+        .map((group) => {
+          if (group.actions) {
+            const actions = group.actions
+              .map((action) => ({
+                ...action,
+                url: canAccessRoute(user, permissions, action.url)
+                  ? action.url
+                  : canAccessRoute(user, permissions, `${action.url}/add`)
+                    ? `${action.url}/add`
+                    : null,
+              }))
+              .filter((action) => action.url);
+            return {
+              ...group,
+              actions,
+              links: actions.map((action) => action.title),
+            };
+          }
+          return {
+            ...group,
+            url: canAccessRoute(user, permissions, group.url)
+              ? group.url
+              : canAccessRoute(user, permissions, `${group.url}/add`)
+                ? `${group.url}/add`
+                : group.url,
+          };
+        })
+        .filter((group) =>
+          group.actions
+            ? group.actions.length > 0
+            : canAccessRoute(user, permissions, group.url) ||
+              canAccessRoute(user, permissions, `${group.url}/add`)
+        ),
+    [user, permissions]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return moduleGroups;
-    return moduleGroups.filter(
+    if (!q) return permittedGroups;
+    return permittedGroups.filter(
       (g) =>
         t(g.title).toLowerCase().includes(q) ||
           g.links.some((l) => t(l).toLowerCase().includes(q))
     );
-  }, [search, t]);
+  }, [search, t, permittedGroups]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 text-foreground">

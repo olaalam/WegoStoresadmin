@@ -53,6 +53,7 @@ export default function ZonesList() {
       editApiUrl="/sub_admin/zones"
       deleteApiUrl="/sub_admin/zones"
       bulkDeleteApiUrl="/sub_admin/zones/bulk"
+      supportsDeleteChildren
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}

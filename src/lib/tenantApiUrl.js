@@ -30,6 +30,18 @@ export function getSubdomainFromHost() {
     return host.slice(0, -".localhost".length);
   }
 
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "[::1]"
+  ) {
+    return (
+      new URLSearchParams(window.location.search).get("subdomain") ||
+      import.meta.env.VITE_STORE_SUBDOMAIN ||
+      ""
+    );
+  }
+
   // للتجربة فقط: ?subdomain=mystore
   return new URLSearchParams(window.location.search).get("subdomain") || "";
 }

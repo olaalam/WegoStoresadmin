@@ -56,6 +56,7 @@ export default function RolesList() {
         queryKey="roles"
         deleteApiUrl="/sub_admin/roles"
         bulkDeleteApiUrl="/sub_admin/roles/bulk"
+        supportsDeleteChildren
         pagination={pagination}
         setPagination={setPagination}
         pageCount={totalPages}

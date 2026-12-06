@@ -23,13 +23,15 @@ import { adminNavItems } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { useGet } from "@/hooks/useGet";
 import { useI18n } from "@/i18n/I18nProvider";
+import useAuthStore from "@/store/useAuthStore";
+import { canAccessRoute } from "@/lib/permissions";
 
 // مجموعات الموديولات: لو المستخدم دخل أي مسار جوه مجموعة، يظهر عناصر المجموعة دي فقط
 const MODULE_GROUPS = [
   ["/products", "/categories", "/brands", "/attributes", "/warranties"],
   ["/customers", "/addresses", "/contacts"],
   ["/cities", "/zones"],
-  ["/taxes", "/discounts", "/flash-discounts", "/popups"],
+  ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply"],
   ["/bulk-apply"],
   ["/settings", "/languages"],
   ["/payment-methods", "/payment-gateways","/boosta"],
@@ -42,6 +44,8 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
   const { open } = useSidebar();
   const { language, t } = useI18n();
   const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const permissions = useAuthStore((state) => state.permissions);
   const [openMenus, setOpenMenus] = useState([]);
   const { data: orderCountsData, isLoading: orderCountsLoading, isError: orderCountsError } =
     useGet({
@@ -53,6 +57,11 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
 
   const visibleItems = useMemo(() => {
     const pathname = location.pathname;
+    const permittedItems = items.filter(
+      (item) =>
+        canAccessRoute(user, permissions, item.url) ||
+        canAccessRoute(user, permissions, `${item.url}/add`)
+    );
     const matchedGroup = MODULE_GROUPS.find((group) =>
       group.some(
         (route) => pathname === route || pathname.startsWith(`${route}/`)
@@ -60,13 +69,13 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
     );
 
     if (matchedGroup) {
-      const groupedItems = items.filter((item) =>
+      const groupedItems = permittedItems.filter((item) =>
         matchedGroup.includes(item.url)
       );
       if (groupedItems.length > 0) return groupedItems;
     }
 
-    const currentItem = items.find((item) => {
+    const currentItem = permittedItems.find((item) => {
       if (item.url === "/") return pathname === "/";
       return (
         pathname === item.url ||
@@ -75,8 +84,8 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
       );
     });
 
-    return currentItem ? [currentItem] : items;
-  }, [location.pathname, items]);
+    return currentItem ? [currentItem] : permittedItems;
+  }, [location.pathname, items, user, permissions]);
 
   useEffect(() => {
     const activeParentMenu = visibleItems.find(
@@ -170,7 +179,9 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
 
                 const targetUrl = hasSubItems
                   ? item.subItems[0].url
-                  : item.url;
+                  : canAccessRoute(user, permissions, item.url)
+                    ? item.url
+                    : `${item.url}/add`;
 
                 return (
                   <div key={item.title}>

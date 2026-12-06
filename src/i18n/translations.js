@@ -533,6 +533,12 @@ const ar = {
   Bundles: "الباقات",
   "Could not load bundles.": "تعذر تحميل الباقات.",
   "Could not load sections.": "تعذر تحميل الأقسام.",
+  "You do not have permission to access this page.":
+    "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
+  "Also delete child records and their files":
+    "حذف السجلات التابعة وملفاتها أيضًا",
+  "This permanently deletes all dependent records and uploaded files.":
+    "سيؤدي هذا إلى حذف جميع السجلات التابعة والملفات المرفوعة نهائيًا.",
   "Add Bundle": "إضافة باقة",
   "Edit Bundle": "تعديل باقة",
   "Save bundle": "حفظ الباقة",
