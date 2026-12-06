@@ -25,6 +25,12 @@ export default function CustomerForm() {
       placeholder: "+201099999999",
     },
     {
+      name: "whats_app",
+      label: "WhatsApp",
+      required: false,
+      placeholder: "201099999999",
+    },
+    {
       name: "email",
       label: "Email",
       type: "email",
@@ -73,6 +79,7 @@ export default function CustomerForm() {
         const payload = {
           name: values.name,
           phone: values.phone,
+          whats_app: values.whats_app?.trim() || null,
           email: values.email,
           order_num: values.order_num !== "" && values.order_num !== undefined ? Number(values.order_num) : 0,
           order_sum: values.order_sum !== "" && values.order_sum !== undefined ? Number(values.order_sum) : 0,

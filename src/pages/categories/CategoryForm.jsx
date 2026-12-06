@@ -59,13 +59,7 @@ export default function CategoryForm() {
       required: false,
       placeholder: "0",
     },
-    {
-      name: "icon",
-      label: "Icon",
-      type: "file",
-      accept: "image/*",
-      required: false,
-    },
+    { name: "featured", label: "Featured", type: "switch", required: true },
     {
       name: "banner",
       label: "Banner",
@@ -89,7 +83,7 @@ export default function CategoryForm() {
       queryKey="categories"
       method={id ? "PUT" : "POST"}
       fields={fields}
-      initialData={initialData}
+      initialData={initialData || { featured: false }}
       transformPayload={(values) => {
         const nameObj = { ar: values.name_ar };
         if (values.name_en?.trim()) nameObj.en = values.name_en.trim();
@@ -100,10 +94,10 @@ export default function CategoryForm() {
             values.order_number !== "" && values.order_number !== undefined
               ? Number(values.order_number)
               : 0,
+          featured: Boolean(values.featured),
         };
 
         if (values.category_id) payload.category_id = values.category_id;
-        if (values.icon instanceof File || (typeof values.icon === "string" && values.icon.trim())) payload.icon = values.icon;
         if (values.banner instanceof File || (typeof values.banner === "string" && values.banner.trim())) payload.banner = values.banner;
         if (values.cover_image instanceof File || (typeof values.cover_image === "string" && values.cover_image.trim())) payload.cover_image = values.cover_image;
 

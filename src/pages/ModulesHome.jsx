@@ -10,10 +10,14 @@ import {
   Wallet,
   ShieldCheck,
   Languages,
-  Settings,
   Store,
   Search,
   ChartNoAxesCombined,
+  PackageOpen,
+  Percent,
+  Zap,
+  ListChecks,
+  Megaphone,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -65,9 +69,16 @@ const moduleGroups = [
   {
     title: "Marketing & Pricing",
     icon: Tag,
-    url: "/taxes",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Taxes", "Discounts", "Flash Discounts", "Bulk Apply", "Popups"],
+    links: ["Taxes", "Discounts", "Flash Discounts", "Bulk Apply", "Popups", "Bundles"],
+    actions: [
+      { title: "Taxes", url: "/taxes", icon: Percent },
+      { title: "Discounts", url: "/discounts", icon: Tag },
+      { title: "Flash Discounts", url: "/flash-discounts", icon: Zap },
+      { title: "Bulk Apply", url: "/bulk-apply", icon: ListChecks },
+      { title: "Popups", url: "/popups", icon: Megaphone },
+      { title: "Bundles", url: "/bundles", icon: PackageOpen },
+    ],
   },
   {
     title: "Storefront Design",

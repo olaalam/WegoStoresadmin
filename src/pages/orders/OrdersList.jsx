@@ -46,6 +46,7 @@ const STATUS_OPTIONS = [
   "reject",
   "faild",
   "canceled",
+  "confirmed",
   "returned",
   "out_for_deliver",
   "delivered",
@@ -55,6 +56,7 @@ const FILTER_STATUS_OPTIONS = [
   "approve",
   "reject",
   "canceled",
+  "confirmed",
   "returned",
   "out_for_deliver",
   "delivered",
@@ -71,6 +73,8 @@ const STATUS_BADGES = {
     "border-zinc-800 bg-zinc-900 text-white dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100",
   canceled:
     "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300",
+  confirmed:
+    "border-zinc-400 bg-zinc-200 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100",
   returned:
     "border-zinc-600 bg-zinc-700 text-white dark:border-zinc-500 dark:bg-zinc-700 dark:text-zinc-100",
   out_for_deliver:
@@ -93,6 +97,7 @@ const OTHER_PAYMENT_TYPES = [
 
 const STATUS_LABELS = {
   approve: "Accepted",
+  confirmed: "Confirmed",
   reject: "Rejected",
   faild: "Failed",
   canceled: "Cancelled",
@@ -102,6 +107,7 @@ const STATUS_LABELS = {
 
 const ROUTE_TO_STATUS = {
   pending: "pending",
+  confirmed: "confirmed",
   accepted: "approve",
   rejected: "reject",
   cancelled: "canceled",

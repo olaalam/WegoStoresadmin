@@ -41,6 +41,7 @@ export default function CustomersList() {
     { accessorKey: "name", header: "Name" },
     { accessorKey: "email", header: "Email" },
     { accessorKey: "phone", header: "Phone" },
+    { accessorKey: "whats_app", header: "WhatsApp" },
     { accessorKey: "order_num", header: "Orders" },
     { accessorKey: "order_sum", header: "Total Spent" },
   ];

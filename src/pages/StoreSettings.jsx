@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Loader2, Save, Settings, Upload, X } from "lucide-react";
+import { Copy, ExternalLink, Loader2, Save, Settings, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,9 +10,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import { useI18n } from "@/i18n/I18nProvider";
+import { toast } from "sonner";
 
 function getSettingsForm(settings) {
   return {
@@ -26,6 +28,8 @@ function getSettingsForm(settings) {
     lat: settings?.lat ?? "",
     lng: settings?.lng ?? "",
     address: settings?.address ?? "",
+    reviewActive: settings?.review_active ?? false,
+    currency: settings?.currency ?? "EGP",
   };
 }
 
@@ -103,6 +107,8 @@ function StoreSettingsForm({ settings }) {
     formData.append("lat", form.lat);
     formData.append("lng", form.lng);
     formData.append("address", form.address);
+    formData.append("review_active", String(form.reviewActive));
+    formData.append("currency", form.currency?.trim() || "EGP");
     if (logoFile) {
       formData.append("logo", logoFile);
     } else if (removeLogo) {
@@ -235,6 +241,70 @@ function StoreSettingsForm({ settings }) {
                 />
               )}
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("Store integrations")}</CardTitle>
+            <CardDescription>
+              {t("Configure store currency, reviews, and Meta integration access.")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="settings-currency">{t("Currency")}</Label>
+              <Input
+                id="settings-currency"
+                value={form.currency}
+                onChange={setField("currency")}
+                placeholder="EGP"
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-1">
+              <div className="space-y-1">
+                <Label htmlFor="settings-review-active">{t("Customer reviews")}</Label>
+                <p className="text-xs text-muted-foreground">
+                  {t("Allow customers to submit product reviews.")}
+                </p>
+              </div>
+              <Switch
+                id="settings-review-active"
+                checked={form.reviewActive}
+                onCheckedChange={(checked) =>
+                  setForm((current) => ({ ...current, reviewActive: checked }))
+                }
+              />
+            </div>
+            {settings?.api_key && (
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="settings-api-key">{t("Meta API key")}</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="settings-api-key"
+                    value={settings.api_key}
+                    readOnly
+                    className="font-mono"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("Copy API key")}
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(settings.api_key);
+                        toast.success(t("API key copied"));
+                      } catch {
+                        toast.error(t("Could not copy API key"));
+                      }
+                    }}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 

@@ -65,10 +65,15 @@ export default function ProductForm() {
     key: ["attributes-lists"],
     url: "/sub_admin/attributes/lists",
   });
+  const { data: productSelectRes, isError: productSelectError } = useGet({
+    key: ["products-select"],
+    url: "/sub_admin/products/select",
+  });
 
   const lists = listsRes?.data || {};
   const attributes = attrsRes?.data?.attributes || [];
   const rawProduct = initialFromState || data?.data?.product;
+  const recommendedProducts = productSelectRes?.data?.products || [];
 
   // خريطة سريعة لمعرفة كل valueId يتبع أي attributeId
   const valueToAttrMap = useMemo(() => {
@@ -100,6 +105,12 @@ export default function ProductForm() {
     today_deal: false,
     free_shipping: false,
     published: true,
+    seller_count: 0,
+    is_featured: false,
+    recomm_products_ids: [],
+    related_stock: true,
+    stock_status: "show",
+    specific_stock: "",
   });
 
   const [mainImageFile, setMainImageFile] = useState(null);
@@ -135,6 +146,19 @@ export default function ProductForm() {
         free_shipping: Boolean(rawProduct.free_shipping),
         published:
           rawProduct.published !== undefined ? Boolean(rawProduct.published) : true,
+        seller_count: rawProduct.seller_count ?? 0,
+        is_featured: Boolean(rawProduct.is_featured),
+        recomm_products_ids: Array.isArray(rawProduct.recomm_products_ids)
+          ? rawProduct.recomm_products_ids.map((product) =>
+              typeof product === "string" ? product : product.id
+            )
+          : [],
+        related_stock:
+          rawProduct.related_stock !== undefined
+            ? Boolean(rawProduct.related_stock)
+            : true,
+        stock_status: rawProduct.stock_status || "show",
+        specific_stock: rawProduct.specific_stock ?? "",
       });
       setMainImagePreview(rawProduct.image || "");
       setExistingGallery(
@@ -372,6 +396,15 @@ export default function ProductForm() {
       .filter((v) => v.value_ids.length > 0);
 
     const galleryFiles = galleryItems.map((item) => item.file);
+    if (
+      form.stock_status === "specific" &&
+      (!Number.isInteger(Number(form.specific_stock)) ||
+        Number(form.specific_stock) <= 0)
+    ) {
+      setActiveTab("pricing");
+      toast.error("Specific stock must be a positive whole number");
+      return;
+    }
 
     const payload = {
       name: nameObj,
@@ -390,6 +423,15 @@ export default function ProductForm() {
       today_deal: Boolean(form.today_deal),
       free_shipping: Boolean(form.free_shipping),
       published: Boolean(form.published),
+      seller_count: Number(form.seller_count),
+      is_featured: Boolean(form.is_featured),
+      recomm_products_ids: form.recomm_products_ids.filter(
+        (productId) => productId !== id
+      ),
+      related_stock: Boolean(form.related_stock),
+      stock_status: form.stock_status,
+      specific_stock:
+        form.stock_status === "specific" ? Number(form.specific_stock) : null,
       image: mainImagePreview || undefined,
       gallery: existingGallery.length > 0 ? existingGallery : null,
     };
@@ -603,6 +645,15 @@ export default function ProductForm() {
                   />
                   <Label>Free Shipping</Label>
                 </div>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={form.is_featured}
+                    onCheckedChange={(v) =>
+                      setForm((current) => ({ ...current, is_featured: v }))
+                    }
+                  />
+                  <Label>Featured</Label>
+                </div>
               </div>
             </div>
           )}
@@ -637,6 +688,102 @@ export default function ProductForm() {
                   onChange={(e) => setForm({ ...form, stock: e.target.value })}
                   placeholder="0"
                 />
+              </div>
+              <div className="space-y-2">
+                <Label>Seller Count</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={form.seller_count}
+                  onChange={(e) =>
+                    setForm({ ...form, seller_count: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Stock Display</Label>
+                <Select
+                  value={form.stock_status}
+                  onValueChange={(value) =>
+                    setForm((current) => ({
+                      ...current,
+                      stock_status: value,
+                      specific_stock:
+                        value === "specific" ? current.specific_stock : "",
+                    }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="show">Show actual stock</SelectItem>
+                    <SelectItem value="hide">Hide stock</SelectItem>
+                    <SelectItem value="specific">Show specific stock</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {form.stock_status === "specific" && (
+                <div className="space-y-2">
+                  <Label>Specific Stock</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={form.specific_stock}
+                    onChange={(e) =>
+                      setForm({ ...form, specific_stock: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={form.related_stock}
+                  onCheckedChange={(value) =>
+                    setForm((current) => ({ ...current, related_stock: value }))
+                  }
+                />
+                <Label>Link order to stock availability</Label>
+              </div>
+              <div className="space-y-2 sm:col-span-2 md:col-span-3">
+                <Label>Recommended Products</Label>
+                <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-3">
+                  {productSelectError && (
+                    <p className="text-sm text-destructive">
+                      Could not load recommended products.
+                    </p>
+                  )}
+                  {recommendedProducts
+                    .filter((product) => product.id !== id)
+                    .map((product) => (
+                      <label key={product.id} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={form.recomm_products_ids.includes(product.id)}
+                          onChange={(event) =>
+                            setForm((current) => ({
+                              ...current,
+                              recomm_products_ids: event.target.checked
+                                ? [...current.recomm_products_ids, product.id]
+                                : current.recomm_products_ids.filter(
+                                    (productId) => productId !== product.id
+                                  ),
+                            }))
+                          }
+                        />
+                        {product.name}
+                      </label>
+                    ))}
+                  {!productSelectError && recommendedProducts.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      No products available.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           )}

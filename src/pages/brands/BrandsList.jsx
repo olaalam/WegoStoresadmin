@@ -36,6 +36,7 @@ export default function BrandsList() {
       ),
     },
     { accessorKey: "name", header: "Brand Name" },
+    { accessorKey: "featured", header: "Featured" },
   ];
 
   return (

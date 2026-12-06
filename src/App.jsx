@@ -47,13 +47,14 @@ import PaymentGateways from "@/pages/payment-gateways/PaymentGateways";
 import BoostaSettings from "@/pages/shipping/BoostaSettings";
 import UpgradePackage from "@/pages/UpgradePackage";
 import ThemesSettings from "@/pages/themes/ThemesSettings";
-import SectionsPage from "@/pages/sections/SectionsPage";
-import SectionsAdd from "@/pages/sections/SectionsAdd";
+import ThemeSections from "@/pages/sections/ThemeSections";
 import ContactsList from "@/pages/contacts/ContactsList";
 import CustomDomains from "@/pages/custom-domains/CustomDomains";
 import StoreSettings from "@/pages/StoreSettings";
 import BulkApply from "@/pages/BulkApply";
 import Reports from "@/pages/Reports";
+import BundlesList from "@/pages/bundles/BundlesList";
+import BundleForm from "@/pages/bundles/BundleForm";
 
 function App() {
   return (
@@ -69,6 +70,9 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/settings" element={<StoreSettings />} />
           <Route path="/bulk-apply" element={<BulkApply />} />
+          <Route path="/bundles" element={<BundlesList />} />
+          <Route path="/bundles/add" element={<BundleForm />} />
+          <Route path="/bundles/edit/:id" element={<BundleForm />} />
           <Route path="/reports" element={<Reports />} />
 
           {/* Admins */}
@@ -167,13 +171,12 @@ function App() {
           <Route path="/payment-gateways" element={<PaymentGateways />} />
           <Route path="/boosta" element={<BoostaSettings />} />
           <Route path="/themes" element={<ThemesSettings />} />
-          <Route path="/sections" element={<SectionsPage />} />
-          <Route path="/sections/add" element={<SectionsAdd />} />
-          <Route path="/sections/edit/:id" element={<SectionsAdd />} />
+          <Route path="/sections" element={<ThemeSections />} />
 
           {/* Orders */}
           <Route path="/orders" element={<OrdersList />} />
           <Route path="/orders/pending" element={<OrdersList />} />
+          <Route path="/orders/confirmed" element={<OrdersList />} />
           <Route path="/orders/accepted" element={<OrdersList />} />
           <Route path="/orders/rejected" element={<OrdersList />} />
           <Route path="/orders/cancelled" element={<OrdersList />} />

@@ -25,6 +25,7 @@ export default function BrandForm() {
       accept: "image/*",
       required: !id,
     },
+    { name: "featured", label: "Featured", type: "switch", required: true },
   ];
 
   return (
@@ -34,9 +35,9 @@ export default function BrandForm() {
       queryKey="brands"
       method={id ? "PUT" : "POST"}
       fields={fields}
-      initialData={initialData}
+      initialData={initialData || { featured: false }}
       transformPayload={(values) => {
-        const payload = { name: values.name };
+        const payload = { name: values.name, featured: Boolean(values.featured) };
         if (values.logo instanceof File || typeof values.logo === "string") {
           payload.logo = values.logo;
         }

@@ -60,6 +60,9 @@ export default function ProductsList() {
       header: "Brand",
       cell: ({ row }) => row.original.brand?.name || "—",
     },
+    { accessorKey: "seller_count", header: "Seller Count" },
+    { accessorKey: "is_featured", header: "Featured" },
+    { accessorKey: "stock_status", header: "Stock Display" },
     {
       accessorKey: "stock",
       header: "Stock",
