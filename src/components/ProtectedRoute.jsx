@@ -7,7 +7,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (!token) {
-    return null;
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   if (blockedToUpgrade && location.pathname !== "/upgrade") {

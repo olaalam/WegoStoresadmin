@@ -191,9 +191,12 @@ export default function ModulesHome() {
                 url: getAccessibleRoute(user, permissions, action.url),
               }))
               .filter((action) => action.url);
+            if (actions.length === 0) return null;
+
             return {
               ...group,
               actions,
+              url: actions[0].url,
               links: actions.map((action) => action.title),
             };
           }
@@ -277,33 +280,6 @@ export default function ModulesHome() {
                 </p>
               </>
             );
-
-            if (group.actions) {
-              return (
-                <section
-                  key={group.title}
-                  className="flex min-h-[190px] flex-col items-center justify-center rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card to-zinc-100/80 px-5 py-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg hover:shadow-black/5 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70"
-                >
-                  {cardContent}
-                  {/* <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    {group.actions.map((action) => {
-                      const ActionIcon = action.icon;
-                      return (
-                        <button
-                          key={action.url}
-                          type="button"
-                          onClick={() => navigate(action.url)}
-                          className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-accent-foreground"
-                        >
-                          <ActionIcon className="h-3.5 w-3.5" />
-                          {t(action.title)}
-                        </button>
-                      );
-                    })}
-                  </div> */}
-                </section>
-              );
-            }
 
             return (
               <button

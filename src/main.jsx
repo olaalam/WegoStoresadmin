@@ -7,6 +7,10 @@ import { Toaster } from "sonner";
 import "./index.css";
 import App from "./App.jsx";
 
+if (window.location.pathname === "/") {
+  window.history.replaceState(null, "", `/admin/home${window.location.search}${window.location.hash}`);
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -20,7 +24,7 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename="/admin">
         <App />
         <Toaster richColors position="top-center" />
       </BrowserRouter>

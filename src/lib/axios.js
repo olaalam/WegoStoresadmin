@@ -59,9 +59,9 @@ api.interceptors.response.use(
       localStorage.removeItem("wego-auth-storage");
       if (
         typeof window !== "undefined" &&
-        !window.location.pathname.startsWith("/login")
+        !window.location.pathname.startsWith("/admin/login")
       ) {
-        window.location.href = "/login";
+        window.location.href = "/admin/login";
       }
     }
 
@@ -83,9 +83,9 @@ api.interceptors.response.use(
           .setUpgradeStatus(responseData.upgrade ?? true, true);
         if (
           typeof window !== "undefined" &&
-          window.location.pathname !== "/upgrade"
+          window.location.pathname !== "/admin/upgrade"
         ) {
-          window.location.assign("/upgrade");
+          window.location.assign("/admin/upgrade");
         }
       }
     }

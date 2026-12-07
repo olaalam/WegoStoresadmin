@@ -192,7 +192,7 @@ function App() {
         </Route>
       </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     </I18nProvider>
   );
