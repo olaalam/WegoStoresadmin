@@ -30,10 +30,10 @@ const ROUTE_PERMISSIONS = {
 
 const ACTION_ALIASES = {
   add: ["add", "create"],
-  view: ["view"],
-  edit: ["edit"],
+  view: ["view", "read"],
+  edit: ["edit", "update"],
   delete: ["delete"],
-  apply: ["apply"],
+  apply: ["apply", "add", "create", "edit", "update"],
 };
 
 export function hasPermission(user, permissions, moduleName, action = "view") {
@@ -43,17 +43,24 @@ export function hasPermission(user, permissions, moduleName, action = "view") {
     : Array.isArray(user.permissions)
       ? user.permissions
       : [];
-  const entry = assigned.find((item) => item?.permission === moduleName);
-  if (!entry || !Array.isArray(entry.actions)) return false;
+  if (assigned.length === 0) return true;
+
+  const entries = assigned.filter((item) => item?.permission === moduleName);
+  if (entries.length === 0) return false;
+
+  const allowedActions = entries.flatMap((entry) =>
+    Array.isArray(entry.actions) ? entry.actions : []
+  );
   const acceptedActions = ACTION_ALIASES[action] || [action];
-  return entry.actions.includes("all") ||
-    acceptedActions.some((allowed) => entry.actions.includes(allowed));
+  return allowedActions.includes("all") ||
+    acceptedActions.some((allowed) => allowedActions.includes(allowed));
 }
 
 export function getRoutePermission(pathname) {
   const segments = pathname.split("/").filter(Boolean);
   const route = segments[0];
-  if (route === "home" || !route) return { module: "dashboard", action: "view" };
+  if (route === "home") return null;
+  if (!route) return { module: "dashboard", action: "view" };
   if (route === "bulk-apply") {
     return { any: ["taxes", "discounts", "flash_discounts"], action: "apply" };
   }

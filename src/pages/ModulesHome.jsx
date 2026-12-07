@@ -36,6 +36,11 @@ const moduleGroups = [
     url: "/",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Dashboard", "Store Settings", "Custom Domain"],
+    routes: [
+      { title: "Dashboard", url: "/" },
+      { title: "Store Settings", url: "/settings" },
+      { title: "Custom Domain", url: "/custom-domains" },
+    ],
   },
   {
     title: "Order Management",
@@ -53,6 +58,7 @@ const moduleGroups = [
       "Delivered",
       "Rated Orders",
     ],
+    routes: [{ title: "All Orders", url: "/orders" }],
   },
   {
     title: "Product Management",
@@ -60,6 +66,13 @@ const moduleGroups = [
     url: "/products",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Products", "Categories", "Brands", "Attributes", "Warranties"],
+    routes: [
+      { title: "Products", url: "/products" },
+      { title: "Categories", url: "/categories" },
+      { title: "Brands", url: "/brands" },
+      { title: "Attributes", url: "/attributes" },
+      { title: "Warranties", url: "/warranties" },
+    ],
   },
   {
     title: "Customers & Support",
@@ -67,6 +80,10 @@ const moduleGroups = [
     url: "/customers",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Customers", "Contacts"],
+    routes: [
+      { title: "Customers", url: "/customers" },
+      { title: "Contacts", url: "/contacts" },
+    ],
   },
   {
     title: "Marketing & Pricing",
@@ -88,6 +105,10 @@ const moduleGroups = [
     url: "/themes",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Themes", "Sections"],
+    routes: [
+      { title: "Themes", url: "/themes" },
+      { title: "Sections", url: "/sections" },
+    ],
   },
   {
     title: "Location & Shipping",
@@ -95,6 +116,11 @@ const moduleGroups = [
     url: "/cities",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Cities", "Zones", "Boosta Shipping"],
+    routes: [
+      { title: "Cities", url: "/cities" },
+      { title: "Zones", url: "/zones" },
+      { title: "Boosta Shipping", url: "/boosta" },
+    ],
   },
   {
     title: "Payments",
@@ -102,6 +128,10 @@ const moduleGroups = [
     url: "/payment-methods",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Payment Methods", "Payment Gateways"],
+    routes: [
+      { title: "Payment Methods", url: "/payment-methods" },
+      { title: "Payment Gateways", url: "/payment-gateways" },
+    ],
   },
   {
     title: "Reports",
@@ -109,6 +139,7 @@ const moduleGroups = [
     url: "/reports",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Reports"],
+    routes: [{ title: "Reports", url: "/reports" }],
   },
   {
     title: "Users & Permissions",
@@ -116,6 +147,10 @@ const moduleGroups = [
     url: "/admins",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Admins", "Roles"],
+    routes: [
+      { title: "Admins", url: "/admins" },
+      { title: "Roles", url: "/roles" },
+    ],
   },
   {
     title: "Settings & Languages",
@@ -123,8 +158,20 @@ const moduleGroups = [
     url: "/languages",
     accent: "from-zinc-800 to-zinc-600",
     links: ["Languages", "Store Settings"],
+    routes: [
+      { title: "Languages", url: "/languages" },
+      { title: "Store Settings", url: "/settings" },
+    ],
   },
 ];
+
+function getAccessibleRoute(user, permissions, pathname) {
+  if (canAccessRoute(user, permissions, pathname)) return pathname;
+  if (canAccessRoute(user, permissions, `${pathname}/add`)) {
+    return `${pathname}/add`;
+  }
+  return null;
+}
 
 export default function ModulesHome() {
   const navigate = useNavigate();
@@ -141,11 +188,7 @@ export default function ModulesHome() {
             const actions = group.actions
               .map((action) => ({
                 ...action,
-                url: canAccessRoute(user, permissions, action.url)
-                  ? action.url
-                  : canAccessRoute(user, permissions, `${action.url}/add`)
-                    ? `${action.url}/add`
-                    : null,
+                url: getAccessibleRoute(user, permissions, action.url),
               }))
               .filter((action) => action.url);
             return {
@@ -154,21 +197,23 @@ export default function ModulesHome() {
               links: actions.map((action) => action.title),
             };
           }
+
+          const accessibleRoutes = (group.routes || [])
+            .map((route) => ({
+              ...route,
+              url: getAccessibleRoute(user, permissions, route.url),
+            }))
+            .filter((route) => route.url);
+
+          if (accessibleRoutes.length === 0) return null;
+
           return {
             ...group,
-            url: canAccessRoute(user, permissions, group.url)
-              ? group.url
-              : canAccessRoute(user, permissions, `${group.url}/add`)
-                ? `${group.url}/add`
-                : group.url,
+            url: accessibleRoutes[0].url,
+            links: accessibleRoutes.map((route) => route.title),
           };
         })
-        .filter((group) =>
-          group.actions
-            ? group.actions.length > 0
-            : canAccessRoute(user, permissions, group.url) ||
-              canAccessRoute(user, permissions, `${group.url}/add`)
-        ),
+        .filter(Boolean),
     [user, permissions]
   );
 
@@ -240,7 +285,7 @@ export default function ModulesHome() {
                   className="flex min-h-[190px] flex-col items-center justify-center rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card to-zinc-100/80 px-5 py-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg hover:shadow-black/5 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70"
                 >
                   {cardContent}
-                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {/* <div className="mt-5 flex flex-wrap justify-center gap-2">
                     {group.actions.map((action) => {
                       const ActionIcon = action.icon;
                       return (
@@ -255,7 +300,7 @@ export default function ModulesHome() {
                         </button>
                       );
                     })}
-                  </div>
+                  </div> */}
                 </section>
               );
             }

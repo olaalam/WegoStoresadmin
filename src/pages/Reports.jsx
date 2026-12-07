@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useGet } from "@/hooks/useGet";
+import { extractApiError } from "@/lib/axios";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,11 +42,15 @@ function formatNumber(value, language) {
     : "0";
 }
 
-function ReportError({ message, onRetry }) {
+function ReportError({ message, error, onRetry }) {
   const { t } = useI18n();
+  const detail = error ? extractApiError(error) : "";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-      <span>{t(message)}</span>
+      <span>
+        {t(message)}
+        {detail && <span className="ms-1 block text-xs opacity-80 sm:inline">{detail}</span>}
+      </span>
       {onRetry && (
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           {t("Refresh")}
@@ -93,6 +98,7 @@ export default function Reports() {
     data: salesResponse,
     isLoading: salesLoading,
     isError: salesError,
+    error: salesRequestError,
     refetch: refetchSales,
   } = useGet({
     key: ["reports-sales", filters, language],
@@ -103,6 +109,7 @@ export default function Reports() {
     data: categoriesResponse,
     isLoading: categoriesLoading,
     isError: categoriesError,
+    error: categoriesRequestError,
     refetch: refetchCategories,
   } = useGet({
     key: ["report-categories", language],
@@ -113,6 +120,7 @@ export default function Reports() {
     data: productsResponse,
     isLoading: productsLoading,
     isError: productsError,
+    error: productsRequestError,
     refetch: refetchProducts,
   } = useGet({
     key: ["reports-product-sales", productParams, language],
@@ -123,6 +131,7 @@ export default function Reports() {
     data: paymentResponse,
     isLoading: paymentLoading,
     isError: paymentError,
+    error: paymentRequestError,
     refetch: refetchPayments,
   } = useGet({
     key: ["reports-payment-method-sales", filters, language],
@@ -133,6 +142,7 @@ export default function Reports() {
     data: variantsResponse,
     isLoading: variantsLoading,
     isError: variantsError,
+    error: variantsRequestError,
     refetch: refetchVariants,
   } = useGet({
     key: ["reports-product-variants", selectedProduct?.product_id, filters, language],
@@ -254,7 +264,11 @@ export default function Reports() {
           <p className="mt-1 text-sm text-muted-foreground">{t("Sales overview")}</p>
         </div>
         {salesError ? (
-          <ReportError message="Could not load this report." onRetry={refetchSales} />
+          <ReportError
+            message="Could not load this report."
+            error={salesRequestError}
+            onRetry={refetchSales}
+          />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {totalCards.map(({ label, amount, icon: Icon, primary }) => (
@@ -358,12 +372,14 @@ export default function Reports() {
         {categoriesError && (
           <ReportError
             message="Could not load categories."
+            error={categoriesRequestError}
             onRetry={refetchCategories}
           />
         )}
         {productsError ? (
           <ReportError
             message="Could not load this report."
+            error={productsRequestError}
             onRetry={refetchProducts}
           />
         ) : (
@@ -490,6 +506,7 @@ export default function Reports() {
                 {variantsError ? (
                   <ReportError
                     message="Could not load product variants."
+                    error={variantsRequestError}
                     onRetry={refetchVariants}
                   />
                 ) : variantsLoading ? (
@@ -583,6 +600,7 @@ export default function Reports() {
         {paymentError ? (
           <ReportError
             message="Could not load this report."
+            error={paymentRequestError}
             onRetry={refetchPayments}
           />
         ) : (

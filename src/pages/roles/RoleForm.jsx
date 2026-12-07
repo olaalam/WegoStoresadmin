@@ -56,11 +56,7 @@ export default function RoleForm() {
           if (p?.permission) {
             nextMap[p.permission] = {
               ...(p.id ? { id: p.id } : {}),
-              actions: Array.isArray(p.actions)
-                ? p.actions.map((action) =>
-                    action === "create" ? "add" : action
-                  )
-                : [],
+              actions: Array.isArray(p.actions) ? [...p.actions] : [],
             };
           }
         });
