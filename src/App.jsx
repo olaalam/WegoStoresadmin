@@ -26,6 +26,8 @@ import ZonesList from "@/pages/zones/ZonesList";
 import ZoneForm from "@/pages/zones/ZoneForm";
 import CategoriesList from "@/pages/categories/CategoriesList";
 import CategoryForm from "@/pages/categories/CategoryForm";
+import SubCategoriesList from "@/pages/SubCategory/SubCategory";
+import SubCategoryForm from "@/pages/SubCategory/SubCategoryForm";
 import BrandsList from "@/pages/brands/BrandsList";
 import BrandForm from "@/pages/brands/BrandForm";
 import AttributesList from "@/pages/attributes/AttributesList";
@@ -123,6 +125,9 @@ function App() {
           <Route path="/categories" element={<CategoriesList />} />
           <Route path="/categories/add" element={<CategoryForm />} />
           <Route path="/categories/edit/:id" element={<CategoryForm />} />
+          <Route path="/sub_categories" element={<SubCategoriesList />} />
+          <Route path="/sub_categories/add" element={<SubCategoryForm />} />
+          <Route path="/sub_categories/edit/:id" element={<SubCategoryForm />} />
 
           {/* Brands */}
           <Route path="/brands" element={<BrandsList />} />

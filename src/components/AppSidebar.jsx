@@ -28,7 +28,14 @@ import { canAccessRoute } from "@/lib/permissions";
 
 // مجموعات الموديولات: لو المستخدم دخل أي مسار جوه مجموعة، يظهر عناصر المجموعة دي فقط
 const MODULE_GROUPS = [
-  ["/products", "/categories", "/brands", "/attributes", "/warranties"],
+  [
+    "/products",
+    "/categories",
+    "/sub_categories",
+    "/brands",
+    "/attributes",
+    "/warranties",
+  ],
   ["/customers", "/addresses", "/contacts"],
   ["/cities", "/zones"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply"],

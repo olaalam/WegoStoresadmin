@@ -115,6 +115,7 @@ export const adminNavItems = [
   },
   { title: "Products", url: "/products", icon: Package },
   { title: "Categories", url: "/categories", icon: FolderTree },
+  { title: "Sub Categories", url: "/sub_categories", icon: FolderTree },
   { title: "Brands", url: "/brands", icon: Award },
   { title: "Attributes", url: "/attributes", icon: SlidersHorizontal },
   { title: "Customers", url: "/customers", icon: Users },
