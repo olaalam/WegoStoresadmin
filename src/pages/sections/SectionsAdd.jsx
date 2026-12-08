@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import {
   Link2,
   ArrowUp,
   ArrowDown,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -1010,34 +1011,13 @@ function LinksListEditor({ label, links = [], onChange }) {
   );
 }
 
-function DynamicSectionBuilder({ watch, setValue }) {
+function DynamicSectionBuilder({ watch, setValue, sectionName }) {
   const { t } = useI18n();
   const sectionType = watch("sectionType") || "custom";
   const schema = SECTION_SCHEMAS[sectionType] || SECTION_SCHEMAS.custom;
   const items = watch("items") || [];
   const fullWidth = Boolean(watch("settings.full_width"));
   const themeVariant = watch("settings.theme_variant") || "default";
-
-  const handleTypeChange = (nextType) => {
-    const nextSchema = SECTION_SCHEMAS[nextType] || SECTION_SCHEMAS.custom;
-    setValue("sectionType", nextType, { shouldDirty: true });
-    if (nextSchema.defaultName) {
-      setValue("name", nextSchema.defaultName, { shouldDirty: true });
-    }
-    setValue("order", nextSchema.defaultOrder, { shouldDirty: true });
-
-    const currentItems = watch("items") || [];
-    const baseFirst = {
-      ...createEmptyItem(nextType),
-      ...(currentItems[0] || {}),
-    };
-
-    if (nextSchema.mode === "single") {
-      setValue("items", [baseFirst], { shouldDirty: true });
-    } else if (currentItems.length === 0) {
-      setValue("items", [createEmptyItem(nextType)], { shouldDirty: true });
-    }
-  };
 
   const handleAddItem = () => {
     setValue("items", [...items, createEmptyItem(sectionType)], {
@@ -1084,20 +1064,20 @@ function DynamicSectionBuilder({ watch, setValue }) {
     <div className="space-y-6">
       {/* Section Template & Display Order */}
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 md:grid-cols-12">
+        {/* Section name & template come from the super admin: read-only here */}
         <div className="space-y-1.5 md:col-span-5">
-          <Label className="text-xs font-semibold">{t("Section Template")}</Label>
-          <Select value={sectionType} onValueChange={handleTypeChange}>
-            <SelectTrigger className="h-10 bg-background">
-              <SelectValue placeholder={t("Choose template")} />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(SECTION_SCHEMAS).map(([key, cfg]) => (
-                <SelectItem key={key} value={key}>
-                  {cfg.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label className="flex items-center gap-1 text-xs font-semibold">
+            <Lock className="h-3.5 w-3.5" />
+            {t("Section")}
+          </Label>
+          <div className="flex h-10 items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-3">
+            <span className="truncate font-mono text-sm font-semibold text-foreground">
+              {sectionName || "—"}
+            </span>
+            <span className="ms-auto shrink-0 rounded-md border px-2 py-0.5 text-[10px] text-muted-foreground">
+              {t(schema.label)}
+            </span>
+          </div>
           <p className="text-[11px] text-muted-foreground">
             {t(schema.description)}
           </p>
@@ -1445,19 +1425,7 @@ export default function SectionsAdd() {
   }, [stateSection, fetchedResponse]);
 
   const initialData = useMemo(() => {
-    if (!isEditMode) {
-      return {
-        name: "hero_banner",
-        sectionType: "hero_banner",
-        order: 2,
-        settings: {
-          full_width: false,
-          theme_variant: "default",
-        },
-        items: [createEmptyItem("hero_banner")],
-        status: true,
-      };
-    }
+    if (!isEditMode) return null;
 
     const detectedType = detectSectionType(sectionRecord, identifier);
     const normalized = normalizeSectionData(sectionRecord?.data, detectedType);
@@ -1477,7 +1445,8 @@ export default function SectionsAdd() {
   }, [isEditMode, sectionRecord, identifier]);
 
   const transformPayload = (values) => {
-    const cleanName = String(values.name || "").trim();
+    // The name is owned by the super admin: never take it from the form.
+    const cleanName = String(sectionRecord?.name || values.name || "").trim();
     if (!cleanName) {
       toast.error(t("Section name is required"));
       throw new Error("Section name is required");
@@ -1573,13 +1542,6 @@ export default function SectionsAdd() {
   const fields = useMemo(
     () => [
       {
-        name: "name",
-        label: "Section Key / Name",
-        type: "text",
-        required: true,
-        placeholder: "e.g. header, footer, hero_banner, about_us",
-      },
-      {
         name: "status",
         label: "Active Status",
         type: "switch",
@@ -1598,6 +1560,11 @@ export default function SectionsAdd() {
     });
   };
 
+  // Sections are created by the super admin; the store admin can only edit.
+  if (!isEditMode) {
+    return <Navigate to="/sections" replace />;
+  }
+
   if (isEditMode && isFetchingSection && !sectionRecord) {
     return (
       <div className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">
@@ -1613,7 +1580,7 @@ export default function SectionsAdd() {
         title="Section"
         apiUrl="/sub_admin/sections"
         queryKey={["sections"]}
-        method={isEditMode ? "put" : "post"}
+        method="put"
         bypassIdInEdit
         fields={fields}
         initialData={initialData}
@@ -1621,7 +1588,11 @@ export default function SectionsAdd() {
         onSuccessAction={handleSuccess}
       >
         {({ watch, setValue }) => (
-          <DynamicSectionBuilder watch={watch} setValue={setValue} />
+          <DynamicSectionBuilder
+            watch={watch}
+            setValue={setValue}
+            sectionName={sectionRecord?.name || initialData?.name}
+          />
         )}
       </AddPage>
     </div>

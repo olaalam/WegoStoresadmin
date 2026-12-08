@@ -58,6 +58,8 @@ import BulkApply from "@/pages/BulkApply";
 import Reports from "@/pages/Reports";
 import BundlesList from "@/pages/bundles/BundlesList";
 import BundleForm from "@/pages/bundles/BundleForm";
+import Sections from "./pages/sections/SectionsPage";
+import SectionsAdd from "./pages/sections/SectionsAdd";
 
 function App() {
   return (
@@ -178,7 +180,9 @@ function App() {
           <Route path="/payment-gateways" element={<PaymentGateways />} />
           <Route path="/boosta" element={<BoostaSettings />} />
           <Route path="/themes" element={<ThemesSettings />} />
-          <Route path="/sections" element={<ThemeSections />} />
+          <Route path="/sections" element={<Sections />} />
+     <Route path="/sections/edit/:sectionId" element={<SectionsAdd />} />
+
 
           {/* Orders */}
           <Route path="/orders" element={<OrdersList />} />

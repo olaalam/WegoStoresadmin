@@ -292,10 +292,6 @@ export default function Sections() {
     totalPages: 1,
   };
 
-  const handleAdd = () => {
-    navigate("/sections/add");
-  };
-
   const handleEdit = (section) => {
     const identifier = section?.id || section?.name;
     navigate(`/sections/edit/${encodeURIComponent(identifier)}`, {
@@ -318,32 +314,7 @@ export default function Sections() {
 
   const columns = useMemo(
     () => [
-      {
-        accessorKey: "order",
-        header: "Order",
-        cell: ({ row }) => (
-          <span className="font-mono text-xs text-muted-foreground">
-            {row.original.order ?? "—"}
-          </span>
-        ),
-      },
-      {
-        id: "preview",
-        header: "Image",
-        cell: ({ row }) => {
-          const img = getFirstImage(row.original.data);
-          return img ? (
-            <img
-              src={img}
-              alt={row.original.name}
-              className="h-9 w-14 rounded-md border border-zinc-200 object-cover dark:border-zinc-700"
-              loading="lazy"
-            />
-          ) : (
-            <span className="text-xs text-muted-foreground">—</span>
-          );
-        },
-      },
+
       {
         accessorKey: "name",
         header: "Section Name",
@@ -378,10 +349,10 @@ export default function Sections() {
         },
       },
       {
-        id: "settings",
-        header: "Settings",
+        id: "theme_name",
+        header: "ThemeName",
         cell: ({ row }) => {
-          const entries = Object.entries(row.original.settings ?? {});
+          const entries = Object.entries(row.theme_name ?? {});
           if (!entries.length) {
             return <span className="text-xs text-muted-foreground">—</span>;
           }
@@ -476,7 +447,6 @@ export default function Sections() {
         data={sections}
         isLoading={isLoading}
         queryKey={["sections"]}
-        onAdd={handleAdd}
         onEdit={handleEdit}
         editApiUrl="/sub_admin/sections"
         statusWithoutId
