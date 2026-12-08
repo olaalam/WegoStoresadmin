@@ -43,7 +43,6 @@ import { useI18n } from "@/i18n/I18nProvider";
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending", icon: Clock3 },
   { value: "approve", label: "Approved", icon: CheckCircle2 },
-  { value: "reject", label: "Rejected", icon: XCircle },
   { value: "faild", label: "Failed", icon: XCircle },
   { value: "canceled", label: "Cancelled", icon: XCircle },
   { value: "returned", label: "Returned", icon: RotateCcw },
@@ -62,11 +61,7 @@ const STATUS_STYLES = {
     activeBtn:
       "border-zinc-600 bg-zinc-200 text-zinc-950 ring-1 ring-zinc-600 dark:border-zinc-400 dark:bg-zinc-700 dark:text-white",
   },
-  reject: {
-    pill: "border-zinc-500 bg-zinc-300 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-600 dark:text-white",
-    activeBtn:
-      "border-zinc-700 bg-zinc-300 text-zinc-950 ring-1 ring-zinc-700 dark:border-zinc-400 dark:bg-zinc-600 dark:text-white",
-  },
+
   faild: {
     pill: "border-zinc-800 bg-zinc-900 text-white dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100",
     activeBtn:
