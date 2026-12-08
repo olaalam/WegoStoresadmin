@@ -20,6 +20,7 @@ import {
   Bell,
   CheckCheck,
   Languages,
+  Globe2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -48,13 +49,17 @@ function getNotificationOrderId(notification) {
 }
 
 export default function Layout() {
-  const { setLogout, user, upgrade } = useAuthStore();
+  const { setLogout, user, upgrade, subdomain } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const { language, setLanguage, isRTL, t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isModulesHome = location.pathname === "/home";
+  const storeUrl =
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain || "")
+      ? `https://${subdomain}.wegostores.com`
+      : null;
 
   const unreadCount = useNotificationStore((s) => s.unreadCount);
   const addLive = useNotificationStore((s) => s.addLive);
@@ -170,6 +175,19 @@ export default function Layout() {
 
               {/* Right: Notifications Dropdown, Theme Toggle & Profile Dropdown */}
               <div className="flex items-center gap-2">
+                {storeUrl && (
+                  <a
+                    href={storeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95"
+                    title={t("Open store")}
+                    aria-label={t("Open store")}
+                  >
+                    <Globe2 className="w-5 h-5" />
+                  </a>
+                )}
+
                 {/* Notifications Select / Dropdown */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
