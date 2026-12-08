@@ -2,28 +2,42 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
 
+// The API may return name as { en, ar }, as ["Cairo", "القاهرة"], or as a plain string
+const pickName = (name, lang) => {
+  if (!name) return "";
+  if (Array.isArray(name)) return name[lang === "en" ? 0 : 1] || "";
+  if (typeof name === "object") {
+    const value = name[lang];
+    return Array.isArray(value) ? value[0] || "" : value || "";
+  }
+  return lang === "en" ? String(name) : "";
+};
+
 export default function CityForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const initialFromState = location.state?.item;
+  const isEdit = Boolean(id);
 
-  const { data } = useGet({
+  // Always fetch by id in edit mode, even when the row was passed in router state
+  const { data, isLoading } = useGet({
     key: ["city", id],
     url: `/sub_admin/cities/${id}`,
-    enabled: Boolean(id) && !initialFromState,
+    enabled: isEdit,
   });
 
-  const rawCity = initialFromState || data?.data?.city;
+  // Fresh API data wins; router state is only a fallback while it loads
+  const rawCity = data?.data?.city || initialFromState;
   const initialData = rawCity
     ? {
         ...rawCity,
-        name_en: Array.isArray(rawCity.name?.en) ? rawCity.name?.en[0] || "" : rawCity.name?.en || "",
-        name_ar: Array.isArray(rawCity.name?.ar) ? rawCity.name?.ar[0] || "" : rawCity.name?.ar || "",
+        name_en: pickName(rawCity.name, "en"),
+        name_ar: pickName(rawCity.name, "ar"),
       }
     : undefined;
 
-  const fields = [  
+  const fields = [
     {
       name: "name_en",
       label: "City Name (Primary / EN)",
@@ -39,12 +53,18 @@ export default function CityForm() {
     { name: "status", label: "Active", type: "switch", required: false },
   ];
 
+  if (isEdit && isLoading && !initialFromState) {
+    return <div className="p-6 text-sm text-muted-foreground">Loading city…</div>;
+  }
+
   return (
     <AddPage
+      // Remount when the fetched city arrives so the form picks up the new values
+      key={data?.data?.city ? `city-${id}-loaded` : `city-${id ?? "new"}`}
       title="City"
       apiUrl="/sub_admin/cities"
       queryKey="cities"
-      method={id ? "PUT" : "POST"}
+      method={isEdit ? "PUT" : "POST"}
       fields={fields}
       initialData={initialData}
       transformPayload={(values) => {

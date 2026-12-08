@@ -76,6 +76,10 @@ export default function ProductForm() {
   });
 
   const lists = listsRes?.data || {};
+  const categories = Array.isArray(lists.categories) ? lists.categories : [];
+  const subCategories = Array.isArray(lists.sub_categories)
+    ? lists.sub_categories
+    : [];
   const attributes = attrsRes?.data?.attributes || [];
   const rawProduct = data?.data?.product || initialFromState;
   const recommendedProducts = productSelectRes?.data?.products || [];
@@ -110,7 +114,7 @@ export default function ProductForm() {
     today_deal: false,
     free_shipping: false,
     published: true,
-    seller_count: 0,
+
     is_featured: false,
     recomm_products_ids: [],
     related_stock: true,
@@ -152,7 +156,7 @@ export default function ProductForm() {
         free_shipping: Boolean(rawProduct.free_shipping),
         published:
           rawProduct.published !== undefined ? Boolean(rawProduct.published) : true,
-        seller_count: rawProduct.seller_count ?? 0,
+
         is_featured: Boolean(rawProduct.is_featured),
         recomm_products_ids: Array.isArray(rawProduct.recomm_products_ids)
           ? rawProduct.recomm_products_ids.map((product) =>
@@ -489,7 +493,7 @@ export default function ProductForm() {
       today_deal: Boolean(form.today_deal),
       free_shipping: Boolean(form.free_shipping),
       published: Boolean(form.published),
-      seller_count: Number(form.seller_count),
+
       is_featured: Boolean(form.is_featured),
       recomm_products_ids: form.recomm_products_ids.filter(
         (productId) => productId !== id
@@ -560,24 +564,50 @@ export default function ProductForm() {
       )
     );
 
-  const renderSelect = (label, fieldKey, options = [], required = false) => (
-    <div className="space-y-2">
+  // Only the sub categories that belong to the chosen category
+  // Plain calculation (not a hook) because the component returns early above
+  const filteredSubCategories = form.category_id
+    ? subCategories.filter(
+        (sub) => String(sub.category_id) === String(form.category_id)
+      )
+    : [];
+
+  const renderSelect = (
+    label,
+    fieldKey,
+    options = [],
+    required = false,
+    { onChange, disabled = false, placeholder } = {}
+  ) => (
+    <div className="min-w-0 space-y-2">
       <Label>
         {label} {required && <span className="text-destructive">*</span>}
       </Label>
       <Select
         value={form[fieldKey] || NONE}
-        onValueChange={(val) =>
-          setForm((prev) => ({ ...prev, [fieldKey]: val === NONE ? "" : val }))
-        }
+        disabled={disabled}
+        onValueChange={(val) => {
+          const next = val === NONE ? "" : val;
+          if (onChange) onChange(next);
+          else setForm((prev) => ({ ...prev, [fieldKey]: next }));
+        }}
       >
-        <SelectTrigger>
-          <SelectValue placeholder={`Select ${label}`} />
+        <SelectTrigger
+          className="w-full min-w-0 overflow-hidden"
+          title={options.find((opt) => opt.id === form[fieldKey])?.name || ""}
+        >
+          <span className="block min-w-0 flex-1 truncate text-start">
+            <SelectValue placeholder={placeholder || `Select ${label}`} />
+          </span>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="max-w-[min(92vw,28rem)]">
           {!required && <SelectItem value={NONE}>None</SelectItem>}
           {options.map((opt) => (
-            <SelectItem key={opt.id} value={opt.id}>
+            <SelectItem
+              key={opt.id}
+              value={opt.id}
+              className="whitespace-normal break-words leading-snug"
+            >
               {opt.name}
             </SelectItem>
           ))}
@@ -674,11 +704,34 @@ export default function ProductForm() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {renderSelect("Category", "category_id", lists.categories, true)}
+                {renderSelect("Category", "category_id", categories, true, {
+                  // Changing the category clears a sub category that belongs to another one
+                  onChange: (val) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      category_id: val,
+                      sub_category_id: subCategories.some(
+                        (sub) =>
+                          sub.id === prev.sub_category_id &&
+                          String(sub.category_id) === String(val)
+                      )
+                        ? prev.sub_category_id
+                        : "",
+                    })),
+                })}
                 {renderSelect(
                   "Sub Category",
                   "sub_category_id",
-                  lists.categories
+                  filteredSubCategories,
+                  false,
+                  {
+                    disabled: !form.category_id,
+                    placeholder: !form.category_id
+                      ? "Select a category first"
+                      : filteredSubCategories.length === 0
+                        ? "No sub categories for this category"
+                        : "Select Sub Category",
+                  }
                 )}
               </div>
             </div>
@@ -687,10 +740,13 @@ export default function ProductForm() {
           {/* Tab 2: Details */}
           {activeTab === "details" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {renderSelect("Brand", "brand_id", lists.brands)}
-                {renderSelect("Warranty", "warrantly_id", lists.warranties)}
-                <div className="space-y-2">
+                {/* Warranty names are long, so it gets the full row on tablets and 2 columns on wide screens */}
+                <div className="min-w-0 sm:col-span-2 sm:row-start-2 xl:row-start-auto">
+                  {renderSelect("Warranty", "warrantly_id", lists.warranties)}
+                </div>
+                <div className="min-w-0 space-y-2">
                   <Label>Shipping Days</Label>
                   <Input
                     type="number"
@@ -701,7 +757,7 @@ export default function ProductForm() {
                     }
                   />
                 </div>
-                <div className="space-y-2 sm:col-span-2 md:col-span-3">
+                <div className="min-w-0 space-y-2 sm:col-span-2 xl:col-span-4">
                   <Label>Warranty Note</Label>
                   <Input
                     value={form.warrantly_note}
@@ -782,7 +838,7 @@ export default function ProductForm() {
                   placeholder="0"
                 />
               </div>
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label>Seller Count</Label>
                 <Input
                   type="number"
@@ -794,7 +850,7 @@ export default function ProductForm() {
                   }
                   required
                 />
-              </div>
+              </div> */}
               <div className="space-y-2">
                 <Label>Stock Display</Label>
                 <Select

@@ -43,7 +43,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 const STATUS_OPTIONS = [
   "pending",
   "approve",
-  "reject",
+
   "faild",
   "canceled",
   "confirmed",
@@ -54,7 +54,7 @@ const STATUS_OPTIONS = [
 const FILTER_STATUS_OPTIONS = [
   "pending",
   "approve",
-  "reject",
+
   "canceled",
   "confirmed",
   "returned",
@@ -67,8 +67,7 @@ const STATUS_BADGES = {
     "border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200",
   approve:
     "border-zinc-400 bg-zinc-200 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100",
-  reject:
-    "border-zinc-500 bg-zinc-300 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-600 dark:text-white",
+
   faild:
     "border-zinc-800 bg-zinc-900 text-white dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100",
   canceled:
@@ -98,7 +97,7 @@ const OTHER_PAYMENT_TYPES = [
 const STATUS_LABELS = {
   approve: "Accepted",
   confirmed: "Confirmed",
-  reject: "Rejected",
+
   faild: "Failed",
   canceled: "Cancelled",
   out_for_deliver: "Out for delivery",
@@ -109,7 +108,7 @@ const ROUTE_TO_STATUS = {
   pending: "pending",
   confirmed: "confirmed",
   accepted: "approve",
-  rejected: "reject",
+
   cancelled: "canceled",
   returned: "returned",
   "out-for-deliver": "out_for_deliver",
