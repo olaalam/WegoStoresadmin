@@ -33,6 +33,7 @@ import {
   Settings,
   ListChecks,
   ChartNoAxesCombined,
+  LockKeyhole,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -138,5 +139,6 @@ export const adminNavItems = [
   { title: "Admins", url: "/admins", icon: ShieldCheck },
   { title: "Roles", url: "/roles", icon: KeyRound },
   { title: "Languages", url: "/languages", icon: Languages },
+  { title: "OAuth Settings", url: "/oauth-settings", icon: LockKeyhole },
   { title: "Store Settings", url: "/settings", icon: Settings },
 ];

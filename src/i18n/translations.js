@@ -842,6 +842,35 @@ const ar = {
     "روابط التذييل وبيانات التواصل والشبكات الاجتماعية وطرق الدفع.",
   "Flexible custom section with title, subtitle, link, and image.":
     "قسم مخصص مرن بعنوان ووصف ورابط وصورة.",
+  "OAuth Settings": "إعدادات تسجيل الدخول (OAuth)",
+  "Configure Google and Apple social login credentials for your store.":
+    "إعداد بيانات تسجيل الدخول عبر Google وApple لمتجرك.",
+  "Google OAuth": "Google OAuth",
+  "Apple OAuth": "Apple OAuth",
+  "Client ID": "معرف العميل (Client ID)",
+  "Client Secret": "السر الخاص بالعميل (Client Secret)",
+  "Team ID": "معرف الفريق (Team ID)",
+  "Key ID": "معرف المفتاح (Key ID)",
+  "Private Key": "المفتاح الخاص (Private Key)",
+  "Upload .p8 File": "رفع ملف .p8",
+  "Private key loaded from file": "تم تحميل المفتاح الخاص من الملف",
+  "Could not read key file": "تعذر قراءة ملف المفتاح",
+  "Client ID and Client Secret are required": "معرف العميل وسر العميل مطلوبان",
+  "All Apple OAuth fields are required": "جميع حقول Apple OAuth مطلوبة",
+  "Enable or disable Google sign-in for store customers.":
+    "تفعيل أو تعطيل تسجيل الدخول بحساب Google للعملاء.",
+  "Enable or disable Apple sign-in for store customers.":
+    "تفعيل أو تعطيل تسجيل الدخول بحساب Apple للعملاء.",
+  "Save Google Settings": "حفظ إعدادات Google",
+  "Save Apple Settings": "حفظ إعدادات Apple",
+  "Google OAuth settings saved": "تم حفظ إعدادات Google OAuth",
+  "Apple OAuth settings saved": "تم حفظ إعدادات Apple OAuth",
+  "Failed to save Google OAuth settings": "فشل حفظ إعدادات Google OAuth",
+  "Failed to save Apple OAuth settings": "فشل حفظ إعدادات Apple OAuth",
+  "Loading {provider} settings...": "جارٍ تحميل إعدادات {provider}...",
+  "Could not load OAuth settings": "تعذر تحميل إعدادات OAuth",
+  "Hide secret": "إخفاء السر",
+  "Show secret": "إظهار السر",
 };
 
 export function translate(language, key, values = {}) {

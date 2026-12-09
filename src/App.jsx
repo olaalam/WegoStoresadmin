@@ -54,6 +54,7 @@ import ThemeSections from "@/pages/sections/ThemeSections";
 import ContactsList from "@/pages/contacts/ContactsList";
 import CustomDomains from "@/pages/custom-domains/CustomDomains";
 import StoreSettings from "@/pages/StoreSettings";
+import OAuthSettings from "@/pages/oauth/OAuthSettings";
 import BulkApply from "@/pages/BulkApply";
 import Reports from "@/pages/Reports";
 import BundlesList from "@/pages/bundles/BundlesList";
@@ -75,6 +76,7 @@ function App() {
           <Route path="/home" element={<ModulesHome />} />
           <Route path="/" element={<Dashboard />} />
           <Route path="/settings" element={<StoreSettings />} />
+          <Route path="/oauth-settings" element={<OAuthSettings />} />
           <Route path="/bulk-apply" element={<BulkApply />} />
           <Route path="/bundles" element={<BundlesList />} />
           <Route path="/bundles/add" element={<BundleForm />} />

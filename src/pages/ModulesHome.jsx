@@ -157,9 +157,10 @@ const moduleGroups = [
     icon: Languages,
     url: "/languages",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Languages", "Store Settings"],
+    links: ["Languages", "OAuth Settings", "Store Settings"],
     routes: [
       { title: "Languages", url: "/languages" },
+      { title: "OAuth Settings", url: "/oauth-settings" },
       { title: "Store Settings", url: "/settings" },
     ],
   },
