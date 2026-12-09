@@ -16,8 +16,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import GenericDataTable from "@/components/GenericDataTable";
+import { Switch } from "@/components/ui/switch";
 import { useGet } from "@/hooks/useGet";
-import { Eye, X, RotateCcw, ExternalLink, Code2 } from "lucide-react";
+import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
+import { Eye, X, RotateCcw, ExternalLink } from "lucide-react";
 
 const ALL = "__all__";
 
@@ -183,7 +186,6 @@ function FieldsList({ data }) {
 
 // ===== محتوى الـ Preview =====
 function SectionPreview({ section }) {
-  const [showRaw, setShowRaw] = useState(false);
   const items = Array.isArray(section?.data) ? section.data : [];
   const settings = section?.settings ?? {};
 
@@ -191,6 +193,11 @@ function SectionPreview({ section }) {
     <div className="max-h-[70vh] space-y-5 overflow-y-auto pr-1">
       {/* معلومات عامة */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
+        {section?.theme_name && (
+          <span className="rounded-md border bg-muted/50 px-2 py-0.5 font-mono text-foreground">
+            Theme: {section.theme_name}
+          </span>
+        )}
         {section?.type && (
           <span className="rounded-md border px-2 py-0.5 font-mono text-muted-foreground">
             {section.type}
@@ -257,6 +264,7 @@ function SectionPreview({ section }) {
 
 export default function Sections() {
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const [nameInput, setNameInput] = useState("");
   const [appliedName, setAppliedName] = useState("");
@@ -278,6 +286,14 @@ export default function Sections() {
     params,
   });
 
+  const statusMutation = useMutation({
+    url: "/sub_admin/sections",
+    method: "post",
+    invalidateKeys: [["sections"]],
+    successMessage: "Status updated successfully",
+    errorMessage: "Failed to update status",
+  });
+
   // الـ sections مرتبة بالـ order
   const sections = useMemo(() => {
     const list = data?.data?.sections;
@@ -285,11 +301,12 @@ export default function Sections() {
     return [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, [data]);
 
-  const pagination = data?.data?.pagination ?? {
-    total: sections.length,
-    page,
-    limit,
-    totalPages: 1,
+  const rawPagination = data?.data?.pagination ?? {};
+  const pagination = {
+    total: rawPagination.total ?? sections.length,
+    page: rawPagination.page ?? page,
+    limit: rawPagination.limit ?? limit,
+    totalPages: rawPagination.totalPages ?? rawPagination.pages ?? 1,
   };
 
   const handleEdit = (section) => {
@@ -349,25 +366,17 @@ export default function Sections() {
         },
       },
       {
-        id: "theme_name",
-        header: "ThemeName",
+        accessorKey: "theme_name",
+        header: "Theme",
         cell: ({ row }) => {
-          const entries = Object.entries(row.theme_name ?? {});
-          if (!entries.length) {
+          const themeName = row.original.theme_name;
+          if (!themeName) {
             return <span className="text-xs text-muted-foreground">—</span>;
           }
           return (
-            <div className="flex flex-wrap gap-1">
-              {entries.map(([k, v]) => (
-                <span
-                  key={k}
-                  className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                >
-                  {humanize(k)}:{" "}
-                  {typeof v === "boolean" ? (v ? "Yes" : "No") : String(v)}
-                </span>
-              ))}
-            </div>
+            <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+              {themeName}
+            </span>
           );
         },
       },
@@ -375,9 +384,36 @@ export default function Sections() {
       {
         accessorKey: "status",
         header: "Status",
+        cell: ({ row }) => {
+          const isActive = Boolean(row.original.status);
+          return (
+            <div className="flex items-center justify-center gap-2">
+              <Switch
+                checked={isActive}
+                disabled={statusMutation.isPending}
+                onCheckedChange={(checked) => {
+                  if (!row.original.name) return;
+                  statusMutation.mutate({
+                    name: row.original.name,
+                    status: checked,
+                  });
+                }}
+              />
+              <span
+                className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                  isActive
+                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {t(isActive ? "Active" : "Inactive")}
+              </span>
+            </div>
+          );
+        },
       },
     ],
-    []
+    [statusMutation, t]
   );
 
   const filterSlot = (
@@ -447,9 +483,8 @@ export default function Sections() {
         data={sections}
         isLoading={isLoading}
         queryKey={["sections"]}
+        onAdd={() => navigate("/sections/add")}
         onEdit={handleEdit}
-        editApiUrl="/sub_admin/sections"
-        statusWithoutId
         filterSlot={filterSlot}
         customActions={(row) => (
           <Button

@@ -181,7 +181,8 @@ function App() {
           <Route path="/boosta" element={<BoostaSettings />} />
           <Route path="/themes" element={<ThemesSettings />} />
           <Route path="/sections" element={<Sections />} />
-     <Route path="/sections/edit/:sectionId" element={<SectionsAdd />} />
+          <Route path="/sections/add" element={<SectionsAdd />} />
+          <Route path="/sections/edit/:identifier" element={<SectionsAdd />} />
 
 
           {/* Orders */}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
 import { Button } from "@/components/ui/button";
@@ -139,6 +139,41 @@ const SECTION_SCHEMAS = {
         label: "Button Link",
         type: "text",
         placeholder: "/offers",
+      },
+      { key: "image", label: "Banner Image", type: "file" },
+    ],
+  },
+  banner: {
+    label: "Banner",
+    defaultName: "hero",
+    defaultOrder: 1,
+    mode: "repeater",
+    description:
+      "Banner slides with title, subtitle, button text/link, and image.",
+    fields: [
+      {
+        key: "title",
+        label: "Title",
+        type: "text",
+        placeholder: "Welcome to Our Store",
+      },
+      {
+        key: "subtitle",
+        label: "Subtitle",
+        type: "text",
+        placeholder: "Special Offers",
+      },
+      {
+        key: "button",
+        label: "Button Text",
+        type: "text",
+        placeholder: "Shop Now",
+      },
+      {
+        key: "button_link",
+        label: "Button Link",
+        type: "text",
+        placeholder: "/products",
       },
       { key: "image", label: "Banner Image", type: "file" },
     ],
@@ -1011,13 +1046,42 @@ function LinksListEditor({ label, links = [], onChange }) {
   );
 }
 
-function DynamicSectionBuilder({ watch, setValue, sectionName }) {
+const AUTO_THEME = "__auto__";
+
+function DynamicSectionBuilder({
+  watch,
+  setValue,
+  sectionName,
+  isEditMode,
+  themes = [],
+}) {
   const { t } = useI18n();
   const sectionType = watch("sectionType") || "custom";
   const schema = SECTION_SCHEMAS[sectionType] || SECTION_SCHEMAS.custom;
   const items = watch("items") || [];
   const fullWidth = Boolean(watch("settings.full_width"));
   const themeVariant = watch("settings.theme_variant") || "default";
+  const currentThemeName = watch("theme_name") || "";
+
+  const themeOptions = useMemo(() => {
+    const names = new Set(
+      (themes || []).map((th) => th?.name).filter(Boolean)
+    );
+    if (currentThemeName) names.add(currentThemeName);
+    return Array.from(names);
+  }, [themes, currentThemeName]);
+
+  const handleTypeChange = (nextType) => {
+    setValue("sectionType", nextType, { shouldDirty: true });
+    const nextSchema = SECTION_SCHEMAS[nextType];
+    if (nextSchema && !isEditMode) {
+      if (!watch("name") && nextSchema.defaultName) {
+        setValue("name", nextSchema.defaultName, { shouldDirty: true });
+      }
+      setValue("order", nextSchema.defaultOrder ?? 1, { shouldDirty: true });
+      setValue("items", [createEmptyItem(nextType)], { shouldDirty: true });
+    }
+  };
 
   const handleAddItem = () => {
     setValue("items", [...items, createEmptyItem(sectionType)], {
@@ -1062,25 +1126,89 @@ function DynamicSectionBuilder({ watch, setValue, sectionName }) {
 
   return (
     <div className="space-y-6">
-      {/* Section Template & Display Order */}
+      {/* Section Template, Theme & Display Order */}
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 md:grid-cols-12">
-        {/* Section name & template come from the super admin: read-only here */}
-        <div className="space-y-1.5 md:col-span-5">
-          <Label className="flex items-center gap-1 text-xs font-semibold">
-            <Lock className="h-3.5 w-3.5" />
-            {t("Section")}
-          </Label>
-          <div className="flex h-10 items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-3">
-            <span className="truncate font-mono text-sm font-semibold text-foreground">
-              {sectionName || "—"}
-            </span>
-            <span className="ms-auto shrink-0 rounded-md border px-2 py-0.5 text-[10px] text-muted-foreground">
-              {t(schema.label)}
-            </span>
+        {isEditMode ? (
+          <div className="space-y-1.5 md:col-span-4">
+            <Label className="flex items-center gap-1 text-xs font-semibold">
+              <Lock className="h-3.5 w-3.5" />
+              {t("Section")}
+            </Label>
+            <div className="flex h-10 items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-3">
+              <span className="truncate font-mono text-sm font-semibold text-foreground">
+                {sectionName || "—"}
+              </span>
+              <span className="ms-auto shrink-0 rounded-md border px-2 py-0.5 text-[10px] text-muted-foreground">
+                {t(schema.label)}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              {t(schema.description)}
+            </p>
           </div>
-          <p className="text-[11px] text-muted-foreground">
-            {t(schema.description)}
-          </p>
+        ) : (
+          <>
+            <div className="space-y-1.5 md:col-span-3">
+              <Label htmlFor="section-name" className="text-xs font-semibold">
+                {t("Section Name")} <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="section-name"
+                type="text"
+                value={watch("name") ?? ""}
+                placeholder="e.g. hero"
+                onChange={(e) =>
+                  setValue("name", e.target.value, { shouldDirty: true })
+                }
+                className="h-10 bg-background font-mono text-sm"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5 md:col-span-3">
+              <Label className="text-xs font-semibold">
+                {t("Section Type")}
+              </Label>
+              <Select value={sectionType} onValueChange={handleTypeChange}>
+                <SelectTrigger className="h-10 bg-background">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(SECTION_SCHEMAS).map(([key, def]) => (
+                    <SelectItem key={key} value={key}>
+                      {t(def.label)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </>
+        )}
+
+        <div className={`space-y-1.5 ${isEditMode ? "md:col-span-3" : "md:col-span-2"}`}>
+          <Label className="text-xs font-semibold">{t("Theme")}</Label>
+          <Select
+            value={currentThemeName || AUTO_THEME}
+            onValueChange={(val) =>
+              setValue("theme_name", val === AUTO_THEME ? "" : val, {
+                shouldDirty: true,
+              })
+            }
+          >
+            <SelectTrigger className="h-10 bg-background">
+              <SelectValue placeholder={t("Auto (Default Theme)")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={AUTO_THEME}>
+                {t("Auto (Default Theme)")}
+              </SelectItem>
+              {themeOptions.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
@@ -1101,7 +1229,7 @@ function DynamicSectionBuilder({ watch, setValue, sectionName }) {
           />
         </div>
 
-        <div className="space-y-1.5 md:col-span-3">
+        <div className={`space-y-1.5 ${isEditMode ? "md:col-span-2" : "md:col-span-2"}`}>
           <Label className="text-xs font-semibold">{t("Theme Variant")}</Label>
           <Select
             value={themeVariant}
@@ -1120,12 +1248,12 @@ function DynamicSectionBuilder({ watch, setValue, sectionName }) {
           </Select>
         </div>
 
-        <div className="flex flex-col justify-center space-y-1.5 md:col-span-2">
+        <div className={`flex flex-col justify-center space-y-1.5 ${isEditMode ? "md:col-span-1" : "md:col-span-12 md:flex-row md:items-center md:justify-start md:gap-3 md:space-y-0"}`}>
           <Label className="flex items-center gap-1 text-xs font-semibold">
             <Settings2 className="h-3.5 w-3.5" />
             {t("Full Width")}
           </Label>
-          <div className="pt-1">
+          <div className={isEditMode ? "pt-1" : ""}>
             <Switch
               checked={fullWidth}
               onCheckedChange={(checked) =>
@@ -1419,13 +1547,35 @@ export default function SectionsAdd() {
     enabled: Boolean(identifier && !stateSection),
   });
 
+  const { data: centralThemesRes } = useGet({
+    key: ["central-themes"],
+    url: "/sub_admin/themes/central",
+  });
+  const availableThemes = useMemo(
+    () => centralThemesRes?.data?.themes || [],
+    [centralThemesRes]
+  );
+
   const sectionRecord = useMemo(() => {
     if (stateSection) return stateSection;
     return fetchedResponse?.data?.section || fetchedResponse?.data || null;
   }, [stateSection, fetchedResponse]);
 
   const initialData = useMemo(() => {
-    if (!isEditMode) return null;
+    if (!isEditMode) {
+      return {
+        name: "",
+        sectionType: "banner",
+        theme_name: "",
+        order: SECTION_SCHEMAS.banner.defaultOrder,
+        settings: {
+          full_width: false,
+          theme_variant: "default",
+        },
+        items: [createEmptyItem("banner")],
+        status: true,
+      };
+    }
 
     const detectedType = detectSectionType(sectionRecord, identifier);
     const normalized = normalizeSectionData(sectionRecord?.data, detectedType);
@@ -1433,6 +1583,7 @@ export default function SectionsAdd() {
     return {
       id: sectionRecord?.id,
       name: sectionRecord?.name || decodeURIComponent(identifier || ""),
+      theme_name: sectionRecord?.theme_name || "",
       sectionType: detectedType,
       order: sectionRecord?.order ?? normalized.order,
       settings: sectionRecord?.settings ?? normalized.settings,
@@ -1445,13 +1596,17 @@ export default function SectionsAdd() {
   }, [isEditMode, sectionRecord, identifier]);
 
   const transformPayload = (values) => {
-    // The name is owned by the super admin: never take it from the form.
-    const cleanName = String(sectionRecord?.name || values.name || "").trim();
+    const cleanName = String(
+      isEditMode
+        ? sectionRecord?.name || values.name || ""
+        : values.name || ""
+    ).trim();
     if (!cleanName) {
       toast.error(t("Section name is required"));
       throw new Error("Section name is required");
     }
 
+    const cleanThemeName = String(values.theme_name || "").trim();
     const sectionType = values.sectionType || "custom";
     const order = Number(values.order) || 1;
     const settings = {
@@ -1518,25 +1673,35 @@ export default function SectionsAdd() {
       return entry;
     });
 
-    // Meta goes on the first item that is actually sent.
-    if (data.length > 0) {
-      data[0]._section_type = sectionType;
-      data[0]._order = order;
-      data[0]._settings = settings;
+    // When files are uploaded, send multipart/form-data with image_<index>;
+    // otherwise send a clean JSON body matching POST /api/sub_admin/sections.
+    if (files.length > 0) {
+      const formData = new FormData();
+      formData.append("name", cleanName);
+      if (cleanThemeName) {
+        formData.append("theme_name", cleanThemeName);
+      }
+      formData.append("type", sectionType);
+      formData.append("order", String(order));
+      formData.append("settings", JSON.stringify(settings));
+      formData.append("status", values.status ? "true" : "false");
+      formData.append("data", JSON.stringify(data));
+      files.forEach(({ key, file }) => formData.append(key, file));
+      return formData;
     }
 
-    // multipart/form-data body: scalars as text, objects/arrays as JSON strings,
-    // images as real files named image_<index>.
-    const formData = new FormData();
-    formData.append("name", cleanName);
-    formData.append("type", sectionType);
-    formData.append("order", String(order));
-    formData.append("settings", JSON.stringify(settings));
-    formData.append("status", values.status ? "true" : "false");
-    formData.append("data", JSON.stringify(data));
-    files.forEach(({ key, file }) => formData.append(key, file));
-
-    return formData;
+    const jsonPayload = {
+      name: cleanName,
+      type: sectionType,
+      order,
+      status: Boolean(values.status),
+      settings,
+      data,
+    };
+    if (cleanThemeName) {
+      jsonPayload.theme_name = cleanThemeName;
+    }
+    return jsonPayload;
   };
 
   const fields = useMemo(
@@ -1560,15 +1725,10 @@ export default function SectionsAdd() {
     });
   };
 
-  // Sections are created by the super admin; the store admin can only edit.
-  if (!isEditMode) {
-    return <Navigate to="/sections" replace />;
-  }
-
   if (isEditMode && isFetchingSection && !sectionRecord) {
     return (
       <div className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">
-      {t("Loading section details...")}
+        {t("Loading section details...")}
       </div>
     );
   }
@@ -1580,7 +1740,7 @@ export default function SectionsAdd() {
         title="Section"
         apiUrl="/sub_admin/sections"
         queryKey={["sections"]}
-        method="put"
+        method="POST"
         bypassIdInEdit
         fields={fields}
         initialData={initialData}
@@ -1592,6 +1752,8 @@ export default function SectionsAdd() {
             watch={watch}
             setValue={setValue}
             sectionName={sectionRecord?.name || initialData?.name}
+            isEditMode={isEditMode}
+            themes={availableThemes}
           />
         )}
       </AddPage>
