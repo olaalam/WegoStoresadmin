@@ -871,6 +871,37 @@ const ar = {
   "Could not load OAuth settings": "تعذر تحميل إعدادات OAuth",
   "Hide secret": "إخفاء السر",
   "Show secret": "إظهار السر",
+  "Forgot password?": "نسيت كلمة المرور؟",
+  "Forgot password": "نسيت كلمة المرور",
+  "Verify code": "التحقق من الرمز",
+  "Reset password": "إعادة تعيين كلمة المرور",
+  "Enter your admin email to receive a verification code.":
+    "أدخل البريد الإلكتروني للمشرف لاستلام رمز التحقق.",
+  "Enter the verification code sent to {email}.":
+    "أدخل رمز التحقق المرسل إلى {email}.",
+  "Create a new password for your admin account.":
+    "أنشئ كلمة مرور جديدة لحساب المشرف الخاص بك.",
+  "Verification Code": "رمز التحقق",
+  "Send Verification Code": "إرسال رمز التحقق",
+  "Sending code...": "جارٍ إرسال الرمز...",
+  "Verify Code": "تأكيد الرمز",
+  "Verifying...": "جارٍ التحقق...",
+  "Resend code": "إعادة إرسال الرمز",
+  "Back to Sign In": "العودة لتسجيل الدخول",
+  "New Password": "كلمة المرور الجديدة",
+  "Confirm Password": "تأكيد كلمة المرور",
+  "Reset Password": "تغيير كلمة المرور",
+  "Resetting password...": "جارٍ تغيير كلمة المرور...",
+  "Please enter your email address": "يرجى إدخال البريد الإلكتروني",
+  "Verification code sent to your email": "تم إرسال رمز التحقق إلى بريدك الإلكتروني",
+  "Failed to send verification code": "فشل إرسال رمز التحقق",
+  "Please enter email and verification code": "يرجى إدخال البريد الإلكتروني ورمز التحقق",
+  "Code verified successfully": "تم التحقق من الرمز بنجاح",
+  "Invalid or expired verification code": "رمز التحقق غير صحيح أو منتهي الصلاحية",
+  "Password must be at least 6 characters": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+  "Passwords do not match": "كلمتا المرور غير متطابقتين",
+  "Password reset successfully": "تم تغيير كلمة المرور بنجاح",
+  "Failed to reset password": "فشل تغيير كلمة المرور",
 };
 
 export function translate(language, key, values = {}) {
