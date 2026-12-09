@@ -41,7 +41,7 @@ const MODULE_GROUPS = [
   ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply"],
   ["/bulk-apply"],
   ["/settings", "/languages", "/oauth-settings"],
-  ["/payment-methods", "/payment-gateways","/boosta"],
+  ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta"],
   ["/themes", "/sections"],
   ["/custom-domains"],
   ["/admins", "/roles"],

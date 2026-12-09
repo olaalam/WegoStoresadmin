@@ -34,6 +34,7 @@ import {
   ListChecks,
   ChartNoAxesCombined,
   LockKeyhole,
+  Banknote,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -132,6 +133,7 @@ export const adminNavItems = [
   { title: "Popups", url: "/popups", icon: Megaphone },
   { title: "Payment Methods", url: "/payment-methods", icon: CreditCard },
   { title: "Payment Gateways", url: "/payment-gateways", icon: Landmark },
+  { title: "Cash Settings", url: "/cash-settings", icon: Banknote },
   { title: "Boosta Shipping", url: "/boosta", icon: Truck },
   { title: "Custom Domain", url: "/custom-domains", icon: Globe2 },
   { title: "Themes", url: "/themes", icon: Palette },

@@ -127,10 +127,11 @@ const moduleGroups = [
     icon: Wallet,
     url: "/payment-methods",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Payment Methods", "Payment Gateways"],
+    links: ["Payment Methods", "Payment Gateways", "Cash Settings"],
     routes: [
       { title: "Payment Methods", url: "/payment-methods" },
       { title: "Payment Gateways", url: "/payment-gateways" },
+      { title: "Cash Settings", url: "/cash-settings" },
     ],
   },
   {

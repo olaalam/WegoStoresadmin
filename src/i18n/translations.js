@@ -902,6 +902,24 @@ const ar = {
   "Passwords do not match": "كلمتا المرور غير متطابقتين",
   "Password reset successfully": "تم تغيير كلمة المرور بنجاح",
   "Failed to reset password": "فشل تغيير كلمة المرور",
+  "Cash Settings": "إعدادات الدفع نقداً (Cash)",
+  "Configure Cash on Delivery payment name, availability status, and logo for your store.":
+    "إعداد اسم الدفع عند الاستلام وحالة التفعيل والشعار الخاص بمتجرك.",
+  "Loading cash settings...": "جارٍ تحميل إعدادات الدفع نقداً...",
+  "Could not load cash settings: {error}": "تعذر تحميل إعدادات الدفع نقداً: {error}",
+  "Cash method name is required": "اسم طريقة الدفع نقداً مطلوب",
+  "Method Name": "اسم الطريقة",
+  "Show Cash on Delivery in customer payment methods.":
+    "إظهار الدفع عند الاستلام ضمن طرق الدفع للعملاء.",
+  "Upload Logo": "رفع الشعار",
+  "Or Logo URL": "أو رابط الشعار",
+  "Logo Preview": "معاينة الشعار",
+  "Remove Logo": "إزالة الشعار",
+  "Save Cash Settings": "حفظ إعدادات الدفع نقداً",
+  "Create Cash Settings": "إنشاء إعدادات الدفع نقداً",
+  "Cash settings updated successfully": "تم تحديث إعدادات الدفع نقداً بنجاح",
+  "Cash settings created successfully": "تم إنشاء إعدادات الدفع نقداً بنجاح",
+  "Failed to save cash settings": "فشل حفظ إعدادات الدفع نقداً",
 };
 
 export function translate(language, key, values = {}) {
