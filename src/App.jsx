@@ -63,6 +63,10 @@ import BundlesList from "@/pages/bundles/BundlesList";
 import BundleForm from "@/pages/bundles/BundleForm";
 import Sections from "./pages/sections/SectionsPage";
 import SectionsAdd from "./pages/sections/SectionsAdd";
+import TrackingPixels from "@/pages/settings/TrackingPixels";
+import RefundsList from "@/pages/refunds/RefundsList";
+import RefundDetail from "@/pages/refunds/RefundDetail";
+import ColorValues from "@/pages/attributes/ColorValues";
 
 function App() {
   return (
@@ -78,6 +82,7 @@ function App() {
           <Route path="/home" element={<ModulesHome />} />
           <Route path="/" element={<Dashboard />} />
           <Route path="/settings" element={<StoreSettings />} />
+          <Route path="/tracking-pixels" element={<TrackingPixels />} />
           <Route path="/oauth-settings" element={<OAuthSettings />} />
           <Route path="/bulk-apply" element={<BulkApply />} />
           <Route path="/bundles" element={<BundlesList />} />
@@ -144,6 +149,7 @@ function App() {
           <Route path="/attributes" element={<AttributesList />} />
           <Route path="/attributes/add" element={<AttributeForm />} />
           <Route path="/attributes/edit/:id" element={<AttributeForm />} />
+          <Route path="/attributes/color" element={<ColorValues />} />
 
           {/* Products */}
           <Route path="/products" element={<ProductsList />} />
@@ -204,6 +210,8 @@ function App() {
           <Route path="/orders/delivered" element={<OrdersList />} />
           <Route path="/orders/rated" element={<OrdersList />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/refunds" element={<RefundsList />} />
+          <Route path="/refunds/:id" element={<RefundDetail />} />
 
         </Route>
         </Route>

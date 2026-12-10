@@ -33,7 +33,11 @@ export function useMutation({
           ? variables.data
           : variables;
 
-      const { data } = await api[method.toLowerCase()](endpoint, payload);
+      const requestMethod = method.toLowerCase();
+      const { data } =
+        requestMethod === "delete"
+          ? await api.delete(endpoint, { data: payload })
+          : await api[requestMethod](endpoint, payload);
       return data;
     },
     onSuccess: (data, variables, context) => {

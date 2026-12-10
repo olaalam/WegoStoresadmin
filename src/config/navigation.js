@@ -35,6 +35,7 @@ import {
   ChartNoAxesCombined,
   LockKeyhole,
   Banknote,
+  BarChart3,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -113,6 +114,11 @@ export const adminNavItems = [
         url: "/orders/rated",
         icon: Star,
       },
+      {
+        title: "Refunds",
+        url: "/refunds",
+        icon: RotateCcw,
+      },
     ],
   },
   { title: "Products", url: "/products", icon: Package },
@@ -143,4 +149,5 @@ export const adminNavItems = [
   { title: "Languages", url: "/languages", icon: Languages },
   { title: "OAuth Settings", url: "/oauth-settings", icon: LockKeyhole },
   { title: "Store Settings", url: "/settings", icon: Settings },
+  { title: "Tracking & Analytics", url: "/tracking-pixels", icon: BarChart3 },
 ];

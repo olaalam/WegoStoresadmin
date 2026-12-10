@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import GenericDataTable from "@/components/GenericDataTable";
 import { Badge } from "@/components/ui/badge";
 import { useGet } from "@/hooks/useGet";
+import { Button } from "@/components/ui/button";
+import { Palette } from "lucide-react";
 
 export default function AttributesList() {
   const navigate = useNavigate();
@@ -74,6 +76,18 @@ export default function AttributesList() {
       onAdd={() => navigate("/attributes/add")}
       onEdit={(item) =>
         navigate(`/attributes/edit/${item.id}`, { state: { item } })
+      }
+      customActions={(item) =>
+        item.name === "Color" || item.names?.en === "Color" ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/attributes/color")}
+            aria-label="Manage color values"
+          >
+            <Palette className="h-4 w-4" />
+          </Button>
+        ) : null
       }
     />
   );

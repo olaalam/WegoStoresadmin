@@ -57,8 +57,12 @@ const moduleGroups = [
       "Out for delivery",
       "Delivered",
       "Rated Orders",
+      "Refunds",
     ],
-    routes: [{ title: "All Orders", url: "/orders" }],
+    routes: [
+      { title: "All Orders", url: "/orders" },
+      { title: "Refunds", url: "/refunds" },
+    ],
   },
   {
     title: "Product Management",
@@ -158,11 +162,12 @@ const moduleGroups = [
     icon: Languages,
     url: "/languages",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Languages", "OAuth Settings", "Store Settings"],
+    links: ["Languages", "OAuth Settings", "Store Settings", "Tracking & Analytics"],
     routes: [
       { title: "Languages", url: "/languages" },
       { title: "OAuth Settings", url: "/oauth-settings" },
       { title: "Store Settings", url: "/settings" },
+      { title: "Tracking & Analytics", url: "/tracking-pixels" },
     ],
   },
 ];

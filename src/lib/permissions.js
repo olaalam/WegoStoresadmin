@@ -26,6 +26,8 @@ const ROUTE_PERMISSIONS = {
   contacts: "contacts",
   reports: "reports",
   orders: "orders",
+  refunds: "refunds",
+  "tracking-pixels": "settings",
 };
 
 const ACTION_ALIASES = {
