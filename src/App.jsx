@@ -90,15 +90,12 @@ function App() {
           <Route path="/home" element={<ModulesHome />} />
           <Route path="/" element={<Dashboard />} />
           <Route path="/settings" element={<StoreSettings />} />
-          <Route path="/tracking-pixels" element={<TrackingPixels />} />
-          <Route path="/smtp-settings" element={<SmtpSettings />} />
           <Route path="/oauth-settings" element={<OAuthSettings />} />
           <Route path="/bulk-apply" element={<BulkApply />} />
           <Route path="/bundles" element={<BundlesList />} />
           <Route path="/bundles/add" element={<BundleForm />} />
           <Route path="/bundles/edit/:id" element={<BundleForm />} />
           <Route path="/reports" element={<Reports />} />
-          <Route path="/reports/product-stock" element={<ProductStockReport />} />
 
           {/* Admins */}
           <Route path="/admins" element={<AdminsList />} />
@@ -160,15 +157,6 @@ function App() {
           <Route path="/attributes/add" element={<AttributeForm />} />
           <Route path="/attributes/edit/:id" element={<AttributeForm />} />
           <Route path="/attributes/color" element={<ColorValues />} />
-          <Route path="/measurement-points" element={<MeasurementPoints />} />
-          <Route path="/measurement-points/add" element={<MeasurementPointForm />} />
-          <Route path="/measurement-points/edit/:id" element={<MeasurementPointForm />} />
-          <Route path="/size-charts" element={<SizeChartsList />} />
-          <Route path="/size-charts/add" element={<SizeChartForm />} />
-          <Route path="/size-charts/edit/:id" element={<SizeChartForm />} />
-          <Route path="/custom-labels" element={<CustomLabelsList />} />
-          <Route path="/custom-labels/add" element={<CustomLabelForm />} />
-          <Route path="/custom-labels/edit/:id" element={<CustomLabelForm />} />
 
           {/* Products */}
           <Route path="/products" element={<ProductsList />} />
@@ -233,6 +221,21 @@ function App() {
           <Route path="/refunds/:id" element={<RefundDetail />} />
 
         </Route>
+        </Route>
+
+        <Route element={<Layout />}>
+          <Route path="/tracking-pixels" element={<TrackingPixels />} />
+          <Route path="/smtp-settings" element={<SmtpSettings />} />
+          <Route path="/reports/product-stock" element={<ProductStockReport />} />
+          <Route path="/measurement-points" element={<MeasurementPoints />} />
+          <Route path="/measurement-points/add" element={<MeasurementPointForm />} />
+          <Route path="/measurement-points/edit/:id" element={<MeasurementPointForm />} />
+          <Route path="/size-charts" element={<SizeChartsList />} />
+          <Route path="/size-charts/add" element={<SizeChartForm />} />
+          <Route path="/size-charts/edit/:id" element={<SizeChartForm />} />
+          <Route path="/custom-labels" element={<CustomLabelsList />} />
+          <Route path="/custom-labels/add" element={<CustomLabelForm />} />
+          <Route path="/custom-labels/edit/:id" element={<CustomLabelForm />} />
         </Route>
       </Route>
 
