@@ -28,6 +28,11 @@ const ROUTE_PERMISSIONS = {
   orders: "orders",
   refunds: "refunds",
   "tracking-pixels": "settings",
+  "measurement-points": "measurement_points",
+  "size-charts": "size_charts",
+  "custom-labels": "custom_labels",
+  "smtp-settings": "settings",
+  "cash-settings": "cash",
 };
 
 const ACTION_ALIASES = {
@@ -80,19 +85,22 @@ export function getRoutePermission(pathname) {
   return { module, action };
 }
 
-export function canAccessRoute(user, permissions, pathname) {
+export function canAccessRoute(user, permissions, pathname, actionOverride) {
   const requirement = getRoutePermission(pathname);
   if (!requirement) return true;
+  const requirementWithOverride = actionOverride
+    ? { ...requirement, action: actionOverride }
+    : requirement;
   if (requirement.any) {
     return requirement.any.some((module) =>
-      hasPermission(user, permissions, module, requirement.action)
+      hasPermission(user, permissions, module, requirementWithOverride.action)
     );
   }
   return hasPermission(
     user,
     permissions,
     requirement.module,
-    requirement.action
+    requirementWithOverride.action
   );
 }
 
@@ -117,6 +125,11 @@ export function getAccessibleHome(user, permissions) {
     "warranties",
     "popups",
     "payment-methods",
+    "measurement-points",
+    "size-charts",
+    "custom-labels",
+    "smtp-settings",
+    "cash-settings",
   ];
   const candidates = [
     "/home",

@@ -107,6 +107,8 @@ export default function ProductForm() {
     flash_discount_id: "",
     tax_id: "",
     warrantly_id: "",
+    size_chart_id: "",
+    custom_label_id: "",
     warrantly_note: "",
     price: 0,
     stock: 0,
@@ -148,6 +150,10 @@ export default function ProductForm() {
         tax_id: rawProduct.tax?.id || rawProduct.tax_id || "",
         warrantly_id:
           rawProduct.warranty?.id || rawProduct.warrantly_id || "",
+        size_chart_id:
+          rawProduct.size_chart?.id || rawProduct.size_chart_id || "",
+        custom_label_id:
+          rawProduct.custom_label?.id || rawProduct.custom_label_id || "",
         warrantly_note: rawProduct.warrantly_note || "",
         price: rawProduct.price ?? 0,
         stock: rawProduct.stock ?? 0,
@@ -486,6 +492,8 @@ export default function ProductForm() {
       flash_discount_id: form.flash_discount_id || null,
       tax_id: form.tax_id || null,
       warrantly_id: form.warrantly_id || null,
+      size_chart_id: form.size_chart_id || null,
+      custom_label_id: form.custom_label_id || null,
       warrantly_note: form.warrantly_note.trim() || null,
       price: Number(form.price || 0),
       stock: Number(form.stock || 0),
@@ -742,6 +750,12 @@ export default function ProductForm() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {renderSelect("Brand", "brand_id", lists.brands)}
+                {renderSelect("Size Chart", "size_chart_id", lists.size_charts)}
+                {renderSelect(
+                  "Custom Label",
+                  "custom_label_id",
+                  lists.custom_labels
+                )}
                 {/* Warranty names are long, so it gets the full row on tablets and 2 columns on wide screens */}
                 <div className="min-w-0 sm:col-span-2 sm:row-start-2 xl:row-start-auto">
                   {renderSelect("Warranty", "warrantly_id", lists.warranties)}

@@ -36,6 +36,9 @@ import {
   LockKeyhole,
   Banknote,
   BarChart3,
+  Ruler,
+  Tags,
+  Mail,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -126,6 +129,9 @@ export const adminNavItems = [
   { title: "Sub Categories", url: "/sub_categories", icon: FolderTree },
   { title: "Brands", url: "/brands", icon: Award },
   { title: "Attributes", url: "/attributes", icon: SlidersHorizontal },
+  { title: "Measurement Points", url: "/measurement-points", icon: Ruler },
+  { title: "Size Charts", url: "/size-charts", icon: Ruler },
+  { title: "Custom Labels", url: "/custom-labels", icon: Tags },
   { title: "Customers", url: "/customers", icon: Users },
   { title: "Contacts", url: "/contacts", icon: Contact },
   { title: "Cities", url: "/cities", icon: Building2 },
@@ -150,4 +156,5 @@ export const adminNavItems = [
   { title: "OAuth Settings", url: "/oauth-settings", icon: LockKeyhole },
   { title: "Store Settings", url: "/settings", icon: Settings },
   { title: "Tracking & Analytics", url: "/tracking-pixels", icon: BarChart3 },
+  { title: "SMTP Settings", url: "/smtp-settings", icon: Mail },
 ];

@@ -18,10 +18,17 @@ export default function CategoryForm() {
     key: ["categories-select"],
     url: "/sub_admin/categories/select",
   });
+  const { data: sizeChartsRes } = useGet({
+    key: ["size-charts-select"],
+    url: "/sub_admin/size_charts/select",
+  });
 
   const parentOptions = (selectRes?.data?.categories || [])
     .filter((c) => c.id !== id)
     .map((c) => ({ label: c.name, value: c.id }));
+  const sizeChartOptions = (sizeChartsRes?.data?.size_charts || []).map(
+    (chart) => ({ label: chart.name, value: chart.id })
+  );
 
   const rawCat = initialFromState || data?.data?.category;
   const initialData = rawCat
@@ -29,6 +36,7 @@ export default function CategoryForm() {
         ...rawCat,
         name_ar: rawCat.names?.ar || (typeof rawCat.name === "object" ? rawCat.name.ar : rawCat.name) || "",
         name_en: rawCat.names?.en || (typeof rawCat.name === "object" ? rawCat.name.en : "") || "",
+        size_chart_id: rawCat.size_chart?.id || rawCat.size_chart_id || "",
       }
     : undefined;
 
@@ -51,6 +59,13 @@ export default function CategoryForm() {
       type: "select",
       required: false,
       options: parentOptions,
+    },
+    {
+      name: "size_chart_id",
+      label: "Default Size Chart",
+      type: "select",
+      required: false,
+      options: sizeChartOptions,
     },
     {
       name: "order_number",
@@ -98,6 +113,7 @@ export default function CategoryForm() {
         };
 
         if (values.category_id) payload.category_id = values.category_id;
+        payload.size_chart_id = values.size_chart_id || null;
         if (values.banner instanceof File || (typeof values.banner === "string" && values.banner.trim())) payload.banner = values.banner;
         if (values.cover_image instanceof File || (typeof values.cover_image === "string" && values.cover_image.trim())) payload.cover_image = values.cover_image;
 

@@ -42,6 +42,8 @@ import api, { extractApiError } from "@/lib/axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nProvider";
+import useAuthStore from "@/store/useAuthStore";
+import { canAccessRoute } from "@/lib/permissions";
 
 const getPaginationRange = (currentPage, totalPages) => {
   const current = currentPage + 1;
@@ -72,6 +74,7 @@ export default function GenericDataTable({
   editApiUrl,
   deleteApiUrl,
   bulkDeleteApiUrl,
+  bulkDeleteMethod = "delete",
   queryKey,
   isLoading,
   actions = true,
@@ -88,6 +91,8 @@ export default function GenericDataTable({
   supportsDeleteChildren = false,
 }) {
   const { t, isRTL: contextIsRTL } = useI18n();
+  const user = useAuthStore((state) => state.user);
+  const permissions = useAuthStore((state) => state.permissions);
   const rtl = isRTL || contextIsRTL;
   const [globalFilter, setGlobalFilter] = useState("");
   const [sorting, setSorting] = useState([]);
@@ -100,6 +105,9 @@ export default function GenericDataTable({
   const location = useLocation();
   const queryClient = useQueryClient();
   const activeHighlightedId = highlightedId ?? location.state?.highlightedId;
+  const canDelete = !deleteApiUrl
+    ? false
+    : canAccessRoute(user, permissions, location.pathname, "delete");
 
   const [internalPagination, setInternalPagination] = useState({
     pageIndex: location.state?.pageIndex ?? location.state?.fromPage ?? 0,
@@ -138,9 +146,11 @@ export default function GenericDataTable({
     }
     setIsBulkDeleting(true);
     try {
-      const { data: res } = await api.delete(bulkDeleteApiUrl, {
-        data: { ids: selectedIds },
-      });
+      const request =
+        bulkDeleteMethod.toLowerCase() === "post"
+          ? api.post(bulkDeleteApiUrl, { ids: selectedIds })
+          : api.delete(bulkDeleteApiUrl, { data: { ids: selectedIds } });
+      const { data: res } = await request;
       toast.success(
         res?.data?.message || `${selectedIds.length} item(s) deleted`
       );
@@ -174,7 +184,7 @@ export default function GenericDataTable({
   const tableColumns = useMemo(() => {
     const baseColumns = [];
 
-    if (bulkDeleteApiUrl) {
+    if (bulkDeleteApiUrl && canDelete) {
       baseColumns.push({
         id: "select",
         header: () => (
@@ -301,7 +311,7 @@ export default function GenericDataTable({
                   <Pencil className="h-4 w-4" />
                 </Button>
               )}
-              {actions && deleteApiUrl && (
+              {actions && deleteApiUrl && canDelete && (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -328,6 +338,7 @@ export default function GenericDataTable({
     actions,
     customActions,
     editApiUrl,
+    canDelete,
     updateStatusMutation,
     deleteWithoutId,
     selectedIds,
@@ -392,7 +403,7 @@ export default function GenericDataTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 self-end sm:self-center w-full sm:w-auto">
-          {bulkDeleteApiUrl && selectedIds.length > 0 && (
+          {bulkDeleteApiUrl && canDelete && selectedIds.length > 0 && (
             <Button
               variant="destructive"
               size="sm"

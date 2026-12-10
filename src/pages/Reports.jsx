@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useGet } from "@/hooks/useGet";
 import { extractApiError } from "@/lib/axios";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -23,6 +24,8 @@ import {
   PackageCheck,
   Percent,
   Truck,
+  PackageSearch,
+  RotateCcw,
 } from "lucide-react";
 
 const PAGE_SIZE = 10;
@@ -70,6 +73,7 @@ function EmptyState() {
 }
 
 export default function Reports() {
+  const navigate = useNavigate();
   const { language, isRTL, t } = useI18n();
   const [dateDraft, setDateDraft] = useState({ from: "", to: "" });
   const [filters, setFilters] = useState({});
@@ -191,6 +195,7 @@ export default function Reports() {
     { label: "Total discount", amount: sales.sum_discount, icon: Percent },
     { label: "Total tax", amount: sales.sum_tax, icon: PackageCheck },
     { label: "Shipping fees", amount: sales.sum_shiping_price, icon: Truck },
+    { label: "Total refunds", amount: sales.total_refund, icon: RotateCcw },
   ];
 
   return (
@@ -211,6 +216,17 @@ export default function Reports() {
           </p>
         </div>
       </header>
+
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => navigate("/reports/product-stock")}
+        >
+          <PackageSearch className="mr-2 h-4 w-4" />
+          {t("Product stock report")}
+        </Button>
+      </div>
 
       <form
         onSubmit={applyFilters}
@@ -270,7 +286,7 @@ export default function Reports() {
             onRetry={refetchSales}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
             {totalCards.map(({ label, amount, icon: Icon, primary }) => (
               <div
                 key={label}

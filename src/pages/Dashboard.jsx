@@ -419,6 +419,7 @@ export default function Dashboard() {
   const monthlyRevenue = dashboard.monthly_revenue || [];
   const topProducts = dashboard.top_products || [];
   const topCustomers = dashboard.top_customers || [];
+  const dashboardCounts = dashboard.counts || {};
 
   const maxSold = Math.max(1, ...topProducts.map((p) => Number(p.total_sold) || 0));
   const maxSpent = Math.max(1, ...topCustomers.map((c) => Number(c.total_spent) || 0));
@@ -481,38 +482,22 @@ export default function Dashboard() {
     },
   ];
 
-  const { data: productsRes } = useGet({
-    key: ["dashboard-products"],
-    url: "/sub_admin/products",
-    params: { page: 1, limit: 1 },
-  });
-  const { data: categoriesRes } = useGet({
-    key: ["dashboard-categories"],
-    url: "/sub_admin/categories",
-    params: { page: 1, limit: 1 },
-  });
   const { data: customersRes } = useGet({
     key: ["dashboard-customers"],
     url: "/sub_admin/customers",
     params: { page: 1, limit: 1 },
   });
-  const { data: brandsRes } = useGet({
-    key: ["dashboard-brands"],
-    url: "/sub_admin/brands",
-    params: { page: 1, limit: 1 },
-  });
-
   const stats = [
     {
       title: "Total Products",
-      value: productsRes?.data?.pagination?.total ?? 0,
+      value: dashboardCounts.products ?? 0,
       icon: Package,
       to: "/products",
       subtitle: "Catalog items & variants",
     },
     {
       title: "Categories",
-      value: categoriesRes?.data?.pagination?.total ?? 0,
+      value: dashboardCounts.categories ?? 0,
       icon: FolderTree,
       to: "/categories",
       subtitle: "Store product categories",
@@ -526,7 +511,7 @@ export default function Dashboard() {
     },
     {
       title: "Brands",
-      value: brandsRes?.data?.pagination?.total ?? 0,
+      value: dashboardCounts.brands ?? 0,
       icon: Award,
       to: "/brands",
       subtitle: "Active product brands",
