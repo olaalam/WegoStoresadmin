@@ -33,7 +33,15 @@ export default function Cash() {
       accessorKey: "name",
       header: "Method Name",
       cell: ({ row }) => (
-        <span className="font-semibold">{row.original.name || "—"}</span>
+        <div>
+          <div className="font-semibold">{row.original.name || "—"}</div>
+          {row.original.names?.en &&
+            row.original.names.en !== row.original.name && (
+              <div className="text-xs text-muted-foreground">
+                {row.original.names.en}
+              </div>
+            )}
+        </div>
       ),
     },
     { accessorKey: "status", header: "Status" },

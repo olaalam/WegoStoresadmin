@@ -20,15 +20,23 @@ export default function CashAdd() {
   const initialData = raw
     ? {
         ...raw,
+        name_ar: raw.names?.ar || raw.name?.ar || "",
+        name_en: raw.names?.en || raw.name?.en || "",
         status: raw.status !== undefined ? Boolean(raw.status) : true,
       }
     : { status: true };
 
   const fields = [
     {
-      name: "name",
-      label: "Method Name",
-      required: true,
+      name: "name_ar",
+      label: "Method Name (Arabic)",
+      required: false,
+      placeholder: "الدفع نقدياً عند الاستلام",
+    },
+    {
+      name: "name_en",
+      label: "Method Name (English)",
+      required: false,
       placeholder: "Cash on Delivery",
     },
     {
@@ -57,7 +65,15 @@ export default function CashAdd() {
       initialData={initialData}
       transformPayload={(values) => {
         const fd = new FormData();
-        fd.append("name", String(values.name || "").trim());
+        const nameAr = String(values.name_ar || "").trim();
+        const nameEn = String(values.name_en || "").trim();
+        fd.append(
+          "name",
+          JSON.stringify({
+            ...(nameAr ? { ar: nameAr } : {}),
+            ...(nameEn ? { en: nameEn } : {}),
+          })
+        );
         fd.append(
           "status",
           String(values.status !== undefined ? Boolean(values.status) : true)

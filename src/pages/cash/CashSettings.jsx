@@ -63,7 +63,8 @@ export default function CashSettings() {
 function CashSettingsForm({ existing }) {
   const { t } = useI18n();
   const [form, setForm] = useState(() => ({
-    name: existing?.name || "",
+    nameAr: existing?.names?.ar || existing?.name?.ar || "",
+    nameEn: existing?.names?.en || existing?.name?.en || "",
     status: existing?.status !== undefined ? Boolean(existing.status) : true,
     logo: existing?.logo || "",
   }));
@@ -112,14 +113,21 @@ function CashSettingsForm({ existing }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const cleanName = form.name.trim();
-    if (!cleanName) {
-      toast.error(t("Cash method name is required"));
+    const nameAr = form.nameAr.trim();
+    const nameEn = form.nameEn.trim();
+    if (!nameAr && !nameEn) {
+      toast.error(t("At least one cash method name is required"));
       return;
     }
 
     const fd = new FormData();
-    fd.append("name", cleanName);
+    fd.append(
+      "name",
+      JSON.stringify({
+        ...(nameAr ? { ar: nameAr } : {}),
+        ...(nameEn ? { en: nameEn } : {}),
+      })
+    );
     fd.append("status", String(Boolean(form.status)));
     if (logoFile) {
       fd.append("logo", logoFile);
@@ -150,17 +158,28 @@ function CashSettingsForm({ existing }) {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="cash-name">
-                {t("Method Name")} <span className="text-destructive">*</span>
+              <Label htmlFor="cash-name-ar">
+                {t("Method Name (Arabic)")}
               </Label>
               <Input
-                id="cash-name"
-                value={form.name}
+                id="cash-name-ar"
+                value={form.nameAr}
                 onChange={(e) =>
-                  setForm((prev) => ({ ...prev, name: e.target.value }))
+                  setForm((prev) => ({ ...prev, nameAr: e.target.value }))
+                }
+                placeholder="الدفع نقدياً عند الاستلام"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cash-name-en">{t("Method Name (English)")}</Label>
+              <Input
+                id="cash-name-en"
+                value={form.nameEn}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, nameEn: e.target.value }))
                 }
                 placeholder="Cash on Delivery"
-                required
               />
             </div>
 
@@ -211,7 +230,7 @@ function CashSettingsForm({ existing }) {
                   {previewUrl ? (
                     <img
                       src={previewUrl}
-                      alt={form.name || "Cash logo"}
+                      alt={form.nameEn || form.nameAr || "Cash logo"}
                       className="h-full w-full object-contain p-1"
                     />
                   ) : (
