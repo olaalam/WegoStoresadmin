@@ -77,9 +77,6 @@ export default function ProductForm() {
 
   const lists = listsRes?.data || {};
   const categories = Array.isArray(lists.categories) ? lists.categories : [];
-  const subCategories = Array.isArray(lists.sub_categories)
-    ? lists.sub_categories
-    : [];
   const attributes = attrsRes?.data?.attributes || [];
   const rawProduct = data?.data?.product || initialFromState;
   const recommendedProducts = productSelectRes?.data?.products || [];
@@ -132,6 +129,23 @@ export default function ProductForm() {
   const [galleryItems, setGalleryItems] = useState([]);
   // كل variant يحتوي على selections: { [attrId]: valueId } و imagePreview و uploading و generatingSku
   const [variants, setVariants] = useState([]);
+
+  const {
+    data: categorySubCategoriesRes,
+    isLoading: subCategoriesLoading,
+    isError: subCategoriesError,
+  } = useGet({
+    key: ["products-category-subcategories", form.category_id],
+    url: form.category_id
+      ? `/sub_admin/products/lists/categories/${form.category_id}`
+      : null,
+    enabled: Boolean(form.category_id),
+  });
+
+  const subCategories =
+    categorySubCategoriesRes?.data?.sub_categories ||
+    categorySubCategoriesRes?.data?.categories ||
+    [];
 
   useEffect(() => {
     if (rawProduct) {
@@ -572,14 +586,6 @@ export default function ProductForm() {
       )
     );
 
-  // Only the sub categories that belong to the chosen category
-  // Plain calculation (not a hook) because the component returns early above
-  const filteredSubCategories = form.category_id
-    ? subCategories.filter(
-        (sub) => String(sub.category_id) === String(form.category_id)
-      )
-    : [];
-
   const renderSelect = (
     label,
     fieldKey,
@@ -713,30 +719,30 @@ export default function ProductForm() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {renderSelect("Category", "category_id", categories, true, {
-                  // Changing the category clears a sub category that belongs to another one
                   onChange: (val) =>
                     setForm((prev) => ({
                       ...prev,
                       category_id: val,
-                      sub_category_id: subCategories.some(
-                        (sub) =>
-                          sub.id === prev.sub_category_id &&
-                          String(sub.category_id) === String(val)
-                      )
-                        ? prev.sub_category_id
-                        : "",
+                      sub_category_id: "",
                     })),
                 })}
                 {renderSelect(
                   "Sub Category",
                   "sub_category_id",
-                  filteredSubCategories,
+                  subCategories,
                   false,
                   {
-                    disabled: !form.category_id,
+                    disabled:
+                      !form.category_id ||
+                      subCategoriesLoading ||
+                      subCategoriesError,
                     placeholder: !form.category_id
                       ? "Select a category first"
-                      : filteredSubCategories.length === 0
+                      : subCategoriesLoading
+                        ? "Loading sub categories..."
+                        : subCategoriesError
+                          ? "Could not load sub categories"
+                          : subCategories.length === 0
                         ? "No sub categories for this category"
                         : "Select Sub Category",
                   }
