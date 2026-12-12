@@ -47,7 +47,7 @@ import PopupForm from "@/pages/popups/PopupForm";
 import PaymentMethodsList from "@/pages/payment-methods/PaymentMethodsList";
 import PaymentMethodForm from "@/pages/payment-methods/PaymentMethodForm";
 import PaymentGateways from "@/pages/payment-gateways/PaymentGateways";
-import Cash from "@/pages/cash/Cash";
+import CashSettings from "@/pages/cash/CashSettings";
 import CashAdd from "@/pages/cash/CashAdd";
 import BoostaSettings from "@/pages/shipping/BoostaSettings";
 import UpgradePackage from "@/pages/UpgradePackage";
@@ -195,7 +195,7 @@ function App() {
 
           {/* Payment Gateways */}
           <Route path="/payment-gateways" element={<PaymentGateways />} />
-          <Route path="/cash-settings" element={<Cash />} />
+          <Route path="/cash-settings" element={<CashSettings />} />
           <Route path="/cash-settings/add" element={<CashAdd />} />
           <Route path="/cash-settings/edit/:id" element={<CashAdd />} />
           <Route path="/boosta" element={<BoostaSettings />} />

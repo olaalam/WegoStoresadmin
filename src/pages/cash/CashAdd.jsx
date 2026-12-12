@@ -85,7 +85,7 @@ export default function CashAdd() {
         }
         return fd;
       }}
-      onSuccessAction={() => navigate("/cash-settings")}
+      onSuccessAction={() => navigate("/cash-settings", { replace: true })}
     />
   );
 }
