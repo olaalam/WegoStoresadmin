@@ -16,7 +16,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 
 const PRINT_CSS = `
 .invoice-portal { display: none; }
-@page { size: A4; margin: 14mm; }
+@page { size: A4 portrait; margin: 12mm; }
 @media print {
   body > *:not(.invoice-portal) { display: none !important; }
   .invoice-portal {
@@ -24,9 +24,12 @@ const PRINT_CSS = `
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     background: #fff;
-    color: #111;
+    color: #000;
   }
-  .invoice-portal tr, .invoice-portal .keep-together { break-inside: avoid; }
+  .invoice-portal tr,
+  .invoice-portal .keep-together { break-inside: avoid; }
+  .invoice-portal thead { display: table-header-group; }
+  .invoice-portal main { width: 100% !important; max-width: none !important; }
 }
 `;
 
@@ -47,13 +50,22 @@ function attributesText(attributes) {
     .join(", ");
 }
 
-function InfoLine({ label, children }) {
-  if (!children) return null;
+function ReceiptRow({ label, children, emphasized = false }) {
+  if (children === null || children === undefined || children === "" || children === false) {
+    return null;
+  }
+
   return (
-    <p className="leading-relaxed">
-      <span className="text-zinc-500">{label}: </span>
-      <span className="font-medium text-zinc-900">{children}</span>
-    </p>
+    <div className="flex items-start justify-between gap-3 py-0.5">
+      <dt className="shrink-0 font-semibold text-neutral-700">{label}</dt>
+      <dd
+        className={`min-w-0 break-words text-start ${
+          emphasized ? "font-bold text-black" : "font-semibold text-neutral-900"
+        }`}
+      >
+        {children}
+      </dd>
+    </div>
   );
 }
 
@@ -85,6 +97,24 @@ export default function OrderInvoice({ order, store }) {
   const customerName = order.customer_name || order.customer?.name || t("Guest");
   const customerPhone = order.customer_phone || order.customer?.phone;
   const customerEmail = order.customer_email || order.customer?.email;
+  const orderNumber = order.order_number ?? order.id?.slice(0, 8) ?? "—";
+  const storeName =
+    store?.name ||
+    order.store?.name ||
+    order.store_name ||
+    order.branch?.name ||
+    order.branch_name;
+  const storeLogo = store?.logo || order.store?.logo;
+  const statusLabels = {
+    pending: t("Pending"),
+    approve: t("Approved"),
+    faild: t("Failed"),
+    canceled: t("Cancelled"),
+    returned: t("Returned"),
+    out_for_deliver: t("Out for delivery"),
+    delivered: t("Delivered"),
+  };
+  const statusLabel = statusLabels[order.status] || order.status || "—";
 
   const cityZone = [address?.city?.name, address?.zone?.name]
     .filter(Boolean)
@@ -101,225 +131,187 @@ export default function OrderInvoice({ order, store }) {
   const tax = Number(order.tax || 0);
   const shipping = Number(order.shiping_price ?? order.shipping_price ?? 0);
 
-  // Only show the Discount / Tax columns when at least one line uses them.
-  const showLineDiscount = products.some((p) => Number(p.discount) > 0);
-  const showLineTax = products.some((p) => Number(p.tax) > 0);
-
   const isCash = String(order.payment_method).toLowerCase() === "cash";
   const collectOnDelivery = isCash && order.status !== "delivered";
 
   return createPortal(
-    <div className="invoice-portal" aria-hidden="true">
+    <div className="invoice-portal" aria-hidden="true" dir={language === "ar" ? "rtl" : "ltr"}>
       <style>{PRINT_CSS}</style>
 
-      <div className="mx-auto w-full max-w-[780px] text-[12px] text-zinc-900">
-        {/* Header: who issues it, and what this document is */}
-        <header className="flex items-start justify-between gap-8 border-b-2 border-zinc-900 pb-6">
-          <div className="min-w-0">
-            {store?.logo && (
-              <img
-                src={store.logo}
-                alt=""
-                className="mb-3 h-12 w-auto object-contain"
-              />
-            )}
-            {store?.name && (
-              <p className="text-lg font-bold leading-tight">{store.name}</p>
-            )}
-            <div className="mt-1 space-y-0.5 text-zinc-600">
-              {store?.address && <p>{store.address}</p>}
-              {store?.phone && <p>{store.phone}</p>}
-              {store?.email && <p>{store.email}</p>}
-            </div>
-          </div>
-
-          <div className="shrink-0 text-end">
-            <h1 className="text-3xl font-extrabold tracking-tight">
-              {t("Invoice")}
-            </h1>
-            <p className="mt-1 font-mono text-sm font-semibold tabular-nums">
-              #{order.order_number ?? order.id?.slice(0, 8)}
-            </p>
-          </div>
+      <main
+        className="mx-auto w-full max-w-[186mm] bg-white px-2 py-4 font-sans text-[11.5pt] leading-relaxed text-black print:px-0 print:py-0"
+        dir={language === "ar" ? "rtl" : "ltr"}
+      >
+        <header className="keep-together border-t-[3px] border-b border-black pb-4 pt-3 text-center">
+          {storeLogo && (
+            <img
+              src={storeLogo}
+              alt=""
+              className="mx-auto mb-3 h-16 max-w-32 object-contain"
+            />
+          )}
+          <p className="text-[24pt] font-bold leading-tight">
+            {storeName || t("Store")}
+          </p>
+          {store?.address && <p className="mt-2 text-[10pt]">{store.address}</p>}
+          {store?.phone && <p dir="ltr" className="text-[10pt]">{store.phone}</p>}
+          {store?.email && <p dir="ltr" className="break-all text-[10pt]">{store.email}</p>}
         </header>
 
-        {/* Order facts */}
-        <section className="grid grid-cols-4 gap-4 border-b border-zinc-300 py-4">
+        <section className="border-b border-dashed border-black py-4 text-center">
+          <h1 className="text-[20pt] font-bold">{t("Invoice")}</h1>
+          <p dir="ltr" className="mt-1 font-mono text-[14pt] font-bold tabular-nums">
+            #{orderNumber}
+          </p>
+        </section>
+
+        <section className="border-b border-dashed border-black py-3 text-[11pt]">
+          <dl className="grid grid-cols-2 gap-x-10 gap-y-1">
+            <ReceiptRow label={t("Date")} emphasized>
+              {dateText || "—"}{timeText ? ` · ${timeText}` : ""}
+            </ReceiptRow>
+            <ReceiptRow label={t("Status")}>{statusLabel}</ReceiptRow>
+            <ReceiptRow label={t("Payment")}>{paymentMethod || "—"}</ReceiptRow>
+            <ReceiptRow label={t("Shipping")}>{shippingMethod || "—"}</ReceiptRow>
+          </dl>
+        </section>
+
+        <section className="keep-together grid grid-cols-2 gap-6 border-b border-dashed border-black py-4 text-[11pt]">
           <div>
-            <p className="text-zinc-500">{t("Date")}</p>
-            <p className="font-semibold">{dateText || "—"}</p>
-            {timeText && <p className="text-zinc-600">{timeText}</p>}
+            <h2 className="mb-2 text-[12pt] font-bold">{t("Billed to")}</h2>
+            <p className="mb-1 font-bold">{customerName}</p>
+            <dl>
+              <ReceiptRow label={t("Phone")}>
+                {customerPhone && <span dir="ltr" className="inline-block text-start">{customerPhone}</span>}
+              </ReceiptRow>
+              <ReceiptRow label={t("Email")}>
+                {customerEmail && <span dir="ltr" className="inline-block text-start">{customerEmail}</span>}
+              </ReceiptRow>
+            </dl>
           </div>
-          <div>
-            <p className="text-zinc-500">{t("Payment")}</p>
-            <p className="font-semibold capitalize">{paymentMethod || "—"}</p>
-          </div>
-          <div>
-            <p className="text-zinc-500">{t("Shipping")}</p>
-            <p className="font-semibold capitalize">{shippingMethod || "—"}</p>
-          </div>
-          <div>
-            <p className="text-zinc-500">{t("Status")}</p>
-            <p className="font-semibold capitalize">{order.status || "—"}</p>
+
+          <div className="border-s border-dashed border-neutral-500 ps-5">
+            <h2 className="mb-2 text-[12pt] font-bold">{t("Deliver to")}</h2>
+            {cityZone && <p className="font-bold">{cityZone}</p>}
+            {addressLines.length > 0 ? (
+              <div className="leading-relaxed">
+                {addressLines.map((line, index) => (
+                  <p key={`${index}-${line}`}>{line}</p>
+                ))}
+              </div>
+            ) : (
+              !cityZone && <p>{t("Not Specified")}</p>
+            )}
           </div>
         </section>
 
-        {/* Customer and delivery address */}
-        <section className="keep-together grid grid-cols-2 gap-8 py-5">
-          <div className="space-y-0.5">
-            <h2 className="mb-1.5 text-sm font-bold">{t("Billed to")}</h2>
-            <p className="text-sm font-semibold">{customerName}</p>
-            {customerPhone && (
-              <p dir="ltr" className="text-start text-zinc-700">
-                {customerPhone}
-              </p>
-            )}
-            {customerEmail && <p className="text-zinc-700">{customerEmail}</p>}
-          </div>
-
-          <div className="space-y-0.5">
-            <h2 className="mb-1.5 text-sm font-bold">{t("Deliver to")}</h2>
-            {cityZone && <p className="text-sm font-semibold">{cityZone}</p>}
-            {addressLines.map((line, i) => (
-              <p key={i} className="text-zinc-700">
-                {line}
-              </p>
-            ))}
-            {!cityZone && addressLines.length === 0 && (
-              <p className="text-zinc-500">{t("Not Specified")}</p>
-            )}
-          </div>
-        </section>
-
-        {/* Items */}
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="border-y border-zinc-900 bg-zinc-100 text-zinc-700">
-              <th className="w-8 px-2 py-2 text-start font-semibold">#</th>
-              <th className="px-2 py-2 text-start font-semibold">
-                {t("Item")}
-              </th>
-              <th className="px-2 py-2 text-end font-semibold">{t("Qty")}</th>
-              <th className="px-2 py-2 text-end font-semibold">
-                {t("Unit price")}
-              </th>
-              {showLineDiscount && (
-                <th className="px-2 py-2 text-end font-semibold">
-                  {t("Discount")}
-                </th>
-              )}
-              {showLineTax && (
-                <th className="px-2 py-2 text-end font-semibold">{t("Tax")}</th>
-              )}
-              <th className="px-2 py-2 text-end font-semibold">{t("Total")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-2 py-6 text-center text-zinc-500">
-                  {t("No items in this order.")}
-                </td>
+        <section className="py-4">
+          <h2 className="mb-2 text-center text-[14pt] font-bold">{t("Order Items")}</h2>
+          <table className="w-full border-collapse text-[11pt]">
+            <colgroup>
+              <col className="w-[42%]" />
+              <col className="w-[12%]" />
+              <col className="w-[23%]" />
+              <col className="w-[23%]" />
+            </colgroup>
+            <thead>
+              <tr className="border-y border-black">
+                <th className="bg-neutral-100 px-2 py-2.5 text-start font-bold">{t("Item")}</th>
+                <th className="bg-neutral-100 px-2 py-2.5 text-center font-bold">{t("Qty")}</th>
+                <th className="bg-neutral-100 px-2 py-2.5 text-end font-bold">{t("Unit price")}</th>
+                <th className="bg-neutral-100 px-2 py-2.5 text-end font-bold">{t("Total")}</th>
               </tr>
-            )}
-            {products.map((product, index) => {
-              const qty = product.quantity ?? product.qty ?? 0;
-              const lineTotal =
-                product.final_price ??
-                product.total ??
-                Number(product.price || 0) * Number(qty);
-              const attrs = attributesText(product.attributes);
-
-              return (
-                <tr
-                  key={product.id || index}
-                  className="border-b border-zinc-200 align-top"
-                >
-                  <td className="px-2 py-2.5 text-zinc-500 tabular-nums">
-                    {index + 1}
-                  </td>
-                  <td className="px-2 py-2.5">
-                    <p className="font-semibold">
-                      {product.name || product.product?.name || t("Product")}
-                    </p>
-                    {attrs && <p className="mt-0.5 text-zinc-500">{attrs}</p>}
-                  </td>
-                  <td className="px-2 py-2.5 text-end tabular-nums">{qty}</td>
-                  <td className="px-2 py-2.5 text-end tabular-nums">
-                    {money(product.price)}
-                  </td>
-                  {showLineDiscount && (
-                    <td className="px-2 py-2.5 text-end tabular-nums">
-                      {Number(product.discount) > 0
-                        ? `- ${money(product.discount)}`
-                        : "—"}
-                    </td>
-                  )}
-                  {showLineTax && (
-                    <td className="px-2 py-2.5 text-end tabular-nums">
-                      {money(product.tax)}
-                    </td>
-                  )}
-                  <td className="px-2 py-2.5 text-end font-semibold tabular-nums">
-                    {money(lineTotal)}
+            </thead>
+            <tbody>
+              {products.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-3 text-center">
+                    {t("No items in this order.")}
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              )}
+              {products.map((product, index) => {
+                const qty = product.quantity ?? product.qty ?? 0;
+                const lineTotal =
+                  product.final_price ??
+                  product.total ??
+                  Number(product.price || 0) * Number(qty);
+                const attrs = attributesText(product.attributes);
 
-        {/* Totals */}
-        <section className="keep-together mt-5 flex justify-end">
-          <dl className="w-72 space-y-1.5">
-            <div className="flex justify-between">
-              <dt className="text-zinc-600">{t("Subtotal")}</dt>
-              <dd className="tabular-nums">{money(order.price)}</dd>
-            </div>
+                return (
+                  <tr key={product.id || index} className="keep-together border-b border-dotted border-neutral-400 align-top">
+                    <td className="px-2 py-2.5 pe-1">
+                      <p className="font-semibold">
+                        {product.name || product.product?.name || t("Product")}
+                      </p>
+                      {attrs && <p className="text-[9.5pt] text-black">{attrs}</p>}
+                      {Number(product.discount) > 0 && (
+                        <p className="text-[9.5pt] text-black">
+                          {t("Discount")}: - {money(product.discount)}
+                        </p>
+                      )}
+                      {Number(product.tax) > 0 && (
+                        <p className="text-[9.5pt] text-black">
+                          {t("Tax")}: {money(product.tax)}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-2 py-2.5 text-center tabular-nums">{qty}</td>
+                    <td dir="ltr" className="whitespace-nowrap px-2 py-2.5 text-end tabular-nums">
+                      {money(product.price)}
+                    </td>
+                    <td dir="ltr" className="whitespace-nowrap px-2 py-2.5 text-end font-semibold tabular-nums">
+                      {money(lineTotal)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="keep-together border-t border-dashed border-black pt-3 text-[11pt]">
+          <dl className="ms-auto w-full max-w-[90mm]">
+            <ReceiptRow label={t("Subtotal")}>
+              <span dir="ltr" className="inline-block text-end">{money(order.price)}</span>
+            </ReceiptRow>
             {discount > 0 && (
-              <div className="flex justify-between">
-                <dt className="text-zinc-600">{t("Discount")}</dt>
-                <dd className="tabular-nums">- {money(discount)}</dd>
-              </div>
+              <ReceiptRow label={t("Discount")}>
+                <span dir="ltr" className="inline-block text-end">- {money(discount)}</span>
+              </ReceiptRow>
             )}
             {tax > 0 && (
-              <div className="flex justify-between">
-                <dt className="text-zinc-600">{t("Tax")}</dt>
-                <dd className="tabular-nums">{money(tax)}</dd>
-              </div>
+              <ReceiptRow label={t("Tax")}>
+                <span dir="ltr" className="inline-block text-end">{money(tax)}</span>
+              </ReceiptRow>
             )}
-            <div className="flex justify-between">
-              <dt className="text-zinc-600">{t("Shipping")}</dt>
-              <dd className="tabular-nums">{money(shipping)}</dd>
+            <ReceiptRow label={t("Shipping")}>
+              <span dir="ltr" className="inline-block text-end">{money(shipping)}</span>
+            </ReceiptRow>
+            <div className="mt-2 flex items-baseline justify-between gap-3 border-t-2 border-black pt-2 text-[13pt] font-bold">
+              <dt>{t("Total")}</dt>
+              <dd dir="ltr" className="text-end tabular-nums">{money(order.final_price)}</dd>
             </div>
-
-            <div className="!mt-3 flex items-baseline justify-between border-t-2 border-zinc-900 pt-3">
-              <dt className="text-sm font-bold">{t("Total")}</dt>
-              <dd className="text-2xl font-extrabold tabular-nums">
-                {money(order.final_price)}
-              </dd>
-            </div>
-
             {collectOnDelivery && (
-              <p className="pt-1 text-end font-semibold">
-                {t("Cash to collect on delivery")}
-              </p>
+              <div className="mt-2 border-t border-dashed border-black pt-2 text-center">
+                <p className="font-bold">{t("Cash to collect on delivery")}</p>
+              </div>
             )}
           </dl>
         </section>
 
-        {/* Optional notes + footer */}
         {(order.notes || order.order_notes) && (
-          <section className="keep-together mt-6 border-t border-zinc-300 pt-4">
-            <h2 className="mb-1 text-sm font-bold">{t("Order Notes")}</h2>
-            <p className="text-zinc-700">{order.notes || order.order_notes}</p>
+          <section className="keep-together mt-3 border-t border-dashed border-black pt-3 text-[11pt]">
+            <h2 className="font-bold">{t("Order Notes")}</h2>
+            <p className="mt-1">{order.notes || order.order_notes}</p>
           </section>
         )}
 
-        <footer className="mt-10 border-t border-zinc-300 pt-4 text-center text-zinc-500">
-          {t("Thank you for your order.")}
+        <footer className="mt-5 border-t border-dashed border-black pt-3 text-center text-[11pt]">
+          <p className="font-bold">{t("Thank you for your order.")}</p>
+          {storeName && <p>{storeName}</p>}
         </footer>
-      </div>
+      </main>
     </div>,
     document.body
   );
