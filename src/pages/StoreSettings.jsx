@@ -78,6 +78,16 @@ function StoreSettingsForm({ settings }) {
   const [form, setForm] = useState(() => getSettingsForm(settings));
   const [logoFile, setLogoFile] = useState(null);
   const [removeLogo, setRemoveLogo] = useState(false);
+  const {
+    data: qrResponse,
+    isLoading: isQrLoading,
+    isError: isQrError,
+    refetch: refetchQr,
+  } = useGet({
+    key: ["admin-qr"],
+    url: "/sub_admin/admins/qr",
+  });
+  const qrData = qrResponse?.data;
 
   const saveMutation = useMutation({
     url: "/sub_admin/settings",
@@ -304,6 +314,70 @@ function StoreSettingsForm({ settings }) {
                   </Button>
                 </div>
               </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("Store QR code")}</CardTitle>
+            <CardDescription>
+              {t("Scan this QR code to access your store URL.")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isQrLoading ? (
+              <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {t("Loading QR code...")}
+              </div>
+            ) : isQrError ? (
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-sm text-destructive">
+                  {t("Could not load the store QR code.")}
+                </p>
+                <Button type="button" variant="outline" onClick={() => refetchQr()}>
+                  {t("Try again")}
+                </Button>
+              </div>
+            ) : qrData?.qr_code ? (
+              <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <img
+                  src={qrData.qr_code}
+                  alt={t("Store QR code")}
+                  className="h-40 w-40 rounded-lg border bg-white p-2"
+                />
+                <div className="min-w-0 space-y-2">
+                  <Label>{t("Store base URL")}</Label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="break-all text-sm text-muted-foreground">
+                      {qrData.base_url || "—"}
+                    </span>
+                    {qrData.base_url && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label={t("Copy store base URL")}
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(qrData.base_url);
+                            toast.success(t("Store base URL copied"));
+                          } catch {
+                            toast.error(t("Could not copy store base URL"));
+                          }
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t("Store QR code is unavailable.")}
+              </p>
             )}
           </CardContent>
         </Card>
