@@ -593,6 +593,14 @@ const ar = {
   "Allow customers to submit product reviews.":
     "السماح للعملاء بإرسال تقييمات للمنتجات.",
   "Meta API key": "مفتاح API الخاص بـ Meta",
+  "Store colors": "ألوان المتجر",
+  "Choose a primary color and an optional secondary color for your storefront.":
+    "اختر اللون الأساسي ولونًا ثانويًا اختياريًا لواجهة متجرك.",
+  "Primary color": "اللون الأساسي",
+  "Secondary color": "اللون الثانوي",
+  "Clear color": "مسح اللون",
+  "Not set": "غير محدد",
+  Required: "مطلوب",
   "Copy API key": "نسخ مفتاح API",
   "API key copied": "تم نسخ مفتاح API",
   "Could not copy API key": "تعذر نسخ مفتاح API",

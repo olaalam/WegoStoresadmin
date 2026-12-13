@@ -4,6 +4,7 @@ import {
   ExternalLink,
   Loader2,
   MapPin,
+  Palette,
   QrCode,
   Save,
   Settings,
@@ -43,6 +44,8 @@ function getSettingsForm(settings) {
     address: settings?.address ?? "",
     reviewActive: settings?.review_active ?? false,
     currency: settings?.currency ?? "EGP",
+    primaryColor: settings?.primaryColor || "#1E40AF",
+    secondaryColor: settings?.secondaryColor || "",
   };
 }
 
@@ -141,30 +144,45 @@ function StoreSettingsForm({ settings }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const formData = new FormData();
-    formData.append("whatsapp", form.whatsapp);
-    formData.append("instagram", form.instagram);
-    formData.append("tiktok", form.tiktok);
-    formData.append("facebook", form.facebook);
-    formData.append(
-      "brand_name",
-      JSON.stringify({ ar: form.brandNameAr, en: form.brandNameEn })
-    );
-    formData.append("lat", form.lat);
-    formData.append("lng", form.lng);
-    formData.append("address", form.address);
-    formData.append("review_active", String(form.reviewActive));
-    formData.append("currency", form.currency?.trim() || "EGP");
+    const payload = {
+      whatsapp: form.whatsapp.trim() || null,
+      instagram: form.instagram.trim() || null,
+      tiktok: form.tiktok.trim() || null,
+      facebook: form.facebook.trim() || null,
+      brand_name: { ar: form.brandNameAr, en: form.brandNameEn },
+      lat: form.lat === "" ? null : form.lat,
+      lng: form.lng === "" ? null : form.lng,
+      address: form.address.trim() || null,
+      review_active: form.reviewActive,
+      currency: form.currency?.trim() || "EGP",
+      primaryColor: form.primaryColor.trim(),
+      secondaryColor: form.secondaryColor.trim() || null,
+    };
+
     if (logoFile) {
+      const formData = new FormData();
+      Object.entries(payload).forEach(([field, value]) => {
+        formData.append(
+          field,
+          value === null
+            ? ""
+            : typeof value === "object"
+              ? JSON.stringify(value)
+              : String(value)
+        );
+      });
       formData.append("logo", logoFile);
-    } else if (removeLogo) {
-      formData.append("logo", "");
-    } else if (!settings && form.logoUrl) {
-      formData.append("logo", form.logoUrl);
-    } else if (settings?.logo !== form.logoUrl) {
-      formData.append("logo", form.logoUrl);
+      saveMutation.mutate(formData);
+      return;
     }
-    saveMutation.mutate(formData);
+
+    if (removeLogo) {
+      payload.logo = null;
+    } else if ((!settings && form.logoUrl) || settings?.logo !== form.logoUrl) {
+      payload.logo = form.logoUrl;
+    }
+
+    saveMutation.mutate(payload);
   };
 
   const mapUrl =
@@ -385,6 +403,82 @@ function StoreSettingsForm({ settings }) {
             )}
           </CardContent>
         </Card>
+
+            <Card id="store-colors" className="overflow-hidden border-border/70 shadow-sm">
+              <CardHeader className="border-b border-border/60 bg-muted/20 px-6 py-5">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-xl bg-fuchsia-500/10 p-2.5 text-fuchsia-700 dark:text-fuchsia-300">
+                    <Palette className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <CardTitle>{t("Store colors")}</CardTitle>
+                    <CardDescription>
+                      {t("Choose a primary color and an optional secondary color for your storefront.")}
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4 p-6">
+                <div className="space-y-2">
+                  <Label htmlFor="settings-primary-color">{t("Primary color")}</Label>
+                  <div className="flex items-center gap-3 rounded-lg border p-3">
+                    <Input
+                      id="settings-primary-color"
+                      type="color"
+                      value={form.primaryColor}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          primaryColor: event.target.value,
+                        }))
+                      }
+                      className="h-10 w-14 cursor-pointer p-1"
+                      required
+                    />
+                    <span className="font-mono text-sm font-medium uppercase">
+                      {form.primaryColor}
+                    </span>
+                    <span className="ms-auto text-xs text-muted-foreground">
+                      {t("Required")}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="settings-secondary-color">{t("Secondary color")}</Label>
+                  <div className="flex items-center gap-3 rounded-lg border p-3">
+                    <Input
+                      id="settings-secondary-color"
+                      type="color"
+                      value={form.secondaryColor || "#ffffff"}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          secondaryColor: event.target.value,
+                        }))
+                      }
+                      aria-label={t("Secondary color")}
+                      className="h-10 w-14 cursor-pointer p-1"
+                    />
+                    <span className="font-mono text-sm font-medium uppercase">
+                      {form.secondaryColor || t("Not set")}
+                    </span>
+                    {form.secondaryColor && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="ms-auto"
+                        onClick={() =>
+                          setForm((current) => ({ ...current, secondaryColor: "" }))
+                        }
+                      >
+                        {t("Clear color")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             <Card className="overflow-hidden border-border/70 shadow-sm">
           <CardHeader className="border-b border-border/60 bg-muted/20 px-6 py-5">
