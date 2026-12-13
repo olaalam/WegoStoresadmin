@@ -604,9 +604,15 @@ const ar = {
   "Upload logo image": "رفع صورة الشعار",
   "Remove logo": "إزالة الشعار",
   "Store logo preview": "معاينة شعار المتجر",
+  "Store profile": "ملف المتجر",
+  Settings: "الإعدادات",
+  "Your changes are saved when you select Save settings.":
+    "يتم حفظ التغييرات عند اختيار حفظ الإعدادات.",
   "Store location": "موقع المتجر",
   "A map link is generated automatically when both coordinates are provided.":
     "يُنشأ رابط الخريطة تلقائيًا عند إدخال الإحداثيين.",
+  "Select a point on the map or search for an address to set the store location.":
+    "حدد نقطة على الخريطة أو ابحث عن عنوان لتعيين موقع المتجر.",
   "Open location in Google Maps": "فتح الموقع في خرائط Google",
   "Save settings": "حفظ الإعدادات",
   "Settings created successfully": "تم إنشاء الإعدادات بنجاح",

@@ -35,6 +35,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import OrderInvoice from "./OrderInvoice";
 import { toast } from "sonner";
 import ShippingStatusControl from "./ShippingStatusControl";
 import { isBoostaShippingOrder } from "./shippingStatus";
@@ -736,7 +737,9 @@ export default function OrderDetail() {
             </DialogContent>
           </Dialog>
         </div>
+            <OrderInvoice order={order} />
       </div>
     </div>
+
   );
 }

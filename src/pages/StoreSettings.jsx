@@ -1,5 +1,17 @@
-import { useState } from "react";
-import { Copy, ExternalLink, Loader2, Save, Settings, Upload, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Copy,
+  ExternalLink,
+  Loader2,
+  MapPin,
+  QrCode,
+  Save,
+  Settings,
+  SlidersHorizontal,
+  Store,
+  Upload,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import MapComponent from "@/components/Maps/MapComponent";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -103,6 +116,29 @@ function StoreSettingsForm({ settings }) {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
 
+  const mapForm = {
+    watch: (field) => form[field],
+    setValue: (field, value) => {
+      setForm((current) => ({ ...current, [field]: String(value ?? "") }));
+    },
+  };
+  const lat = Number(form.lat);
+  const lng = Number(form.lng);
+  const selectedLocation = useMemo(
+    () =>
+      form.lat !== "" &&
+      form.lng !== "" &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+        ? { lat, lng }
+        : null,
+    [form.lat, form.lng, lat, lng]
+  );
+
   const handleSubmit = (event) => {
     event.preventDefault();
     const formData = new FormData();
@@ -139,28 +175,51 @@ function StoreSettingsForm({ settings }) {
       : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-muted p-3 text-foreground">
-          <Settings className="h-5 w-5" />
+    <div className="mx-auto max-w-7xl space-y-7 pb-4">
+      <header className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-card via-card to-muted/60 p-6 shadow-sm sm:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="rounded-2xl bg-primary p-3.5 text-primary-foreground shadow-md">
+              <Store className="h-6 w-6" />
+            </div>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  {t("Store profile")}
+                </span>
+                <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
+                <span className="text-xs text-muted-foreground">{t("Settings")}</span>
+              </div>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                {t("Store Settings")}
+              </h1>
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+                {t("Manage your store contact details, brand name, logo, and location.")}
+              </p>
+            </div>
+          </div>
         </div>
-        <div>
-          <h1 className="text-gradient text-2xl font-bold tracking-tight">{t("Store Settings")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("Manage your store contact details, brand name, logo, and location.")}
-          </p>
-        </div>
-      </div>
+      </header>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("Contact and brand")}</CardTitle>
-            <CardDescription>
-              {t("All settings are optional. Leave a field empty to clear its value.")}
-            </CardDescription>
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.85fr)]">
+          <div>
+            <Card id="store-profile" className="overflow-hidden border-border/70 shadow-sm">
+          <CardHeader className="border-b border-border/60 bg-muted/20 px-6 py-5">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
+                <Store className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <CardTitle>{t("Contact and brand")}</CardTitle>
+                <CardDescription>
+                  {t("All settings are optional. Leave a field empty to clear its value.")}
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2">
+          <CardContent className="grid gap-x-5 gap-y-6 p-6 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="settings-whatsapp">{t("WhatsApp")}</Label>
               <Input id="settings-whatsapp" value={form.whatsapp} onChange={setField("whatsapp")} />
@@ -186,7 +245,7 @@ function StoreSettingsForm({ settings }) {
               <Input id="settings-brand-en" dir="ltr" value={form.brandNameEn} onChange={setField("brandNameEn")} />
             </div>
 
-            <div className="space-y-2 sm:col-span-2">
+            <div className="space-y-3 rounded-xl border bg-muted/20 p-4 sm:col-span-2">
               <Label htmlFor="settings-logo-url">{t("Logo URL")}</Label>
               <div className="flex gap-2">
                 <Input
@@ -253,15 +312,24 @@ function StoreSettingsForm({ settings }) {
             </div>
           </CardContent>
         </Card>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("Store integrations")}</CardTitle>
-            <CardDescription>
-              {t("Configure store currency, reviews, and Meta integration access.")}
-            </CardDescription>
+          <div className="space-y-6">
+            <Card className="overflow-hidden border-border/70 shadow-sm">
+          <CardHeader className="border-b border-border/60 bg-muted/20 px-6 py-5">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-sky-500/10 p-2.5 text-sky-600 dark:text-sky-400">
+                <SlidersHorizontal className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <CardTitle>{t("Store integrations")}</CardTitle>
+                <CardDescription>
+                  {t("Configure store currency, reviews, and Meta integration access.")}
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2">
+          <CardContent className="grid gap-5 p-6 sm:grid-cols-2 xl:grid-cols-1">
             <div className="space-y-2">
               <Label htmlFor="settings-currency">{t("Currency")}</Label>
               <Input
@@ -287,7 +355,7 @@ function StoreSettingsForm({ settings }) {
               />
             </div>
             {settings?.api_key && (
-              <div className="space-y-2 sm:col-span-2">
+              <div className="space-y-2 sm:col-span-2 xl:col-span-1">
                 <Label htmlFor="settings-api-key">{t("Meta API key")}</Label>
                 <div className="flex gap-2">
                   <Input
@@ -318,12 +386,19 @@ function StoreSettingsForm({ settings }) {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("Store QR code")}</CardTitle>
-            <CardDescription>
-              {t("Scan this QR code to access your store URL.")}
-            </CardDescription>
+            <Card className="overflow-hidden border-border/70 shadow-sm">
+          <CardHeader className="border-b border-border/60 bg-muted/20 px-6 py-5">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-violet-500/10 p-2.5 text-violet-600 dark:text-violet-400">
+                <QrCode className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <CardTitle>{t("Store QR code")}</CardTitle>
+                <CardDescription>
+                  {t("Scan this QR code to access your store URL.")}
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             {isQrLoading ? (
@@ -345,7 +420,7 @@ function StoreSettingsForm({ settings }) {
                 <img
                   src={qrData.qr_code}
                   alt={t("Store QR code")}
-                  className="h-40 w-40 rounded-lg border bg-white p-2"
+                  className="h-32 w-32 rounded-xl border bg-white p-2 shadow-sm sm:h-36 sm:w-36"
                 />
                 <div className="min-w-0 space-y-2">
                   <Label>{t("Store base URL")}</Label>
@@ -381,15 +456,27 @@ function StoreSettingsForm({ settings }) {
             )}
           </CardContent>
         </Card>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("Store location")}</CardTitle>
-            <CardDescription>
-              {t("A map link is generated automatically when both coordinates are provided.")}
-            </CardDescription>
+        <Card id="store-location" className="overflow-hidden border-border/70 shadow-sm">
+          <CardHeader className="border-b border-border/60 bg-muted/20 px-6 py-5">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-600 dark:text-emerald-400">
+                <MapPin className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <CardTitle>{t("Store location")}</CardTitle>
+                <CardDescription>
+                  {t("Select a point on the map or search for an address to set the store location.")}
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2">
+          <CardContent className="grid gap-5 p-6 sm:grid-cols-2">
+            <div className="overflow-hidden rounded-xl border bg-muted/10 sm:col-span-2">
+              <MapComponent selectedLocation={selectedLocation} form={mapForm} />
+            </div>
             <div className="space-y-2">
               <Label htmlFor="settings-lat">{t("Latitude")}</Label>
               <Input id="settings-lat" type="number" step="any" value={form.lat} onChange={setField("lat")} />
@@ -416,12 +503,16 @@ function StoreSettingsForm({ settings }) {
           </CardContent>
         </Card>
 
-        <div className="flex justify-end">
-          <Button type="submit" disabled={saveMutation.isPending}>
+        <div className="sticky bottom-3 z-20 flex items-center justify-between gap-4 rounded-2xl border bg-background/90 p-3 shadow-lg backdrop-blur-md sm:px-5">
+          <div className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex">
+            <Settings className="h-4 w-4" />
+            <span>{t("Your changes are saved when you select Save settings.")}</span>
+          </div>
+          <Button type="submit" disabled={saveMutation.isPending} className="ms-auto min-w-40">
             {saveMutation.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Save className="mr-2 h-4 w-4" />
+              <Save className="h-4 w-4" />
             )}
             {t("Save settings")}
           </Button>
