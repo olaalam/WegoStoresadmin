@@ -39,7 +39,7 @@ export default function ZonesList() {
       header: "Zone Name",
       cell: ({ row }) => formatLocalizedName(row.original.name),
     },
-    { accessorKey: "city_id", header: "City ID" },
+    { accessorKey: "city_name", header: "City Name" },
     { accessorKey: "status", header: "Status" },
   ];
 

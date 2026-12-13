@@ -580,7 +580,16 @@ export default function OrdersList() {
                     return (
                       <tr
                         key={order.id}
-                        onClick={() => navigate(`/orders/${order.id}`)}
+                        onClick={(event) => {
+                          if (
+                            event.target.closest(
+                              "button, a, input, textarea, select, [role='combobox'], [role='dialog'], [role='menu'], [data-radix-popper-content-wrapper]"
+                            )
+                          ) {
+                            return;
+                          }
+                          navigate(`/orders/${order.id}`);
+                        }}
                         className="cursor-pointer transition-colors hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50"
                       >
                         <td className="px-4 py-3.5 text-xs font-medium text-muted-foreground">
