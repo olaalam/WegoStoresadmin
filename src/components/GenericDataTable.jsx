@@ -79,6 +79,7 @@ export default function GenericDataTable({
   isLoading,
   actions = true,
   customActions,
+  headerActions,
   filterSlot,
   highlightedId,
   pagination: controlledPagination,
@@ -474,6 +475,7 @@ export default function GenericDataTable({
               <span>{t("Add New")}</span>
             </Button>
           )}
+          {headerActions}
         </div>
       </div>
 

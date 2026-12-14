@@ -942,6 +942,28 @@ const ar = {
   "Cash settings updated successfully": "تم تحديث إعدادات الدفع نقداً بنجاح",
   "Cash settings created successfully": "تم إنشاء إعدادات الدفع نقداً بنجاح",
   "Failed to save cash settings": "فشل حفظ إعدادات الدفع نقداً",
+  "Download Excel Template": "تحميل قالب Excel",
+  "Import Excel": "استيراد Excel",
+  "Import Products from Excel": "استيراد المنتجات من Excel",
+  "Upload an .xlsx file up to 5 MB. Each sheet supports up to 500 rows. Validate before committing.":
+    "ارفع ملف .xlsx بحجم أقصى 5 ميجابايت وبحد أقصى 500 صف لكل ورقة. افحص الملف قبل تأكيد الاستيراد.",
+  "Import summary": "ملخص الاستيراد",
+  "Created products": "المنتجات التي تم إنشاؤها",
+  "Total rows": "إجمالي الصفوف",
+  "Valid rows": "الصفوف الصالحة",
+  Errors: "الأخطاء",
+  "Skipped products": "المنتجات التي تم تخطيها",
+  Preview: "المعاينة",
+  Row: "الصف",
+  Validate: "فحص الملف",
+  "Validating...": "جارٍ فحص الملف...",
+  "Commit Import": "تأكيد الاستيراد",
+  "Importing...": "جارٍ الاستيراد...",
+  "Products imported successfully": "تم استيراد المنتجات بنجاح",
+  "Product import returned an unexpected response":
+    "أعاد استيراد المنتجات استجابة غير متوقعة",
+  "Only .xlsx Excel files are allowed": "يُسمح بملفات Excel ذات الامتداد .xlsx فقط",
+  "Excel file must be 5 MB or smaller": "يجب ألا يتجاوز حجم ملف Excel ‏5 ميجابايت",
 };
 
 export function translate(language, key, values = {}) {

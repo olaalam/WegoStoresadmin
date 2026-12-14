@@ -4,10 +4,19 @@ import GenericDataTable from "@/components/GenericDataTable";
 import EditableImageCell from "@/components/EditableImageCell";
 import { Badge } from "@/components/ui/badge";
 import { useGet } from "@/hooks/useGet";
+import ProductsBulkImport from "@/pages/products/ProductsBulkImport";
+import { canAccessRoute } from "@/lib/permissions";
+import useAuthStore from "@/store/useAuthStore";
 
 export default function ProductsList() {
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const permissions = useAuthStore((state) => state.permissions);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const canDownloadTemplate =
+    canAccessRoute(user, permissions, "/products", "view") ||
+    canAccessRoute(user, permissions, "/products", "add");
+  const canImport = canAccessRoute(user, permissions, "/products", "add");
 
   const { data, isLoading } = useGet({
     key: ["products", pagination.pageIndex, pagination.pageSize],
@@ -96,6 +105,12 @@ export default function ProductsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      headerActions={
+        <ProductsBulkImport
+          canDownload={canDownloadTemplate}
+          canImport={canImport}
+        />
+      }
       onAdd={() => navigate("/products/add")}
       onEdit={(item) =>
         navigate(`/products/edit/${item.id}`, { state: { item } })
