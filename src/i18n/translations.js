@@ -53,6 +53,7 @@ const ar = {
   Products: "المنتجات",
   "Bulk Apply": "تطبيق جماعي",
   "Store Settings": "إعدادات المتجر",
+  "Meta Ads": "إعلانات Meta",
   Languages: "اللغات",
   "Settings & Languages": "الإعدادات واللغات",
   Categories: "التصنيفات",

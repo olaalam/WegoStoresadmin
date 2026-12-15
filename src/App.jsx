@@ -72,6 +72,7 @@ import MeasurementPointForm from "@/pages/size-charts/MeasurementPointForm";
 import SizeChartsList from "@/pages/size-charts/SizeChartsList";
 import SizeChartForm from "@/pages/size-charts/SizeChartForm";
 import SmtpSettings from "@/pages/settings/SmtpSettings";
+import MetaAds from "@/pages/settings/MetaAds";
 import CustomLabelsList from "@/pages/custom-labels/CustomLabelsList";
 import CustomLabelForm from "@/pages/custom-labels/CustomLabelForm";
 import ProductStockReport from "@/pages/reports/ProductStockReport";
@@ -226,6 +227,7 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/tracking-pixels" element={<TrackingPixels />} />
           <Route path="/smtp-settings" element={<SmtpSettings />} />
+          <Route path="/meta-ads" element={<MetaAds />} />
           <Route path="/reports/product-stock" element={<ProductStockReport />} />
           <Route path="/measurement-points" element={<MeasurementPoints />} />
           <Route path="/measurement-points/add" element={<MeasurementPointForm />} />

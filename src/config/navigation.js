@@ -157,4 +157,5 @@ export const adminNavItems = [
   { title: "Store Settings", url: "/settings", icon: Settings },
   { title: "Tracking & Analytics", url: "/tracking-pixels", icon: BarChart3 },
   { title: "SMTP Settings", url: "/smtp-settings", icon: Mail },
+  { title: "Meta Ads", url: "/meta-ads", icon: Megaphone },
 ];

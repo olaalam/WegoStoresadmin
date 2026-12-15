@@ -32,6 +32,7 @@ const ROUTE_PERMISSIONS = {
   "size-charts": "size_charts",
   "custom-labels": "custom_labels",
   "smtp-settings": "settings",
+  "meta-ads": "settings",
   "cash-settings": "cash",
 };
 
@@ -129,6 +130,7 @@ export function getAccessibleHome(user, permissions) {
     "size-charts",
     "custom-labels",
     "smtp-settings",
+    "meta-ads",
     "cash-settings",
   ];
   const candidates = [

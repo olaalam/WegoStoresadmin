@@ -180,6 +180,7 @@ const moduleGroups = [
       "Store Settings",
       "Tracking & Analytics",
       "SMTP Settings",
+      "Meta Ads",
     ],
     routes: [
       { title: "Languages", url: "/languages" },
@@ -187,6 +188,7 @@ const moduleGroups = [
       { title: "Store Settings", url: "/settings" },
       { title: "Tracking & Analytics", url: "/tracking-pixels" },
       { title: "SMTP Settings", url: "/smtp-settings" },
+      { title: "Meta Ads", url: "/meta-ads" },
     ],
   },
 ];
