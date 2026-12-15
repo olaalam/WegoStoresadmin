@@ -271,7 +271,13 @@ export default function Layout() {
                               }`}
                             >
                               <div className="flex w-full items-start justify-between gap-2">
-                                <p className="text-xs sm:text-sm font-medium text-foreground line-clamp-1">
+<p
+  className={`text-xs sm:text-sm line-clamp-1 ${
+    isUnread
+      ? "font-bold text-foreground [text-shadow:0_0_0.6px_currentColor]"
+      : "font-normal text-foreground/65"
+  }`}
+>
                                   {item?.body ||
                                     item?.message ||
                                     item?.title ||
