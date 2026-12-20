@@ -44,7 +44,7 @@ function getNotificationOrderId(notification) {
   const body = notification?.body || notification?.message || "";
   return typeof body === "string"
     ? body.match(/\b([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\b/i)?.[1] ||
-        null
+    null
     : null;
 }
 
@@ -266,18 +266,16 @@ export default function Layout() {
                               onSelect={() => {
                                 if (orderId) navigate(`/orders/${orderId}`);
                               }}
-                              className={`flex flex-col items-start gap-1 px-4 py-3 rounded-none ${
-                                isUnread ? "bg-primary/5" : ""
-                              }`}
+                              className={`flex flex-col items-start gap-1 px-4 py-3 rounded-none ${isUnread ? "bg-primary/5" : ""
+                                }`}
                             >
                               <div className="flex w-full items-start justify-between gap-2">
-<p
-  className={`text-xs sm:text-sm line-clamp-1 ${
-    isUnread
-      ? "font-bold text-foreground [text-shadow:0_0_0.6px_currentColor]"
-      : "font-normal text-foreground/65"
-  }`}
->
+                                <p
+                                  className={`text-xs sm:text-sm line-clamp-1 ${isUnread
+                                      ? "font-bold text-foreground [text-shadow:0_0_0.6px_currentColor]"
+                                      : "font-normal text-foreground/65"
+                                    }`}
+                                >
                                   {item?.body ||
                                     item?.message ||
                                     item?.title ||
