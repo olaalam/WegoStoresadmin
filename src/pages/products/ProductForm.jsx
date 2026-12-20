@@ -119,6 +119,7 @@ export default function ProductForm() {
     related_stock: true,
     stock_status: "show",
     specific_stock: "",
+    has_serial: false,
     price_tiers: [],
   });
 
@@ -189,6 +190,9 @@ export default function ProductForm() {
             : true,
         stock_status: rawProduct.stock_status || "show",
         specific_stock: rawProduct.specific_stock ?? "",
+        has_serial: Boolean(
+          rawProduct.has_serial ?? rawProduct.hasSerial ?? false
+        ),
         price_tiers: Array.isArray(rawProduct.price_tiers)
           ? rawProduct.price_tiers.map((tier) => ({
               quantity: tier.quantity,
@@ -200,24 +204,39 @@ export default function ProductForm() {
       setExistingGallery(
         Array.isArray(rawProduct.gallery) ? rawProduct.gallery : []
       );
+      const productValues =
+        rawProduct.productValues ??
+        rawProduct.product_values ??
+        rawProduct.variants ??
+        [];
       setVariants(
-        Array.isArray(rawProduct.variants)
-          ? rawProduct.variants.map((v) => {
-              const selections = {};
-              (Array.isArray(v.value_ids) ? v.value_ids : []).forEach(
-                (valId) => {
-                  const attrId = valueToAttrMap[valId];
-                  if (attrId) {
-                    selections[attrId] = valId;
-                  }
-                }
-              );
-              return {
-                selections,
-                extraValueIds: (Array.isArray(v.value_ids)
+        Array.isArray(productValues)
+          ? productValues.map((v) => {
+              const valueIds =
+                Array.isArray(v.value_ids) && v.value_ids.length > 0
                   ? v.value_ids
-                  : []
-                ).filter((valId) => !valueToAttrMap[valId]),
+                  : (Array.isArray(v.attributes)
+                      ? v.attributes
+                          .map((attribute) => attribute?.value?.id)
+                          .filter(Boolean)
+                      : []);
+              const selections = {};
+              valueIds.forEach((valId) => {
+                const attrId = valueToAttrMap[valId];
+                if (attrId) {
+                  selections[attrId] = valId;
+                }
+              });
+              return {
+                id:
+                  v.productValueId ??
+                  v.product_value_id ??
+                  v.id ??
+                  null,
+                selections,
+                extraValueIds: valueIds.filter(
+                  (valId) => !valueToAttrMap[valId]
+                ),
                 sku: v.sku || "",
                 quantity: v.quantity ?? 1,
                 price: v.price ?? 0,
@@ -452,17 +471,21 @@ export default function ProductForm() {
     if (form.desc_en.trim()) descObj.en = form.desc_en.trim();
 
     const formattedVariants = variants
-      .map((v) => ({
-        value_ids: getVariantValueIds(v),
-        sku: v.sku || null,
-        quantity: Number(v.quantity || 1),
-        price: Number(v.price || 0),
-        price_tiers: (v.price_tiers || []).map((tier) => ({
-          quantity: Number(tier.quantity),
-          price: Number(tier.price),
-        })),
-        image: v.image || null,
-      }))
+      .map((v) => {
+        const value = {
+          value_ids: getVariantValueIds(v),
+          sku: v.sku || null,
+          quantity: Number(v.quantity || 1),
+          price: Number(v.price || 0),
+          price_tiers: (v.price_tiers || []).map((tier) => ({
+            quantity: Number(tier.quantity),
+            price: Number(tier.price),
+          })),
+          image: v.image || null,
+        };
+        if (v.id) value.id = v.id;
+        return value;
+      })
       .filter((v) => v.value_ids.length > 0);
 
     const galleryFiles = galleryItems.map((item) => item.file);
@@ -522,6 +545,7 @@ export default function ProductForm() {
       ),
       related_stock: Boolean(form.related_stock),
       stock_status: form.stock_status,
+      has_serial: Boolean(form.has_serial),
       specific_stock:
         form.stock_status === "specific" ? Number(form.specific_stock) : null,
       price_tiers: form.price_tiers.map((tier) => ({
@@ -917,6 +941,18 @@ export default function ProductForm() {
                   }
                 />
                 <Label>Link order to stock availability</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={form.has_serial}
+                  onCheckedChange={(value) =>
+                    setForm((current) => ({
+                      ...current,
+                      has_serial: value,
+                    }))
+                  }
+                />
+                <Label>Track a unique serial for every unit</Label>
               </div>
               <div className="space-y-2 sm:col-span-2 md:col-span-3">
                 <Label>Recommended Products</Label>

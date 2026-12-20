@@ -46,6 +46,20 @@ function getSettingsForm(settings) {
     currency: settings?.currency ?? "EGP",
     primaryColor: settings?.primaryColor || "#1E40AF",
     secondaryColor: settings?.secondaryColor || "",
+    posSettings: {
+      enabled:
+        settings?.posSettings?.enabled ??
+        settings?.pos_settings?.enabled ??
+        false,
+      stockPurchase:
+        settings?.posSettings?.stockPurchase ??
+        settings?.pos_settings?.stockPurchase ??
+        false,
+      onlineWithPos:
+        settings?.posSettings?.onlineWithPos ??
+        settings?.pos_settings?.onlineWithPos ??
+        false,
+    },
   };
 }
 
@@ -158,6 +172,12 @@ function StoreSettingsForm({ settings }) {
       primaryColor: form.primaryColor.trim(),
       secondaryColor: form.secondaryColor.trim() || null,
     };
+    if (form.posSettings.enabled) {
+      payload.posSettings = {
+        stockPurchase: form.posSettings.stockPurchase,
+        onlineWithPos: form.posSettings.onlineWithPos,
+      };
+    }
 
     if (logoFile) {
       const formData = new FormData();
@@ -371,6 +391,73 @@ function StoreSettingsForm({ settings }) {
                   setForm((current) => ({ ...current, reviewActive: checked }))
                 }
               />
+            </div>
+            <div className="space-y-3 rounded-lg border p-4 sm:col-span-2 xl:col-span-1">
+              <div className="flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <Label>{t("POS settings")}</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t("POS settings switches require POS to be enabled.")}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2 py-1 text-xs font-semibold ${
+                    form.posSettings.enabled
+                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {form.posSettings.enabled ? t("Enabled") : t("Disabled")}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <Label htmlFor="settings-stock-purchase">
+                    {t("Direct stock purchase adjustments")}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t("Allow direct stock edits without a purchase or waste record.")}
+                  </p>
+                </div>
+                <Switch
+                  id="settings-stock-purchase"
+                  checked={form.posSettings.stockPurchase}
+                  disabled={!form.posSettings.enabled}
+                  onCheckedChange={(checked) =>
+                    setForm((current) => ({
+                      ...current,
+                      posSettings: {
+                        ...current.posSettings,
+                        stockPurchase: checked,
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <Label htmlFor="settings-online-with-pos">
+                    {t("Fulfill online orders from branch stock")}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t("Use the nearest active branch with enough stock for online orders.")}
+                  </p>
+                </div>
+                <Switch
+                  id="settings-online-with-pos"
+                  checked={form.posSettings.onlineWithPos}
+                  disabled={!form.posSettings.enabled}
+                  onCheckedChange={(checked) =>
+                    setForm((current) => ({
+                      ...current,
+                      posSettings: {
+                        ...current.posSettings,
+                        onlineWithPos: checked,
+                      },
+                    }))
+                  }
+                />
+              </div>
             </div>
             {settings?.api_key && (
               <div className="space-y-2 sm:col-span-2 xl:col-span-1">
