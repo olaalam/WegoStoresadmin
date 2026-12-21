@@ -172,12 +172,11 @@ function StoreSettingsForm({ settings }) {
       primaryColor: form.primaryColor.trim(),
       secondaryColor: form.secondaryColor.trim() || null,
     };
-    if (form.posSettings.enabled) {
-      payload.posSettings = {
-        stockPurchase: form.posSettings.stockPurchase,
-        onlineWithPos: form.posSettings.onlineWithPos,
-      };
-    }
+    payload.posSettings = {
+      enabled: form.posSettings.enabled,
+      stockPurchase: form.posSettings.stockPurchase,
+      onlineWithPos: form.posSettings.onlineWithPos,
+    };
 
     if (logoFile) {
       const formData = new FormData();
@@ -395,20 +394,24 @@ function StoreSettingsForm({ settings }) {
             <div className="space-y-3 rounded-lg border p-4 sm:col-span-2 xl:col-span-1">
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <Label>{t("POS settings")}</Label>
+                  <Label htmlFor="settings-pos-enabled">{t("POS settings")}</Label>
                   <p className="text-xs text-muted-foreground">
                     {t("POS settings switches require POS to be enabled.")}
                   </p>
                 </div>
-                <span
-                  className={`rounded-full px-2 py-1 text-xs font-semibold ${
-                    form.posSettings.enabled
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {form.posSettings.enabled ? t("Enabled") : t("Disabled")}
-                </span>
+                <Switch
+                  id="settings-pos-enabled"
+                  checked={form.posSettings.enabled}
+                  onCheckedChange={(checked) =>
+                    setForm((current) => ({
+                      ...current,
+                      posSettings: {
+                        ...current.posSettings,
+                        enabled: checked,
+                      },
+                    }))
+                  }
+                />
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
