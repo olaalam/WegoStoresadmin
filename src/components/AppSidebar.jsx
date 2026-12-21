@@ -41,7 +41,7 @@ const MODULE_GROUPS = [
     "/custom-labels",
   ],
   ["/customers", "/addresses", "/contacts"],
-  ["/cities", "/zones"],
+  ["/cities", "/zones","/branch"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply"],
   ["/bulk-apply"],
   [

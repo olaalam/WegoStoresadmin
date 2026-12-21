@@ -131,11 +131,12 @@ const moduleGroups = [
     icon: MapPin,
     url: "/cities",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Cities", "Zones", "Boosta Shipping"],
+    links: ["Cities", "Zones", "Boosta Shipping","branch"],
     routes: [
       { title: "Cities", url: "/cities" },
       { title: "Zones", url: "/zones" },
       { title: "Boosta Shipping", url: "/boosta" },
+      { title: "Branches", url: "/branch" },
     ],
   },
   {
@@ -254,7 +255,7 @@ export default function ModulesHome() {
     return permittedGroups.filter(
       (g) =>
         t(g.title).toLowerCase().includes(q) ||
-          g.links.some((l) => t(l).toLowerCase().includes(q))
+        g.links.some((l) => t(l).toLowerCase().includes(q))
     );
   }, [search, t, permittedGroups]);
 

@@ -76,6 +76,8 @@ import MetaAds from "@/pages/settings/MetaAds";
 import CustomLabelsList from "@/pages/custom-labels/CustomLabelsList";
 import CustomLabelForm from "@/pages/custom-labels/CustomLabelForm";
 import ProductStockReport from "@/pages/reports/ProductStockReport";
+import Branches from "./pages/branches/Branches";
+import BranchesAdd from "./pages/branches/BranchesAdd";
 
 function App() {
   return (
@@ -83,163 +85,167 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/upgrade" element={<UpgradePackage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/upgrade" element={<UpgradePackage />} />
 
-        <Route element={<PermissionRoute />}>
-        <Route element={<Layout />}>
-          <Route path="/home" element={<ModulesHome />} />
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/settings" element={<StoreSettings />} />
-          <Route path="/oauth-settings" element={<OAuthSettings />} />
-          <Route path="/bulk-apply" element={<BulkApply />} />
-          <Route path="/bundles" element={<BundlesList />} />
-          <Route path="/bundles/add" element={<BundleForm />} />
-          <Route path="/bundles/edit/:id" element={<BundleForm />} />
-          <Route path="/reports" element={<Reports />} />
+          <Route element={<PermissionRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/home" element={<ModulesHome />} />
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/settings" element={<StoreSettings />} />
+              <Route path="/oauth-settings" element={<OAuthSettings />} />
+              <Route path="/bulk-apply" element={<BulkApply />} />
+              <Route path="/bundles" element={<BundlesList />} />
+              <Route path="/bundles/add" element={<BundleForm />} />
+              <Route path="/bundles/edit/:id" element={<BundleForm />} />
+              <Route path="/reports" element={<Reports />} />
 
-          {/* Admins */}
-          <Route path="/admins" element={<AdminsList />} />
-          <Route path="/admins/add" element={<AdminForm />} />
-          <Route path="/admins/edit/:id" element={<AdminForm />} />
+              {/* Admins */}
+              <Route path="/admins" element={<AdminsList />} />
+              <Route path="/admins/add" element={<AdminForm />} />
+              <Route path="/admins/edit/:id" element={<AdminForm />} />
 
-          {/* Roles & Permissions */}
-          <Route path="/roles" element={<RolesList />} />
-          <Route path="/roles/add" element={<RoleForm />} />
-          <Route path="/roles/edit/:id" element={<RoleForm />} />
+              {/* Roles & Permissions */}
+              <Route path="/roles" element={<RolesList />} />
+              <Route path="/roles/add" element={<RoleForm />} />
+              <Route path="/roles/edit/:id" element={<RoleForm />} />
 
-          {/* Staff */}
-          <Route path="/staff" element={<StaffList />} />
-          <Route path="/staff/add" element={<StaffForm />} />
-          <Route path="/staff/edit/:id" element={<StaffForm />} />
+              {/* Staff */}
+              <Route path="/staff" element={<StaffList />} />
+              <Route path="/staff/add" element={<StaffForm />} />
+              <Route path="/staff/edit/:id" element={<StaffForm />} />
+              {/* Branches */}
+              <Route path="/branch" element={<Branches />} />
+              <Route path="/branch/add" element={<BranchesAdd />} />
+              <Route path="/branch/edit/:id" element={<BranchesAdd />} />
 
-          {/* Languages */}
-          <Route path="/languages" element={<LanguagesList />} />
-          <Route path="/languages/add" element={<LanguageForm />} />
-          <Route path="/languages/edit/:id" element={<LanguageForm />} />
+              {/* Languages */}
+              <Route path="/languages" element={<LanguagesList />} />
+              <Route path="/languages/add" element={<LanguageForm />} />
+              <Route path="/languages/edit/:id" element={<LanguageForm />} />
 
-          {/* Customers */}
-          <Route path="/customers" element={<CustomersList />} />
-          <Route path="/customers/add" element={<CustomerForm />} />
-          <Route path="/customers/edit/:id" element={<CustomerForm />} />
-          <Route path="/contacts" element={<ContactsList />} />
-          <Route path="/custom-domains" element={<CustomDomains />} />
+              {/* Customers */}
+              <Route path="/customers" element={<CustomersList />} />
+              <Route path="/customers/add" element={<CustomerForm />} />
+              <Route path="/customers/edit/:id" element={<CustomerForm />} />
+              <Route path="/contacts" element={<ContactsList />} />
+              <Route path="/custom-domains" element={<CustomDomains />} />
 
-          {/* Addresses */}
-          <Route path="/addresses" element={<AddressesList />} />
-          <Route path="/addresses/add" element={<AddressForm />} />
-          <Route path="/addresses/edit/:id" element={<AddressForm />} />
+              {/* Addresses */}
+              <Route path="/addresses" element={<AddressesList />} />
+              <Route path="/addresses/add" element={<AddressForm />} />
+              <Route path="/addresses/edit/:id" element={<AddressForm />} />
 
-          {/* Cities */}
-          <Route path="/cities" element={<CitiesList />} />
-          <Route path="/cities/add" element={<CityForm />} />
-          <Route path="/cities/edit/:id" element={<CityForm />} />
+              {/* Cities */}
+              <Route path="/cities" element={<CitiesList />} />
+              <Route path="/cities/add" element={<CityForm />} />
+              <Route path="/cities/edit/:id" element={<CityForm />} />
 
-          {/* Zones */}
-          <Route path="/zones" element={<ZonesList />} />
-          <Route path="/zones/add" element={<ZoneForm />} />
-          <Route path="/zones/edit/:id" element={<ZoneForm />} />
+              {/* Zones */}
+              <Route path="/zones" element={<ZonesList />} />
+              <Route path="/zones/add" element={<ZoneForm />} />
+              <Route path="/zones/edit/:id" element={<ZoneForm />} />
 
-          {/* Categories */}
-          <Route path="/categories" element={<CategoriesList />} />
-          <Route path="/categories/add" element={<CategoryForm />} />
-          <Route path="/categories/edit/:id" element={<CategoryForm />} />
-          <Route path="/sub_categories" element={<SubCategoriesList />} />
-          <Route path="/sub_categories/add" element={<SubCategoryForm />} />
-          <Route path="/sub_categories/edit/:id" element={<SubCategoryForm />} />
+              {/* Categories */}
+              <Route path="/categories" element={<CategoriesList />} />
+              <Route path="/categories/add" element={<CategoryForm />} />
+              <Route path="/categories/edit/:id" element={<CategoryForm />} />
+              <Route path="/sub_categories" element={<SubCategoriesList />} />
+              <Route path="/sub_categories/add" element={<SubCategoryForm />} />
+              <Route path="/sub_categories/edit/:id" element={<SubCategoryForm />} />
 
-          {/* Brands */}
-          <Route path="/brands" element={<BrandsList />} />
-          <Route path="/brands/add" element={<BrandForm />} />
-          <Route path="/brands/edit/:id" element={<BrandForm />} />
+              {/* Brands */}
+              <Route path="/brands" element={<BrandsList />} />
+              <Route path="/brands/add" element={<BrandForm />} />
+              <Route path="/brands/edit/:id" element={<BrandForm />} />
 
-          {/* Attributes */}
-          <Route path="/attributes" element={<AttributesList />} />
-          <Route path="/attributes/add" element={<AttributeForm />} />
-          <Route path="/attributes/edit/:id" element={<AttributeForm />} />
-          <Route path="/attributes/color" element={<ColorValues />} />
+              {/* Attributes */}
+              <Route path="/attributes" element={<AttributesList />} />
+              <Route path="/attributes/add" element={<AttributeForm />} />
+              <Route path="/attributes/edit/:id" element={<AttributeForm />} />
+              <Route path="/attributes/color" element={<ColorValues />} />
 
-          {/* Products */}
-          <Route path="/products" element={<ProductsList />} />
-          <Route path="/products/add" element={<ProductForm />} />
-          <Route path="/products/edit/:id" element={<ProductForm />} />
+              {/* Products */}
+              <Route path="/products" element={<ProductsList />} />
+              <Route path="/products/add" element={<ProductForm />} />
+              <Route path="/products/edit/:id" element={<ProductForm />} />
 
-          {/* Taxes */}
-          <Route path="/taxes" element={<TaxesList />} />
-          <Route path="/taxes/add" element={<TaxForm />} />
-          <Route path="/taxes/edit/:id" element={<TaxForm />} />
+              {/* Taxes */}
+              <Route path="/taxes" element={<TaxesList />} />
+              <Route path="/taxes/add" element={<TaxForm />} />
+              <Route path="/taxes/edit/:id" element={<TaxForm />} />
 
-          {/* Discounts */}
-          <Route path="/discounts" element={<DiscountsList />} />
-          <Route path="/discounts/add" element={<DiscountForm />} />
-          <Route path="/discounts/edit/:id" element={<DiscountForm />} />
+              {/* Discounts */}
+              <Route path="/discounts" element={<DiscountsList />} />
+              <Route path="/discounts/add" element={<DiscountForm />} />
+              <Route path="/discounts/edit/:id" element={<DiscountForm />} />
 
-          {/* Flash Discounts */}
-          <Route path="/flash-discounts" element={<FlashDiscountsList />} />
-          <Route path="/flash-discounts/add" element={<FlashDiscountForm />} />
-          <Route path="/flash-discounts/edit/:id" element={<FlashDiscountForm />} />
+              {/* Flash Discounts */}
+              <Route path="/flash-discounts" element={<FlashDiscountsList />} />
+              <Route path="/flash-discounts/add" element={<FlashDiscountForm />} />
+              <Route path="/flash-discounts/edit/:id" element={<FlashDiscountForm />} />
 
-          {/* Warranties */}
-          <Route path="/warranties" element={<WarrantiesList />} />
-          <Route path="/warranties/add" element={<WarrantyForm />} />
-          <Route path="/warranties/edit/:id" element={<WarrantyForm />} />
+              {/* Warranties */}
+              <Route path="/warranties" element={<WarrantiesList />} />
+              <Route path="/warranties/add" element={<WarrantyForm />} />
+              <Route path="/warranties/edit/:id" element={<WarrantyForm />} />
 
-          {/* Popups */}
-          <Route path="/popups" element={<PopupsList />} />
-          <Route path="/popups/add" element={<PopupForm />} />
-          <Route path="/popups/edit/:id" element={<PopupForm />} />
+              {/* Popups */}
+              <Route path="/popups" element={<PopupsList />} />
+              <Route path="/popups/add" element={<PopupForm />} />
+              <Route path="/popups/edit/:id" element={<PopupForm />} />
 
-          {/* Payment Methods */}
-          <Route path="/payment-methods" element={<PaymentMethodsList />} />
-          <Route path="/payment-methods/add" element={<PaymentMethodForm />} />
-          <Route path="/payment-methods/edit/:id" element={<PaymentMethodForm />} />
+              {/* Payment Methods */}
+              <Route path="/payment-methods" element={<PaymentMethodsList />} />
+              <Route path="/payment-methods/add" element={<PaymentMethodForm />} />
+              <Route path="/payment-methods/edit/:id" element={<PaymentMethodForm />} />
 
-          {/* Payment Gateways */}
-          <Route path="/payment-gateways" element={<PaymentGateways />} />
-          <Route path="/cash-settings" element={<CashSettings />} />
-          <Route path="/cash-settings/add" element={<CashAdd />} />
-          <Route path="/cash-settings/edit/:id" element={<CashAdd />} />
-          <Route path="/boosta" element={<BoostaSettings />} />
-          <Route path="/themes" element={<ThemesSettings />} />
-          <Route path="/sections" element={<Sections />} />
-          <Route path="/sections/add" element={<SectionsAdd />} />
-          <Route path="/sections/edit/:identifier" element={<SectionsAdd />} />
+              {/* Payment Gateways */}
+              <Route path="/payment-gateways" element={<PaymentGateways />} />
+              <Route path="/cash-settings" element={<CashSettings />} />
+              <Route path="/cash-settings/add" element={<CashAdd />} />
+              <Route path="/cash-settings/edit/:id" element={<CashAdd />} />
+              <Route path="/boosta" element={<BoostaSettings />} />
+              <Route path="/themes" element={<ThemesSettings />} />
+              <Route path="/sections" element={<Sections />} />
+              <Route path="/sections/add" element={<SectionsAdd />} />
+              <Route path="/sections/edit/:identifier" element={<SectionsAdd />} />
 
 
-          {/* Orders */}
-          <Route path="/orders" element={<OrdersList />} />
-          <Route path="/orders/pending" element={<OrdersList />} />
-          <Route path="/orders/confirmed" element={<OrdersList />} />
-          <Route path="/orders/accepted" element={<OrdersList />} />
-          <Route path="/orders/rejected" element={<OrdersList />} />
-          <Route path="/orders/cancelled" element={<OrdersList />} />
-          <Route path="/orders/returned" element={<OrdersList />} />
-          <Route path="/orders/out-for-deliver" element={<OrdersList />} />
-          <Route path="/orders/delivered" element={<OrdersList />} />
-          <Route path="/orders/rated" element={<OrdersList />} />
-          <Route path="/orders/:id" element={<OrderDetail />} />
-          <Route path="/refunds" element={<RefundsList />} />
-          <Route path="/refunds/:id" element={<RefundDetail />} />
+              {/* Orders */}
+              <Route path="/orders" element={<OrdersList />} />
+              <Route path="/orders/pending" element={<OrdersList />} />
+              <Route path="/orders/confirmed" element={<OrdersList />} />
+              <Route path="/orders/accepted" element={<OrdersList />} />
+              <Route path="/orders/rejected" element={<OrdersList />} />
+              <Route path="/orders/cancelled" element={<OrdersList />} />
+              <Route path="/orders/returned" element={<OrdersList />} />
+              <Route path="/orders/out-for-deliver" element={<OrdersList />} />
+              <Route path="/orders/delivered" element={<OrdersList />} />
+              <Route path="/orders/rated" element={<OrdersList />} />
+              <Route path="/orders/:id" element={<OrderDetail />} />
+              <Route path="/refunds" element={<RefundsList />} />
+              <Route path="/refunds/:id" element={<RefundDetail />} />
 
+            </Route>
+          </Route>
+
+          <Route element={<Layout />}>
+            <Route path="/tracking-pixels" element={<TrackingPixels />} />
+            <Route path="/smtp-settings" element={<SmtpSettings />} />
+            <Route path="/meta-ads" element={<MetaAds />} />
+            <Route path="/reports/product-stock" element={<ProductStockReport />} />
+            <Route path="/measurement-points" element={<MeasurementPoints />} />
+            <Route path="/measurement-points/add" element={<MeasurementPointForm />} />
+            <Route path="/measurement-points/edit/:id" element={<MeasurementPointForm />} />
+            <Route path="/size-charts" element={<SizeChartsList />} />
+            <Route path="/size-charts/add" element={<SizeChartForm />} />
+            <Route path="/size-charts/edit/:id" element={<SizeChartForm />} />
+            <Route path="/custom-labels" element={<CustomLabelsList />} />
+            <Route path="/custom-labels/add" element={<CustomLabelForm />} />
+            <Route path="/custom-labels/edit/:id" element={<CustomLabelForm />} />
+          </Route>
         </Route>
-        </Route>
-
-        <Route element={<Layout />}>
-          <Route path="/tracking-pixels" element={<TrackingPixels />} />
-          <Route path="/smtp-settings" element={<SmtpSettings />} />
-          <Route path="/meta-ads" element={<MetaAds />} />
-          <Route path="/reports/product-stock" element={<ProductStockReport />} />
-          <Route path="/measurement-points" element={<MeasurementPoints />} />
-          <Route path="/measurement-points/add" element={<MeasurementPointForm />} />
-          <Route path="/measurement-points/edit/:id" element={<MeasurementPointForm />} />
-          <Route path="/size-charts" element={<SizeChartsList />} />
-          <Route path="/size-charts/add" element={<SizeChartForm />} />
-          <Route path="/size-charts/edit/:id" element={<SizeChartForm />} />
-          <Route path="/custom-labels" element={<CustomLabelsList />} />
-          <Route path="/custom-labels/add" element={<CustomLabelForm />} />
-          <Route path="/custom-labels/edit/:id" element={<CustomLabelForm />} />
-        </Route>
-      </Route>
 
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
