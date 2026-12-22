@@ -34,6 +34,7 @@ const ROUTE_PERMISSIONS = {
   "smtp-settings": "settings",
   "meta-ads": "settings",
   "cash-settings": "cash",
+  pos: "pos",
 };
 
 const ACTION_ALIASES = {

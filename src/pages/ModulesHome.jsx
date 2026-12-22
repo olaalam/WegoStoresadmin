@@ -184,6 +184,7 @@ const moduleGroups = [
       "Tracking & Analytics",
       "SMTP Settings",
       "Meta Ads",
+      "Points of Sale",
     ],
     routes: [
       { title: "Languages", url: "/languages" },
@@ -192,6 +193,7 @@ const moduleGroups = [
       { title: "Tracking & Analytics", url: "/tracking-pixels" },
       { title: "SMTP Settings", url: "/smtp-settings" },
       { title: "Meta Ads", url: "/meta-ads" },
+      { title: "Points of Sale", url: "/pos" },
     ],
   },
 ];

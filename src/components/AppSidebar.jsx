@@ -43,7 +43,7 @@ const MODULE_GROUPS = [
   ["/customers", "/addresses", "/contacts"],
   ["/cities", "/zones","/branch"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply"],
-  ["/bulk-apply"],
+  ["/bulk-apply",],
   [
     "/settings",
     "/tracking-pixels",
@@ -51,6 +51,7 @@ const MODULE_GROUPS = [
     "/meta-ads",
     "/languages",
     "/oauth-settings",
+    "/pos",
   ],
   ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts"],
   ["/themes", "/sections"],
