@@ -52,7 +52,7 @@ const MODULE_GROUPS = [
     "/languages",
     "/oauth-settings",
   ],
-  ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta"],
+  ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts"],
   ["/themes", "/sections"],
   ["/custom-domains"],
   ["/admins", "/roles"],

@@ -78,6 +78,8 @@ import CustomLabelForm from "@/pages/custom-labels/CustomLabelForm";
 import ProductStockReport from "@/pages/reports/ProductStockReport";
 import Branches from "./pages/branches/Branches";
 import BranchesAdd from "./pages/branches/BranchesAdd";
+import Financial from "./pages/financial/Financial";
+import FinancialAdd from "./pages/financial/FinancialAdd";
 
 function App() {
   return (
@@ -210,6 +212,11 @@ function App() {
               <Route path="/sections" element={<Sections />} />
               <Route path="/sections/add" element={<SectionsAdd />} />
               <Route path="/sections/edit/:identifier" element={<SectionsAdd />} />
+                            {/* Financial Accounts */}
+              <Route path="/financial-accounts" element={<Financial />} />
+              <Route path="/financial-accounts/add" element={<FinancialAdd />} />
+              <Route path="/financial-accounts/edit/:id" element={<FinancialAdd />} />
+
 
 
               {/* Orders */}

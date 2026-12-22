@@ -131,7 +131,7 @@ const moduleGroups = [
     icon: MapPin,
     url: "/cities",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Cities", "Zones", "Boosta Shipping","branch"],
+    links: ["Cities", "Zones", "Boosta Shipping", "branch"],
     routes: [
       { title: "Cities", url: "/cities" },
       { title: "Zones", url: "/zones" },
@@ -149,6 +149,7 @@ const moduleGroups = [
       { title: "Payment Methods", url: "/payment-methods" },
       { title: "Payment Gateways", url: "/payment-gateways" },
       { title: "Cash Settings", url: "/cash-settings" },
+      { title: "Financial Accounts", url: "/financial-accounts" },
     ],
   },
   {
