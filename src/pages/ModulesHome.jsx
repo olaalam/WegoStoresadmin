@@ -165,10 +165,11 @@ const moduleGroups = [
     icon: ShieldCheck,
     url: "/admins",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Admins", "Roles"],
+    links: ["Admins", "Roles", "Suppliers"],
     routes: [
       { title: "Admins", url: "/admins" },
       { title: "Roles", url: "/roles" },
+      { title: "Suppliers", url: "/suppliers" },
     ],
   },
   {

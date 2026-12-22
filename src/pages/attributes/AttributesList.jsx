@@ -9,13 +9,15 @@ import { Palette } from "lucide-react";
 export default function AttributesList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["attributes", pagination.pageIndex, pagination.pageSize],
+    key: ["attributes", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/attributes",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -73,6 +75,7 @@ export default function AttributesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/attributes/add")}
       onEdit={(item) =>
         navigate(`/attributes/edit/${item.id}`, { state: { item } })

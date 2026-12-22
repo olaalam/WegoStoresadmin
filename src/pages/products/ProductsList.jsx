@@ -24,6 +24,7 @@ export default function ProductsList() {
   const user = useAuthStore((state) => state.user);
   const permissions = useAuthStore((state) => state.permissions);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState(ALL_CATEGORIES);
   const canDownloadTemplate =
     canAccessRoute(user, permissions, "/products", "view") ||
@@ -36,23 +37,25 @@ export default function ProductsList() {
       pagination.pageIndex,
       pagination.pageSize,
       categoryId,
+      search,
     ],
     url: "/sub_admin/products",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
       ...(categoryId !== ALL_CATEGORIES ? { category_id: categoryId } : {}),
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
   const { data: listsData } = useGet({
     key: ["products-lists"],
-    url: "/sub_admin/products/lists",
+    url: "/sub_admin/products/category",
   });
 
   const products = data?.data?.products || [];
   const totalPages = data?.data?.pagination?.totalPages || 1;
-  const categories = listsData?.data?.categories || [];
+  const categories = listsData?.data?.allCategoriesList|| [];
 
   const columns = [
     {
@@ -140,6 +143,7 @@ export default function ProductsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       filterSlot={
         <div className="w-full sm:w-[240px]">
           <Select

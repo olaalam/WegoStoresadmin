@@ -78,13 +78,21 @@ const getName = (value) =>
   String(getId(value));
 
 const fields = [
-  { name: "name", label: "Name", required: true },
-  { name: "nameAr", label: "Arabic Name" },
+  {
+    name: "name",
+    label: "Name",
+    requiredWhen: (_values, isEdit) => !isEdit,
+  },
+  {
+    name: "nameAr",
+    label: "Arabic Name",
+    requiredWhen: (_values, isEdit) => !isEdit,
+  },
   {
     name: "status",
     label: "Status",
     type: "select",
-    required: true,
+    requiredWhen: (_values, isEdit) => !isEdit,
     options: [
       { value: "active", label: "Active" },
       { value: "inactive", label: "Inactive" },
@@ -150,12 +158,13 @@ export default function BranchesAdd() {
   // stock, showedStock and hideStock are read-only, so they are never sent
   const transformPayload = (data) => {
     const payload = {
-      name: data.name.trim(),
-      status: data.status,
       financialAccountIds: data.financialAccountIds ?? [],
     };
+    const name = data.name.trim();
+    if (!isEdit || name) payload.name = name;
+    if (!isEdit || data.status) payload.status = data.status;
     const nameAr = String(data.nameAr ?? "").trim();
-    if (nameAr) payload.nameAr = nameAr;
+    if (!isEdit || nameAr) payload.nameAr = nameAr;
     // Don't wipe existing links if the branch response did not include them
     if (isEdit && !linked && payload.financialAccountIds.length === 0) {
       delete payload.financialAccountIds;

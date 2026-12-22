@@ -88,6 +88,7 @@ export default function GenericDataTable({
   pageCount: controlledPageCount,
   statusWithoutId = false,
   hideSearch = false,
+  onSearchChange,
   isRTL = false,
   supportsDeleteChildren = false,
 }) {
@@ -457,7 +458,10 @@ export default function GenericDataTable({
               <Input
                 placeholder={t("Search...")}
                 value={globalFilter ?? ""}
-                onChange={(e) => setGlobalFilter(e.target.value)}
+                onChange={(e) => {
+                  setGlobalFilter(e.target.value);
+                  onSearchChange?.(e.target.value);
+                }}
                 className={cn(
                   "h-10 rounded-xl bg-background text-sm shadow-sm transition-all focus-visible:ring-ring",
                   rtl ? "pr-9 pl-4" : "pl-9 pr-4"

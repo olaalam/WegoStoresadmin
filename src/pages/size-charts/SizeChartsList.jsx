@@ -6,10 +6,16 @@ import { useGet } from "@/hooks/useGet";
 export default function SizeChartsList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
+
   const { data, isLoading } = useGet({
-    key: ["size-charts", pagination.pageIndex, pagination.pageSize],
+    key: ["size-charts", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/size_charts",
-    params: { page: pagination.pageIndex + 1, limit: pagination.pageSize },
+    params: {
+      page: pagination.pageIndex + 1,
+      limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
+    },
   });
 
   return (
@@ -47,6 +53,7 @@ export default function SizeChartsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={data?.data?.pagination?.totalPages || 1}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/size-charts/add")}
       onEdit={(item) =>
         navigate(`/size-charts/edit/${item.id}`, { state: { item } })

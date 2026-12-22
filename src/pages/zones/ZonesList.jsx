@@ -20,13 +20,15 @@ const formatLocalizedName = (val) => {
 export default function ZonesList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["zones", pagination.pageIndex, pagination.pageSize],
+    key: ["zones", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/zones",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -57,6 +59,7 @@ export default function ZonesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/zones/add")}
       onEdit={(item) =>
         navigate(`/zones/edit/${item.id}`, { state: { item } })

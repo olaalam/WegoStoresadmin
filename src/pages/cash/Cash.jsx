@@ -56,7 +56,6 @@ export default function Cash() {
       queryKey="cash-settings"
       editApiUrl="/sub_admin/cash"
       statusWithoutId
-      hideSearch
       onAdd={cash ? undefined : () => navigate("/cash-settings/add")}
       onEdit={(item) =>
         navigate(`/cash-settings/edit/${item.id}`, { state: { item } })

@@ -7,13 +7,15 @@ import { useGet } from "@/hooks/useGet";
 export default function WarrantiesList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["warranties", pagination.pageIndex, pagination.pageSize],
+    key: ["warranties", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/warranties",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -64,6 +66,7 @@ export default function WarrantiesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/warranties/add")}
       onEdit={(item) =>
         navigate(`/warranties/edit/${item.id}`, { state: { item } })

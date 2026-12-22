@@ -71,6 +71,7 @@ export default function ThemeSections() {
         pagination={pagination}
         setPagination={setPagination}
         pageCount={totalPages}
+        hideSearch
       />
     </div>
   );

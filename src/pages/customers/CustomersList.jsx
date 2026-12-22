@@ -5,17 +5,22 @@ import { Button } from "@/components/ui/button";
 import GenericDataTable from "@/components/GenericDataTable";
 import EditableImageCell from "@/components/EditableImageCell";
 import { useGet } from "@/hooks/useGet";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function CustomersList() {
   const navigate = useNavigate();
+  const { language } = useI18n();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["customers", pagination.pageIndex, pagination.pageSize],
+    key: ["customers", pagination.pageIndex, pagination.pageSize, search, language],
     url: "/sub_admin/customers",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      lang: language,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -42,6 +47,11 @@ export default function CustomersList() {
     { accessorKey: "email", header: "Email" },
     { accessorKey: "phone", header: "Phone" },
     { accessorKey: "whats_app", header: "WhatsApp" },
+    {
+      accessorKey: "city",
+      header: "City",
+      cell: ({ row }) => row.original.city?.name || "-",
+    },
     { accessorKey: "order_num", header: "Orders" },
     { accessorKey: "order_sum", header: "Total Spent" },
   ];
@@ -58,6 +68,7 @@ export default function CustomersList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/customers/add")}
       onEdit={(item) =>
         navigate(`/customers/edit/${item.id}`, { state: { item } })

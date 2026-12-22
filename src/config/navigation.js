@@ -39,6 +39,7 @@ import {
   Ruler,
   Tags,
   Mail,
+  MonitorSmartphone,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -160,5 +161,7 @@ export const adminNavItems = [
   { title: "Meta Ads", url: "/meta-ads", icon: Megaphone },
   { title: "Branches", url: "/branch", icon: Megaphone },
   { title: "Financial Accounts", url: "/financial-accounts", icon: CreditCard },
+  { title: "Suppliers", url: "/suppliers", icon: Users },
+  { title: "Points of Sale", url: "/pos", icon: MonitorSmartphone },
 
 ];

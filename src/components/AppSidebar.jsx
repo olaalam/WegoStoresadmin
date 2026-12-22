@@ -55,7 +55,7 @@ const MODULE_GROUPS = [
   ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts"],
   ["/themes", "/sections"],
   ["/custom-domains"],
-  ["/admins", "/roles"],
+  ["/admins", "/roles","/suppliers"],
 ];
 
 export function AppSidebar({ side = "left", items = adminNavItems }) {

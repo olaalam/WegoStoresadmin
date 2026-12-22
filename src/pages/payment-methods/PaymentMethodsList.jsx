@@ -21,13 +21,15 @@ const formatLocalizedText = (val) => {
 export default function PaymentMethodsList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["payment-methods", pagination.pageIndex, pagination.pageSize],
+    key: ["payment-methods", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/payment_methods",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -75,6 +77,7 @@ export default function PaymentMethodsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/payment-methods/add")}
       onEdit={(item) =>
         navigate(`/payment-methods/edit/${item.id}`, { state: { item } })

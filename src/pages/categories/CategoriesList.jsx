@@ -6,13 +6,15 @@ import { useGet } from "@/hooks/useGet";
 export default function CategoriesList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["categories", pagination.pageIndex, pagination.pageSize],
+    key: ["categories", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/categories",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -51,6 +53,7 @@ export default function CategoriesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/categories/add")}
       onEdit={(item) =>
         navigate(`/categories/edit/${item.id}`, { state: { item } })

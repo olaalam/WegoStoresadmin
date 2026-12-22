@@ -7,13 +7,15 @@ import { useGet } from "@/hooks/useGet";
 export default function FlashDiscountsList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["flash-discounts", pagination.pageIndex, pagination.pageSize],
+    key: ["flash-discounts", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/flash_discounts",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -77,6 +79,7 @@ export default function FlashDiscountsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/flash-discounts/add")}
       onEdit={(item) =>
         navigate(`/flash-discounts/edit/${item.id}`, { state: { item } })

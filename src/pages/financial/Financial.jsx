@@ -31,8 +31,13 @@ export default function Financial() {
     pageIndex: location.state?.pageIndex ?? 0,
     pageSize: Number(localStorage.getItem("tablePageSize")) || 10,
   });
+  const [search, setSearch] = useState("");
 
-  const params = { page: pagination.pageIndex + 1, limit: pagination.pageSize };
+  const params = {
+    page: pagination.pageIndex + 1,
+    limit: pagination.pageSize,
+    ...(search.trim() ? { search: search.trim() } : {}),
+  };
   const { data, isLoading } = useGet({ key: QUERY_KEY, url: API_URL, params });
 
   const items = data?.data?.items ?? [];
@@ -173,7 +178,7 @@ export default function Financial() {
         pagination={pagination}
         setPagination={setPagination}
         pageCount={pageCount}
-        hideSearch
+        onSearchChange={setSearch}
       />
 
       <DeleteDialog

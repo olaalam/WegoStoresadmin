@@ -6,13 +6,15 @@ import { useGet } from "@/hooks/useGet";
 export default function AdminsList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["admins", pagination.pageIndex, pagination.pageSize],
+    key: ["admins", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/admins",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -40,6 +42,7 @@ export default function AdminsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/admins/add")}
       onEdit={(item) =>
         navigate(`/admins/edit/${item.id}`, { state: { item } })

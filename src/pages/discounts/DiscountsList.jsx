@@ -7,13 +7,15 @@ import { useGet } from "@/hooks/useGet";
 export default function DiscountsList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["discounts", pagination.pageIndex, pagination.pageSize],
+    key: ["discounts", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/discounts",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -61,6 +63,7 @@ export default function DiscountsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/discounts/add")}
       onEdit={(item) =>
         navigate(`/discounts/edit/${item.id}`, { state: { item } })

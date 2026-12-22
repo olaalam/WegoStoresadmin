@@ -10,12 +10,14 @@ export default function BundlesList() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
   const { data, isLoading, isError, refetch } = useGet({
-    key: ["bundles", pagination.pageIndex, pagination.pageSize],
+    key: ["bundles", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/bundles",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -66,6 +68,7 @@ export default function BundlesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/bundles/add")}
       onEdit={(bundle) =>
         navigate(`/bundles/edit/${bundle.id}`, { state: { item: bundle } })

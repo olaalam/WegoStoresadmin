@@ -64,11 +64,16 @@ export default function Branches() {
     pageIndex: 0,
     pageSize: Number(localStorage.getItem("tablePageSize")) || 10,
   });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
     key: "branches",
     url: BRANCHES_URL,
-    params: { page: pagination.pageIndex + 1, limit: pagination.pageSize },
+    params: {
+      page: pagination.pageIndex + 1,
+      limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
+    },
   });
   const total = data?.data?.total ?? 0;
   const accounts = selectedBranch?.financialAccounts ?? [];
@@ -104,6 +109,7 @@ export default function Branches() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={Math.max(1, Math.ceil(total / pagination.pageSize))}
+      onSearchChange={setSearch}
       queryKey="branches"
       editApiUrl={BRANCHES_URL}
       deleteApiUrl={BRANCHES_URL}

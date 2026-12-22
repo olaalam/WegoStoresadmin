@@ -20,13 +20,15 @@ const formatLocalizedName = (name) => {
 export default function CitiesList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGet({
-    key: ["cities", pagination.pageIndex, pagination.pageSize],
+    key: ["cities", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/cities",
     params: {
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
   });
 
@@ -56,6 +58,7 @@ export default function CitiesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/cities/add")}
       onEdit={(item) =>
         navigate(`/cities/edit/${item.id}`, { state: { item } })

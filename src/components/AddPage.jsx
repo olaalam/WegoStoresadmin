@@ -144,6 +144,7 @@ const AddPage = ({
     handleSubmit,
     register,
     reset,
+    watch,
     formState: { errors },
   } = formMethods;
 
@@ -283,7 +284,12 @@ const AddPage = ({
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {fields.map((fieldItem) => (
+            {fields.map((fieldItem) => {
+              const isRequired =
+                fieldItem.required ||
+                fieldItem.requiredWhen?.(watch(), isEdit);
+
+              return (
               <div
                 key={fieldItem.name}
                 className={cn(
@@ -293,7 +299,7 @@ const AddPage = ({
               >
                 <Label htmlFor={fieldItem.name}>
                   {t(fieldItem.label)}{" "}
-                  {fieldItem.required && (
+                  {isRequired && (
                     <span className="text-destructive">*</span>
                   )}
                 </Label>
@@ -304,7 +310,7 @@ const AddPage = ({
                     name={fieldItem.name}
                     control={control}
                     defaultValue={initialData?.[fieldItem.name] ?? ""}
-                    rules={{ required: fieldItem.required }}
+                    rules={{ required: isRequired }}
                     render={({ field: { onChange, value } }) => (
                       <ComboboxField
                         fieldItem={fieldItem}
@@ -325,7 +331,7 @@ const AddPage = ({
                   <Controller
                     name={fieldItem.name}
                     control={control}
-                    rules={{ required: isEdit ? false : fieldItem.required }}
+                    rules={{ required: isEdit ? false : isRequired }}
                     render={({ field: { onChange: formOnChange, value } }) => {
                       const previewUrl =
                         value instanceof File
@@ -386,7 +392,7 @@ const AddPage = ({
                     rows={3}
                     placeholder={t(fieldItem.placeholder || "")}
                     {...register(fieldItem.name, {
-                      required: fieldItem.required,
+                      required: isRequired,
                     })}
                     className={cn(
                       "w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
@@ -400,7 +406,7 @@ const AddPage = ({
                     placeholder={fieldItem.placeholder}
                     step={fieldItem.type === "number" ? "any" : undefined}
                     {...register(fieldItem.name, {
-                      required: fieldItem.required,
+                      required: isRequired,
                       valueAsNumber: fieldItem.type === "number",
                       onChange: (e) => fieldItem.onChange?.(e.target.value),
                     })}
@@ -416,7 +422,8 @@ const AddPage = ({
                   </p>
                 )}
               </div>
-            ))}
+              );
+            })}
             {children && (
               <div className="col-span-full">
                 {typeof children === "function"

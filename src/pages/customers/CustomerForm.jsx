@@ -1,27 +1,42 @@
+import { useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function CustomerForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { language } = useI18n();
   const initialFromState = location.state?.item;
 
   const { data } = useGet({
-    key: ["customer", id],
+    key: ["customer", id, language],
     url: `/sub_admin/customers/${id}`,
+    params: { lang: language },
     enabled: Boolean(id) && !initialFromState,
   });
 
   const initialData = initialFromState || data?.data?.customer;
 
-  const fields = [
-    { name: "name", label: "Name", required: true, placeholder: "Mona" },
+  const { data: listsData } = useGet({
+    key: ["customers-lists", language],
+    url: "/sub_admin/customers/lists",
+    params: { lang: language },
+  });
+
+  const fields = useMemo(() => [
+    {
+      name: "name",
+      label: "Name",
+      requiredWhen: (_values, isEdit) => !isEdit,
+      placeholder: "Mona",
+    },
     {
       name: "phone",
       label: "Phone",
-      required: true,
+      requiredWhen: (_values, isEdit) => !isEdit,
       placeholder: "+201099999999",
     },
     {
@@ -34,7 +49,7 @@ export default function CustomerForm() {
       name: "email",
       label: "Email",
       type: "email",
-      required: true,
+      required: false,
       placeholder: "mona@example.com",
     },
     {
@@ -59,13 +74,51 @@ export default function CustomerForm() {
       placeholder: "0",
     },
     {
+      name: "address",
+      label: "Address",
+      type: "textarea",
+      required: false,
+    },
+    {
+      name: "city_id",
+      label: "City",
+      type: "select",
+      required: false,
+      options: [
+        { value: "", label: "No city" },
+        ...(listsData?.data?.cities ?? []).map((city) => ({
+          value: String(city.id),
+          label: city.name,
+        })),
+      ],
+    },
+    {
+      name: "groupId",
+      label: "Customer Group",
+      type: "select",
+      required: false,
+      options: [
+        { value: "", label: "No group" },
+        ...(listsData?.data?.customer_groups ?? []).map((group) => ({
+          value: String(group.id),
+          label: group.name,
+        })),
+      ],
+    },
+    {
+      name: "note",
+      label: "Note",
+      type: "textarea",
+      required: false,
+    },
+    {
       name: "image",
       label: "Profile Image",
       type: "file",
       accept: "image/*",
       required: false,
     },
-  ];
+  ], [id, listsData]);
 
   return (
     <AddPage
@@ -77,13 +130,17 @@ export default function CustomerForm() {
       initialData={initialData}
       transformPayload={(values) => {
         const payload = {
-          name: values.name,
-          phone: values.phone,
           whats_app: values.whats_app?.trim() || null,
-          email: values.email,
+          email: values.email?.trim() || null,
+          address: values.address?.trim() || null,
+          city_id: values.city_id || null,
+          note: values.note?.trim() || null,
+          groupId: values.groupId || null,
           order_num: values.order_num !== "" && values.order_num !== undefined ? Number(values.order_num) : 0,
           order_sum: values.order_sum !== "" && values.order_sum !== undefined ? Number(values.order_sum) : 0,
         };
+        if (values.name?.trim()) payload.name = values.name.trim();
+        if (values.phone?.trim()) payload.phone = values.phone.trim();
         if (values.password?.trim()) {
           payload.password = values.password;
         }

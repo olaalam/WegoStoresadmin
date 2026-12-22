@@ -15,6 +15,7 @@ export default function AddressesList() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
 
   const { data: listsRes } = useGet({
     key: ["addresses-lists"],
@@ -37,12 +38,14 @@ export default function AddressesList() {
       selectedCustomerId,
       pagination.pageIndex,
       pagination.pageSize,
+      search,
     ],
     url: "/sub_admin/addresses",
     params: {
       customer_id: selectedCustomerId,
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
     },
     enabled: Boolean(selectedCustomerId),
   });
@@ -109,6 +112,7 @@ export default function AddressesList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={totalPages}
+      onSearchChange={setSearch}
       filterSlot={filterSlot}
       onAdd={() =>
         navigate(

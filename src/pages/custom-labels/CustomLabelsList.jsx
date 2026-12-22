@@ -6,10 +6,16 @@ import { useGet } from "@/hooks/useGet";
 export default function CustomLabelsList() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
+
   const { data, isLoading } = useGet({
-    key: ["custom-labels", pagination.pageIndex, pagination.pageSize],
+    key: ["custom-labels", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/custom_labels",
-    params: { page: pagination.pageIndex + 1, limit: pagination.pageSize },
+    params: {
+      page: pagination.pageIndex + 1,
+      limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
+    },
   });
 
   return (
@@ -42,6 +48,7 @@ export default function CustomLabelsList() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={data?.data?.pagination?.totalPages || 1}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/custom-labels/add")}
       onEdit={(item) =>
         navigate(`/custom-labels/edit/${item.id}`, { state: { item } })

@@ -486,6 +486,7 @@ export default function Sections() {
         onAdd={() => navigate("/sections/add")}
         onEdit={handleEdit}
         filterSlot={filterSlot}
+        hideSearch
         customActions={(row) => (
           <Button
             variant="ghost"

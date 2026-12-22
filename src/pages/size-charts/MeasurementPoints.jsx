@@ -6,10 +6,16 @@ import { useGet } from "@/hooks/useGet";
 export default function MeasurementPoints() {
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [search, setSearch] = useState("");
+
   const { data, isLoading } = useGet({
-    key: ["measurement-points", pagination.pageIndex, pagination.pageSize],
+    key: ["measurement-points", pagination.pageIndex, pagination.pageSize, search],
     url: "/sub_admin/measurement_points",
-    params: { page: pagination.pageIndex + 1, limit: pagination.pageSize },
+    params: {
+      page: pagination.pageIndex + 1,
+      limit: pagination.pageSize,
+      ...(search.trim() ? { search: search.trim() } : {}),
+    },
   });
 
   return (
@@ -40,6 +46,7 @@ export default function MeasurementPoints() {
       pagination={pagination}
       setPagination={setPagination}
       pageCount={data?.data?.pagination?.totalPages || 1}
+      onSearchChange={setSearch}
       onAdd={() => navigate("/measurement-points/add")}
       onEdit={(item) =>
         navigate(`/measurement-points/edit/${item.id}`, {
