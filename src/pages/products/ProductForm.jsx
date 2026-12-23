@@ -28,6 +28,14 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import api, { extractApiError } from "@/lib/axios";
@@ -35,11 +43,31 @@ import api, { extractApiError } from "@/lib/axios";
 const NONE = "__none__";
 
 const TABS = [
-  { id: "basic", label: "Basic Info" },
-  { id: "details", label: "Details" },
-  { id: "pricing", label: "Pricing & Stock" },
-  { id: "variants", label: "Variants" },
-  { id: "media", label: "Images & Gallery" },
+  {
+    id: "basic",
+    label: "Basic Info",
+    description: "Add the product name, description, category, and sub-category.",
+  },
+  {
+    id: "details",
+    label: "Details",
+    description: "Set brand, warranty, size chart, and product flags.",
+  },
+  {
+    id: "pricing",
+    label: "Pricing & Stock",
+    description: "Set price, discounts, tax, stock behavior, and recommendations.",
+  },
+  {
+    id: "variants",
+    label: "Variants",
+    description: "Choose attribute values and generate product variants.",
+  },
+  {
+    id: "media",
+    label: "Images & Gallery",
+    description: "Upload the main product image and gallery images.",
+  },
 ];
 
 export default function ProductForm() {
@@ -49,6 +77,8 @@ export default function ProductForm() {
   const initialFromState = location.state?.item;
 
   const [activeTab, setActiveTab] = useState("basic");
+  const activeTabIndex = TABS.findIndex((tab) => tab.id === activeTab);
+  const activeTabMeta = TABS[activeTabIndex] || TABS[0];
 
   const {
     data,
@@ -67,7 +97,7 @@ export default function ProductForm() {
     refetchOnMount: "always",
   });
 
-  const { data: attrsRes } = useGet({
+  const { data: attrsRes, refetch: refetchAttributes } = useGet({
     key: ["attributes-lists"],
     url: "/sub_admin/attributes/lists",
   });
@@ -131,6 +161,16 @@ export default function ProductForm() {
   const [galleryItems, setGalleryItems] = useState([]);
   // كل variant يحتوي على selections: { [attrId]: valueId } و imagePreview و uploading و generatingSku
   const [variants, setVariants] = useState([]);
+  const [activeAttributeIds, setActiveAttributeIds] = useState([]);
+  const [selectedAttributeValues, setSelectedAttributeValues] = useState({});
+  const [attributeToAdd, setAttributeToAdd] = useState(NONE);
+  const [attributeSearch, setAttributeSearch] = useState({});
+  const [attributeDialogOpen, setAttributeDialogOpen] = useState(false);
+  const [attributeNameAr, setAttributeNameAr] = useState("");
+  const [attributeNameEn, setAttributeNameEn] = useState("");
+  const [attributeValues, setAttributeValues] = useState([
+    { ar: "", en: "" },
+  ]);
 
   const {
     data: categorySubCategoriesRes,
@@ -210,9 +250,8 @@ export default function ProductForm() {
         rawProduct.product_values ??
         rawProduct.variants ??
         [];
-      setVariants(
-        Array.isArray(productValues)
-          ? productValues.map((v) => {
+      const mappedVariants = Array.isArray(productValues)
+        ? productValues.map((v) => {
               const valueIds =
                 Array.isArray(v.value_ids) && v.value_ids.length > 0
                   ? v.value_ids
@@ -253,8 +292,28 @@ export default function ProductForm() {
                 generatingSku: false,
               };
             })
-          : []
-      );
+        : [];
+      setVariants(mappedVariants);
+
+      const existingAttributeIds = [];
+      const existingSelections = {};
+      mappedVariants.forEach((variant) => {
+        Object.entries(variant.selections || {}).forEach(
+          ([attrId, valueId]) => {
+            if (!existingAttributeIds.includes(attrId)) {
+              existingAttributeIds.push(attrId);
+            }
+            existingSelections[attrId] = [
+              ...new Set([
+                ...(existingSelections[attrId] || []),
+                valueId,
+              ]),
+            ];
+          }
+        );
+      });
+      setActiveAttributeIds(existingAttributeIds);
+      setSelectedAttributeValues(existingSelections);
     }
   }, [rawProduct, valueToAttrMap]);
 
@@ -267,6 +326,64 @@ export default function ProductForm() {
       : "Product created successfully",
     onSuccess: () => navigate("/products"),
   });
+
+  const attributeMutation = useMutation({
+    url: "/sub_admin/attributes",
+    method: "POST",
+    invalidateKeys: [["attributes-lists"]],
+    successMessage: "Attribute created successfully",
+    onSuccess: (response) => {
+      const createdAttribute =
+        response?.data?.attribute || response?.attribute || {};
+      const createdId = createdAttribute.id;
+
+      if (createdId) {
+        const stringId = String(createdId);
+        setActiveAttributeIds((current) =>
+          current.includes(stringId) ? current : [...current, stringId]
+        );
+      }
+
+      setAttributeDialogOpen(false);
+      setAttributeNameAr("");
+      setAttributeNameEn("");
+      setAttributeValues([{ ar: "", en: "" }]);
+      refetchAttributes();
+    },
+  });
+
+  const resetAttributeDialog = () => {
+    setAttributeNameAr("");
+    setAttributeNameEn("");
+    setAttributeValues([{ ar: "", en: "" }]);
+  };
+
+  const handleAttributeDialogOpenChange = (open) => {
+    setAttributeDialogOpen(open);
+    if (!open) resetAttributeDialog();
+  };
+
+  const handleAttributeSubmit = (event) => {
+    event.preventDefault();
+
+    if (!attributeNameAr.trim()) {
+      toast.error("Arabic attribute name is required");
+      return;
+    }
+
+    const name = { ar: attributeNameAr.trim() };
+    if (attributeNameEn.trim()) name.en = attributeNameEn.trim();
+
+    const values = attributeValues
+      .filter((value) => value.ar.trim())
+      .map((value) => {
+        const valueName = { ar: value.ar.trim() };
+        if (value.en.trim()) valueName.en = value.en.trim();
+        return { name: valueName };
+      });
+
+    attributeMutation.mutate({ name, values });
+  };
 
   if (id && productLoading) {
     return (
@@ -288,6 +405,7 @@ export default function ProductForm() {
             Try again
           </Button>
         </CardContent>
+
       </Card>
     );
   }
@@ -303,6 +421,130 @@ export default function ProductForm() {
           nextSelections[attrId] = val;
         }
         return { ...v, selections: nextSelections };
+      })
+    );
+  };
+
+  const goToTab = (tabId, focusPanel = false) => {
+    setActiveTab(tabId);
+    if (focusPanel) {
+      window.requestAnimationFrame(() =>
+        document.getElementById(`${tabId}-panel`)?.focus()
+      );
+    }
+  };
+
+  const goToPreviousTab = () =>
+    goToTab(TABS[Math.max(0, activeTabIndex - 1)].id, true);
+
+  const goToNextTab = () =>
+    goToTab(TABS[Math.min(TABS.length - 1, activeTabIndex + 1)].id, true);
+
+  const handleTabKeyDown = (event, tabId) => {
+    const currentIndex = TABS.findIndex((tab) => tab.id === tabId);
+    let nextIndex;
+
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = TABS.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const nextTab = TABS[nextIndex];
+    goToTab(nextTab.id);
+    window.requestAnimationFrame(() =>
+      document.getElementById(`${nextTab.id}-tab`)?.focus()
+    );
+  };
+
+  const addAttribute = () => {
+    if (
+      !attributeToAdd ||
+      attributeToAdd === NONE ||
+      activeAttributeIds.includes(attributeToAdd)
+    ) {
+      return;
+    }
+    setActiveAttributeIds((current) => [...current, attributeToAdd]);
+    setAttributeToAdd(NONE);
+  };
+
+  const removeAttribute = (attrId) => {
+    setActiveAttributeIds((current) =>
+      current.filter((currentId) => currentId !== attrId)
+    );
+    setSelectedAttributeValues((current) => {
+      const next = { ...current };
+      delete next[attrId];
+      return next;
+    });
+  };
+
+  const toggleAttributeValue = (attrId, valueId) => {
+    setSelectedAttributeValues((current) => {
+      const selected = current[attrId] || [];
+      return {
+        ...current,
+        [attrId]: selected.includes(valueId)
+          ? selected.filter((id) => id !== valueId)
+          : [...selected, valueId],
+      };
+    });
+  };
+
+  const generateVariants = () => {
+    const selectedAttributes = activeAttributeIds
+      .map((attrId) => ({
+        attrId,
+        valueIds: selectedAttributeValues[attrId] || [],
+      }))
+      .filter(({ valueIds }) => valueIds.length > 0);
+
+    if (selectedAttributes.length === 0) {
+      toast.error("Select at least one attribute value");
+      return;
+    }
+
+    const combinations = selectedAttributes.reduce(
+      (current, { attrId, valueIds }) =>
+        current.flatMap((selection) =>
+          valueIds.map((valueId) => ({
+            ...selection,
+            [attrId]: valueId,
+          }))
+        ),
+      [{}]
+    );
+
+    setVariants((current) =>
+      combinations.map((selections) => {
+        const matching = current.find((variant) =>
+          Object.entries(selections).every(
+            ([attrId, valueId]) =>
+              variant.selections?.[attrId] === valueId
+          )
+        );
+        return (
+          matching || {
+            selections,
+            extraValueIds: [],
+            sku: "",
+            quantity: 1,
+            price: 0,
+            price_tiers: [],
+            image: "",
+            imagePreview: "",
+            uploading: false,
+            generatingSku: false,
+          }
+        );
       })
     );
   };
@@ -662,28 +904,60 @@ export default function ProductForm() {
           {id ? "Edit Product" : "Add Product"}
         </CardTitle>
         <CardDescription>
-          Please fill the following data; marked fields (*) are required.
+          Complete each step. Fields marked with * are required.
         </CardDescription>
 
         {/* Top Tabs Bar */}
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-1 rounded-xl bg-muted/60 p-1">
+        <div
+          role="tablist"
+          aria-label="Add product steps"
+          className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1 sm:grid-cols-5"
+        >
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`${tab.id}-tab`}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`${tab.id}-panel`}
+                tabIndex={isActive ? 0 : -1}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => goToTab(tab.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
                 className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition-all ${
                   isActive
                     ? "bg-background text-foreground shadow-sm border border-border/60"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tab.label}
+                <span className="block">
+                  {TABS.findIndex((item) => item.id === tab.id) + 1}.{" "}
+                  {tab.label}
+                </span>
               </button>
             );
           })}
+        </div>
+
+        <div
+          aria-live="polite"
+          className="mt-3 flex items-center gap-3 text-sm text-muted-foreground"
+        >
+          <span className="font-semibold text-foreground">
+            Step {activeTabIndex + 1} of {TABS.length}
+          </span>
+          <span aria-hidden="true">•</span>
+          <span>{activeTabMeta.description}</span>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{
+              width: `${((activeTabIndex + 1) / TABS.length) * 100}%`,
+            }}
+          />
         </div>
       </CardHeader>
 
@@ -691,7 +965,13 @@ export default function ProductForm() {
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Tab 1: Basic Info */}
           {activeTab === "basic" && (
-            <div className="space-y-6">
+            <div
+              id="basic-panel"
+              role="tabpanel"
+              aria-labelledby="basic-tab"
+              tabIndex={-1}
+              className="space-y-6"
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>
@@ -778,7 +1058,13 @@ export default function ProductForm() {
 
           {/* Tab 2: Details */}
           {activeTab === "details" && (
-            <div className="space-y-6">
+            <div
+              id="details-panel"
+              role="tabpanel"
+              aria-labelledby="details-tab"
+              tabIndex={-1}
+              className="space-y-6"
+            >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {renderSelect("Brand", "brand_id", lists.brands)}
                 {renderSelect("Size Chart", "size_chart_id", lists.size_charts)}
@@ -853,7 +1139,13 @@ export default function ProductForm() {
 
           {/* Tab 3: Pricing & Stock */}
           {activeTab === "pricing" && (
-            <div className="space-y-6">
+            <div
+              id="pricing-panel"
+              role="tabpanel"
+              aria-labelledby="pricing-tab"
+              tabIndex={-1}
+              className="space-y-6"
+            >
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label>Price</Label>
@@ -1065,7 +1357,13 @@ export default function ProductForm() {
 
           {/* Tab 4: Variants */}
           {activeTab === "variants" && (
-            <div className="space-y-4">
+            <div
+              id="variants-panel"
+              role="tabpanel"
+              aria-labelledby="variants-tab"
+              tabIndex={-1}
+              className="space-y-4"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <Label className="text-base font-semibold">
@@ -1076,32 +1374,165 @@ export default function ProductForm() {
                     quantity, price, and image.
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setVariants((prev) => [
-                      ...prev,
-                      {
-                        selections: {},
-                        extraValueIds: [],
-                        sku: "",
-                        quantity: 1,
-                        price: 0,
-                        price_tiers: [],
-                        image: "",
-                        imagePreview: "",
-                        uploading: false,
-                        generatingSku: false,
-                      },
-                    ])
-                  }
-                >
-                  <Plus className="mr-1.5 h-4 w-4" />
-                  Add Variant
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Select
+                    value={attributeToAdd}
+                    onValueChange={setAttributeToAdd}
+                  >
+                    <SelectTrigger
+                      aria-label="Attribute to add"
+                      className="w-[190px]"
+                    >
+                      <SelectValue placeholder="Select attribute" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>Select attribute</SelectItem>
+                      {attributes
+                        .filter(
+                          (attr) =>
+                            !activeAttributeIds.includes(String(attr.id))
+                        )
+                        .map((attr) => (
+                          <SelectItem key={attr.id} value={String(attr.id)}>
+                            {attr.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addAttribute}
+                  >
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    Add Selected
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setAttributeDialogOpen(true)}
+                  >
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    Add Attribute
+                  </Button>
+                </div>
               </div>
+
+              {activeAttributeIds.length > 0 && (
+                <div className="space-y-3">
+                  {activeAttributeIds.map((attrId) => {
+                    const attribute = attributes.find(
+                      (item) => String(item.id) === attrId
+                    );
+                    if (!attribute) return null;
+
+                    const selectedValues =
+                      selectedAttributeValues[attrId] || [];
+                    const search = (
+                      attributeSearch[attrId] || ""
+                    ).toLocaleLowerCase();
+                    const values = (attribute.values || []).filter((value) =>
+                      String(value.name || "")
+                        .toLocaleLowerCase()
+                        .includes(search)
+                    );
+
+                    return (
+                      <div
+                        key={attrId}
+                        className="rounded-xl border bg-card p-4 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <Label className="font-semibold">
+                              {attribute.name} Options
+                            </Label>
+                            <p className="text-xs text-muted-foreground">
+                              Select all values that should create variants.
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive"
+                            aria-label={`Remove ${attribute.name} attribute`}
+                            onClick={() => removeAttribute(attrId)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+
+                        <Input
+                          value={attributeSearch[attrId] || ""}
+                          onChange={(event) =>
+                            setAttributeSearch((current) => ({
+                              ...current,
+                              [attrId]: event.target.value,
+                            }))
+                          }
+                          placeholder={`Search ${attribute.name} options...`}
+                        />
+
+                        <div className="flex flex-wrap gap-2">
+                          {values.map((value) => {
+                            const valueId = String(value.id);
+                            const checked = selectedValues.includes(valueId);
+                            return (
+                              <label
+                                key={value.id}
+                                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${
+                                  checked
+                                    ? "border-primary bg-primary/10"
+                                    : "hover:bg-muted"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() =>
+                                    toggleAttributeValue(attrId, valueId)
+                                  }
+                                  className="accent-primary"
+                                />
+                                {value.name}
+                              </label>
+                            );
+                          })}
+                        </div>
+
+                        {selectedValues.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {selectedValues.map((valueId) => {
+                              const value = (attribute.values || []).find(
+                                (item) => String(item.id) === valueId
+                              );
+                              return (
+                                <button
+                                  key={valueId}
+                                  type="button"
+                                  onClick={() =>
+                                    toggleAttributeValue(attrId, valueId)
+                                  }
+                                  className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+                                >
+                                  {value?.name || valueId} ×
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  <Button type="button" onClick={generateVariants}>
+                    <Sparkles className="mr-1.5 h-4 w-4" />
+                    Generate Variants
+                  </Button>
+                </div>
+              )}
 
               {variants.map((variant, idx) => (
                 <div
@@ -1117,6 +1548,7 @@ export default function ProductForm() {
                       variant="ghost"
                       size="icon"
                       className="text-destructive"
+                      aria-label={`Remove variant ${idx + 1}`}
                       onClick={() =>
                         setVariants((prev) => prev.filter((_, i) => i !== idx))
                       }
@@ -1125,33 +1557,49 @@ export default function ProductForm() {
                     </Button>
                   </div>
 
-                  {/* Select واحد لكل Attribute (اللون، المقاس، السعة، الرام...) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                    {attributes.map((attr) => (
-                      <div key={attr.id} className="space-y-1.5">
-                        <Label className="text-xs font-medium">
-                          {attr.name}
-                        </Label>
-                        <Select
-                          value={variant.selections?.[attr.id] || NONE}
-                          onValueChange={(val) =>
-                            handleVariantAttributeChange(idx, attr.id, val)
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder={`Select ${attr.name}`} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value={NONE}>None</SelectItem>
-                            {(attr.values || []).map((val) => (
-                              <SelectItem key={val.id} value={val.id}>
-                                {val.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ))}
+                    {activeAttributeIds.map((attrId) => {
+                      const attr = attributes.find(
+                        (item) => String(item.id) === attrId
+                      );
+                      if (!attr) return null;
+
+                      return (
+                        <div key={attr.id} className="space-y-1.5">
+                          <Label className="text-xs font-medium">
+                            {attr.name}
+                          </Label>
+                          <Select
+                            value={
+                              variant.selections?.[attrId] || NONE
+                            }
+                            onValueChange={(val) =>
+                              handleVariantAttributeChange(
+                                idx,
+                                attrId,
+                                val
+                              )
+                            }
+                          >
+                            <SelectTrigger
+                              aria-label={`Select ${attr.name} for variant ${idx + 1}`}
+                            >
+                              <SelectValue
+                                placeholder={`Select ${attr.name}`}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={NONE}>None</SelectItem>
+                              {(attr.values || []).map((val) => (
+                                <SelectItem key={val.id} value={val.id}>
+                                  {val.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1159,6 +1607,7 @@ export default function ProductForm() {
                       <Label className="text-xs">SKU</Label>
                       <div className="flex items-center gap-1.5">
                         <Input
+                          aria-label={`Variant ${idx + 1} SKU`}
                           value={variant.sku}
                           onChange={(e) =>
                             setVariants((prev) =>
@@ -1325,6 +1774,7 @@ export default function ProductForm() {
                             type="file"
                             accept="image/*"
                             className="hidden"
+                            aria-label={`Variant ${idx + 1} image`}
                             onChange={(e) =>
                               handleVariantImageChange(
                                 idx,
@@ -1350,7 +1800,13 @@ export default function ProductForm() {
 
           {/* Tab 5: Images & Gallery */}
           {activeTab === "media" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              id="media-panel"
+              role="tabpanel"
+              aria-labelledby="media-tab"
+              tabIndex={-1}
+              className="grid grid-cols-1 md:grid-cols-2 gap-6"
+            >
               <div className="space-y-2">
                 <Label>
                   Main Image {!id && <span className="text-destructive">*</span>}
@@ -1429,7 +1885,17 @@ export default function ProductForm() {
           )}
 
           {/* Bottom Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 px-1 py-4 backdrop-blur">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={activeTabIndex === 0}
+              onClick={goToPreviousTab}
+            >
+              Previous
+            </Button>
+
+            <div className="flex flex-wrap justify-end gap-3">
             <Button
               type="button"
               variant="outline"
@@ -1437,17 +1903,151 @@ export default function ProductForm() {
             >
               Cancel
             </Button>
+            {activeTabIndex < TABS.length - 1 && (
+              <Button type="button" onClick={goToNextTab}>
+                Next: {TABS[activeTabIndex + 1].label}
+              </Button>
+            )}
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              Save
+              Save Product
             </Button>
+            </div>
           </div>
         </form>
       </CardContent>
+      <Dialog
+        open={attributeDialogOpen}
+        onOpenChange={handleAttributeDialogOpenChange}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+          <form onSubmit={handleAttributeSubmit} className="space-y-6">
+            <DialogHeader>
+              <DialogTitle>Add Attribute</DialogTitle>
+              <DialogDescription>
+                Create an attribute and its selectable values.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>
+                  Attribute Name (Arabic)
+                  <span className="text-destructive"> *</span>
+                </Label>
+                <Input
+                  value={attributeNameAr}
+                  onChange={(event) =>
+                    setAttributeNameAr(event.target.value)
+                  }
+                  placeholder="اللون"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Attribute Name (English)</Label>
+                <Input
+                  value={attributeNameEn}
+                  onChange={(event) =>
+                    setAttributeNameEn(event.target.value)
+                  }
+                  placeholder="Color"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Label className="text-base font-semibold">Values</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setAttributeValues((current) => [
+                      ...current,
+                      { ar: "", en: "" },
+                    ])
+                  }
+                >
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Add Value
+                </Button>
+              </div>
+
+              {attributeValues.map((value, index) => (
+                <div
+                  key={index}
+                  className="grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-[1fr_1fr_auto]"
+                >
+                  <Input
+                    value={value.ar}
+                    onChange={(event) =>
+                      setAttributeValues((current) =>
+                        current.map((item, itemIndex) =>
+                          itemIndex === index
+                            ? { ...item, ar: event.target.value }
+                            : item
+                        )
+                      )
+                    }
+                    placeholder="Value (Arabic)"
+                  />
+                  <Input
+                    value={value.en}
+                    onChange={(event) =>
+                      setAttributeValues((current) =>
+                        current.map((item, itemIndex) =>
+                          itemIndex === index
+                            ? { ...item, en: event.target.value }
+                            : item
+                        )
+                      )
+                    }
+                    placeholder="Value (English)"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive"
+                    aria-label={`Remove value ${index + 1}`}
+                    onClick={() =>
+                      setAttributeValues((current) =>
+                        current.filter((_, itemIndex) => itemIndex !== index)
+                      )
+                    }
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleAttributeDialogOpenChange(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={attributeMutation.isPending}>
+                {attributeMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="mr-2 h-4 w-4" />
+                )}
+                Save Attribute
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
