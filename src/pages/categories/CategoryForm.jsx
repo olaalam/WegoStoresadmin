@@ -1,17 +1,16 @@
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
 
 export default function CategoryForm() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const initialFromState = location.state?.item;
 
   const { data } = useGet({
     key: ["category", id],
     url: `/sub_admin/categories/${id}`,
-    enabled: Boolean(id) && !initialFromState,
+    enabled: Boolean(id),
+    refetchOnMount: "always",
   });
 
   const { data: selectRes } = useGet({
@@ -21,16 +20,20 @@ export default function CategoryForm() {
   const { data: sizeChartsRes } = useGet({
     key: ["size-charts-select"],
     url: "/sub_admin/size_charts/select",
+    refetchOnMount: "always",
   });
 
   const parentOptions = (selectRes?.data?.categories || [])
     .filter((c) => c.id !== id)
     .map((c) => ({ label: c.name, value: c.id }));
-  const sizeChartOptions = (sizeChartsRes?.data?.size_charts || []).map(
-    (chart) => ({ label: chart.name, value: chart.id })
-  );
+  const sizeCharts =
+    data?.data?.size_charts || sizeChartsRes?.data?.size_charts || [];
+  const sizeChartOptions = sizeCharts.map((chart) => ({
+    label: chart.name,
+    value: chart.id,
+  }));
 
-  const rawCat = initialFromState || data?.data?.category;
+  const rawCat = data?.data?.category;
   const initialData = rawCat
     ? {
         ...rawCat,
