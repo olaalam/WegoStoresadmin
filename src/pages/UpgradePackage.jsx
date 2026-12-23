@@ -10,6 +10,13 @@ import {
   Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import useAuthStore from "@/store/useAuthStore";
@@ -25,6 +32,7 @@ const OTHER_PAYMENT_METHODS = [
   "geidea",
   "kashier",
 ];
+const NONE = "__none__";
 
 function formatPrice(value) {
   const amount = Number(value);
@@ -277,23 +285,29 @@ export default function UpgradePackage() {
                       <div className="grid gap-4 sm:grid-cols-2">
                         <label className="space-y-2 text-sm font-medium">
                           {t("Central payment method")}
-                          <select
-                            value={paymentMethodId}
-                            onChange={(event) =>
-                              setPaymentMethodId(event.target.value)
+                          <Select
+                            value={paymentMethodId || undefined}
+                            onValueChange={(value) =>
+                              setPaymentMethodId(value === NONE ? "" : value)
                             }
                             required
-                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                           >
-                            <option value="" disabled>
-                              {t("Choose a payment method")}
-                            </option>
+                            <SelectTrigger className="h-10 w-full bg-background">
+                              <SelectValue
+                                placeholder={t("Choose a payment method")}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={NONE} disabled>
+                                {t("Choose a payment method")}
+                              </SelectItem>
                             {paymentMethods.map((method) => (
-                              <option key={method.id} value={method.id}>
+                              <SelectItem key={method.id} value={method.id}>
                                 {method.name}
-                              </option>
+                              </SelectItem>
                             ))}
-                          </select>
+                            </SelectContent>
+                          </Select>
                         </label>
 
                         <label className="space-y-2 text-sm font-medium">
@@ -315,17 +329,21 @@ export default function UpgradePackage() {
                     ) : (
                       <label className="block space-y-2 text-sm font-medium">
                         {t("Payment method")}
-                        <select
+                        <Select
                           value={paymentMethod}
-                          onChange={(event) => setPaymentMethod(event.target.value)}
-                          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                          onValueChange={setPaymentMethod}
                         >
+                          <SelectTrigger className="h-10 w-full bg-background">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
                           {OTHER_PAYMENT_METHODS.map((method) => (
-                            <option key={method} value={method}>
+                            <SelectItem key={method} value={method}>
                               {method}
-                            </option>
+                            </SelectItem>
                           ))}
-                        </select>
+                          </SelectContent>
+                        </Select>
                       </label>
                     )}
 

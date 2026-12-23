@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, SearchIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 import { useI18n } from "@/i18n/I18nProvider"
 import { translateChildren } from "@/i18n/translations"
@@ -63,8 +63,18 @@ function SelectContent({
   children,
   position = "item-aligned",
   align = "center",
+  searchable = true,
+  searchPlaceholder = "Search...",
   ...props
 }) {
+  const { t } = useI18n()
+  const [search, setSearch] = React.useState("")
+  const query = search.trim().toLocaleLowerCase()
+  const filteredChildren = React.useMemo(
+    () => filterSelectChildren(children, query),
+    [children, query]
+  )
+
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -79,6 +89,22 @@ function SelectContent({
         align={align}
         {...props}
       >
+        {searchable && (
+          <div className="sticky top-0 z-10 border-b bg-popover p-2">
+            <div className="flex h-9 items-center gap-2 rounded-md border bg-background px-3">
+              <SearchIcon className="size-4 shrink-0 opacity-50" />
+              <input
+                type="text"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => event.stopPropagation()}
+                placeholder={t(searchPlaceholder)}
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                aria-label={t(searchPlaceholder)}
+              />
+            </div>
+          </div>
+        )}
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
           className={cn(
@@ -87,12 +113,46 @@ function SelectContent({
               "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1"
           )}
         >
-          {children}
+          {filteredChildren}
         </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   )
+}
+
+function getNodeText(node) {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node)
+  }
+  if (!React.isValidElement(node)) return ""
+
+  return React.Children.toArray(node.props.children)
+    .map(getNodeText)
+    .join(" ")
+}
+
+function filterSelectChildren(children, query) {
+  if (!query) return children
+
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement(child)) return child
+
+    if (child.type === SelectItem) {
+      return getNodeText(child.props.children).toLocaleLowerCase().includes(query)
+        ? child
+        : []
+    }
+
+    if (child.type === SelectGroup || child.type === React.Fragment) {
+      const filtered = filterSelectChildren(child.props.children, query)
+      return React.Children.count(filtered) > 0
+        ? React.cloneElement(child, undefined, filtered)
+        : []
+    }
+
+    return child
+  })
 }
 
 function SelectLabel({

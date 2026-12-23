@@ -13,9 +13,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import { useI18n } from "@/i18n/I18nProvider";
+
+const NONE = "__none__";
 
 function getBundleItems(items = []) {
   return items.map((item) => ({
@@ -248,17 +257,27 @@ export default function BundleForm() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="bundle-tax">{t("Tax")}</Label>
-                <select
-                  id="bundle-tax"
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  value={form.tax_id}
-                  onChange={setField("tax_id")}
+                <Select
+                  value={form.tax_id || NONE}
+                  onValueChange={(value) =>
+                    setForm((current) => ({
+                      ...current,
+                      tax_id: value === NONE ? "" : value,
+                    }))
+                  }
                 >
-                  <option value="">{t("No tax")}</option>
-                  {(lists.taxes || []).map((tax) => (
-                    <option key={tax.id} value={tax.id}>{tax.name}</option>
-                  ))}
-                </select>
+                  <SelectTrigger id="bundle-tax" className="h-9 w-full">
+                    <SelectValue placeholder={t("No tax")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>{t("No tax")}</SelectItem>
+                    {(lists.taxes || []).map((tax) => (
+                      <SelectItem key={tax.id} value={tax.id}>
+                        {tax.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex items-center justify-between rounded-md border p-3">
                 <Label htmlFor="bundle-status">{t("Active")}</Label>
@@ -317,22 +336,32 @@ export default function BundleForm() {
               {bundleItems.map((item, index) => (
                 <div key={`${item.product_id}-${index}`} className="space-y-3 rounded-lg border p-3">
                   <div className="flex gap-2">
-                    <select
-                      aria-label={t("Bundle product")}
-                      className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
-                      value={item.product_id}
-                      onChange={(event) =>
+                    <Select
+                      value={item.product_id || NONE}
+                      onValueChange={(value) =>
                         updateBundleItem(index, {
-                          product_id: event.target.value,
+                          product_id: value === NONE ? "" : value,
                           values_ids: [],
                         })
                       }
                     >
-                      <option value="">{t("Select product")}</option>
-                      {(lists.products || []).map((product) => (
-                        <option key={product.id} value={product.id}>{product.name}</option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        aria-label={t("Bundle product")}
+                        className="h-9 min-w-0 flex-1"
+                      >
+                        <SelectValue placeholder={t("Select product")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NONE}>
+                          {t("Select product")}
+                        </SelectItem>
+                        {(lists.products || []).map((product) => (
+                          <SelectItem key={product.id} value={product.id}>
+                            {product.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Button
                       type="button"
                       variant="ghost"
