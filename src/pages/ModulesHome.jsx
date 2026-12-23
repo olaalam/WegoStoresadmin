@@ -155,10 +155,23 @@ const moduleGroups = [
   {
     title: "Reports",
     icon: ChartNoAxesCombined,
-    url: "/reports",
+    url: "/reports/sales",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Reports"],
-    routes: [{ title: "Reports", url: "/reports" }],
+    links: [
+      "Overall sales",
+      "Product sales",
+      "Sales by payment method",
+      "Product stock report",
+    ],
+    routes: [
+      { title: "Overall sales", url: "/reports/sales" },
+      { title: "Product sales", url: "/reports/product-sales" },
+      {
+        title: "Sales by payment method",
+        url: "/reports/payment-method-sales",
+      },
+      { title: "Product stock report", url: "/reports/product-stock" },
+    ],
   },
   {
     title: "Users & Permissions",

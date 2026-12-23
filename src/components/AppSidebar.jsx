@@ -262,8 +262,12 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                             subItem.orderStatus !== undefined;
                           const isSubActive = isOrderSubItem
                             ? location.pathname === subItem.url
-                            : location.pathname === subItem.url ||
-                              location.pathname.startsWith(`${subItem.url}/`);
+                            : subItem.exact
+                              ? location.pathname === subItem.url
+                              : location.pathname === subItem.url ||
+                                location.pathname.startsWith(
+                                  `${subItem.url}/`
+                                );
                           const SubIcon = subItem.icon;
                           const count =
                             subItem.countKey === "all"

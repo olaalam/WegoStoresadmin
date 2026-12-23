@@ -33,6 +33,7 @@ import {
   Settings,
   ListChecks,
   ChartNoAxesCombined,
+  CircleDollarSign,
   LockKeyhole,
   Banknote,
   BarChart3,
@@ -40,11 +41,38 @@ import {
   Tags,
   Mail,
   MonitorSmartphone,
+  PackageSearch,
 } from "lucide-react";
 
 export const adminNavItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Reports", url: "/reports", icon: ChartNoAxesCombined },
+  {
+    title: "Reports",
+    url: "/reports",
+    icon: ChartNoAxesCombined,
+    subItems: [
+      {
+        title: "Overall sales",
+        url: "/reports/sales",
+        icon: CircleDollarSign,
+      },
+      {
+        title: "Product sales",
+        url: "/reports/product-sales",
+        icon: Package,
+      },
+      {
+        title: "Sales by payment method",
+        url: "/reports/payment-method-sales",
+        icon: CreditCard,
+      },
+      {
+        title: "Product stock report",
+        url: "/reports/product-stock",
+        icon: PackageSearch,
+      },
+    ],
+  },
   {
     title: "Orders",
     url: "/orders",

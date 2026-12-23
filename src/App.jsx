@@ -58,7 +58,9 @@ import CustomDomains from "@/pages/custom-domains/CustomDomains";
 import StoreSettings from "@/pages/StoreSettings";
 import OAuthSettings from "@/pages/oauth/OAuthSettings";
 import BulkApply from "@/pages/BulkApply";
-import Reports from "@/pages/Reports";
+import SalesOverviewReport from "@/pages/reports/SalesOverviewReport";
+import ProductSalesReport from "@/pages/reports/ProductSalesReport";
+import PaymentMethodSalesReport from "@/pages/reports/PaymentMethodSalesReport";
 import BundlesList from "@/pages/bundles/BundlesList";
 import BundleForm from "@/pages/bundles/BundleForm";
 import Sections from "./pages/sections/SectionsPage";
@@ -104,7 +106,19 @@ function App() {
               <Route path="/bundles" element={<BundlesList />} />
               <Route path="/bundles/add" element={<BundleForm />} />
               <Route path="/bundles/edit/:id" element={<BundleForm />} />
-              <Route path="/reports" element={<Reports />} />
+              <Route
+                path="/reports"
+                element={<Navigate to="/reports/sales" replace />}
+              />
+              <Route path="/reports/sales" element={<SalesOverviewReport />} />
+              <Route
+                path="/reports/product-sales"
+                element={<ProductSalesReport />}
+              />
+              <Route
+                path="/reports/payment-method-sales"
+                element={<PaymentMethodSalesReport />}
+              />
 
               {/* Admins */}
               <Route path="/admins" element={<AdminsList />} />

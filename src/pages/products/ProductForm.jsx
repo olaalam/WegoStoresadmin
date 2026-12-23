@@ -64,6 +64,7 @@ export default function ProductForm() {
   const { data: listsRes } = useGet({
     key: ["products-lists"],
     url: "/sub_admin/products/lists",
+    refetchOnMount: "always",
   });
 
   const { data: attrsRes } = useGet({
