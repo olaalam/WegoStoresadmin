@@ -4,6 +4,13 @@ import GenericDataTable from "@/components/GenericDataTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useGet } from "@/hooks/useGet";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
@@ -58,22 +65,28 @@ function Gap({ value }) {
 
 function FilterSelect({ label, value, onChange, options }) {
   const { t } = useI18n();
+  const allValue = "__all_select_value__";
   return (
     <div className="space-y-1.5">
       <Label>{t(label)}</Label>
-      <select
-        aria-label={t(label)}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+      <Select
+        value={value || allValue}
+        onValueChange={(selectedValue) =>
+          onChange(selectedValue === allValue ? "" : selectedValue)
+        }
       >
-        <option value="">{t("All")}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger aria-label={t(label)} className="w-full">
+          <SelectValue placeholder={t("All")} />
+        </SelectTrigger>
+        <SelectContent position="popper" className="w-[var(--radix-select-trigger-width)]">
+          <SelectItem value={allValue}>{t("All")}</SelectItem>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={String(option.value)}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

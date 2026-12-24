@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { useMutation } from "@/hooks/useMutation";
@@ -12,8 +12,15 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Loader2, Save, Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Popover,
   PopoverContent,
@@ -35,80 +42,136 @@ function ComboboxField({
   value,
   onChange,
   hasError,
-  isOpen,
-  onOpenChange,
 }) {
   const { t } = useI18n();
-  const [searchVal, setSearchVal] = useState("");
   const stringVal = value != null ? String(value) : "";
-
-  const filteredOptions = searchVal.trim()
-    ? fieldItem.options?.filter((o) =>
-        o.label.toLowerCase().includes(searchVal.toLowerCase())
-      )
-    : fieldItem.options;
+  const emptyValue = "__empty_select_value__";
 
   return (
-    <Popover
-      open={isOpen}
-      onOpenChange={(open) => {
-        onOpenChange(open);
-        if (!open) setSearchVal("");
+    <Select
+      value={stringVal || emptyValue}
+      onValueChange={(selectedValue) => {
+        const nextValue =
+          selectedValue === emptyValue ? "" : selectedValue;
+        onChange(nextValue);
+        fieldItem.onChange?.(nextValue);
       }}
     >
+      <SelectTrigger
+        aria-invalid={hasError}
+        className={cn(
+          "w-full justify-between font-normal",
+          hasError && "border-destructive text-destructive"
+        )}
+      >
+        <SelectValue
+          placeholder={t("Select {label}...", {
+            label: t(fieldItem.label),
+          })}
+        />
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        className="w-[var(--radix-select-trigger-width)]"
+        searchPlaceholder={t("Search {label}...", {
+          label: t(fieldItem.label),
+        })}
+      >
+        {fieldItem.options?.map((option) => (
+          <SelectItem
+            key={option.value}
+            value={
+              String(option.value) || emptyValue
+            }
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function MultiSelectField({
+  fieldItem,
+  value = [],
+  onChange,
+  hasError,
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const selectedValues = value.map((item) => String(item));
+  const selectedOptions = fieldItem.options?.filter((option) =>
+    selectedValues.includes(String(option.value))
+  );
+
+  const toggleOption = (optionValue) => {
+    const nextValue = selectedValues.includes(optionValue)
+      ? value.filter((item) => String(item) !== optionValue)
+      : [...value, optionValue];
+    onChange(nextValue);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
           role="combobox"
+          aria-expanded={open}
+          aria-invalid={hasError}
           className={cn(
-            "w-full justify-between font-normal text-left h-10 bg-background",
+            "h-10 w-full justify-between rounded-xl bg-background px-3.5 font-normal shadow-sm transition-all duration-200 hover:border-zinc-400 hover:bg-zinc-50/70 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/60",
             hasError && "border-destructive text-destructive"
           )}
         >
-          {stringVal
-            ? fieldItem.options?.find(
-                (option) => String(option.value) === stringVal
-              )?.label
-            : t("Select {label}...", { label: t(fieldItem.label) })}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <span className="truncate text-left">
+            {selectedOptions?.length
+              ? selectedOptions.length === 1
+                ? t(selectedOptions[0].label)
+                : t("{count} selected", {
+                    count: selectedOptions.length,
+                  })
+              : t("Select {label}...", {
+                  label: t(fieldItem.label),
+                })}
+          </span>
+          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] p-0"
         align="start"
+        className="w-[var(--radix-popover-trigger-width)] p-0"
       >
-        <Command shouldFilter={false}>
+        <Command>
           <CommandInput
-            placeholder={t("Search {label}...", { label: t(fieldItem.label) })}
-            value={searchVal}
-            onValueChange={setSearchVal}
+            placeholder={t("Search {label}...", {
+              label: t(fieldItem.label),
+            })}
           />
-          <CommandList>
+          <CommandList className="max-h-64">
             <CommandEmpty>{t("No results found.")}</CommandEmpty>
             <CommandGroup>
-              {filteredOptions?.map((option) => (
-                <CommandItem
-                  key={option.value}
-                  value={String(option.value)}
-                  onSelect={() => {
-                    const selectedValue = String(option.value);
-                    onChange(selectedValue);
-                    fieldItem.onChange?.(selectedValue);
-                    onOpenChange(false);
-                    setSearchVal("");
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      stringVal === String(option.value)
-                        ? "opacity-100"
-                        : "opacity-0"
-                    )}
-                  />
-                  {t(option.label)}
-                </CommandItem>
-              ))}
+              {fieldItem.options?.map((option) => {
+                const optionValue = String(option.value);
+                const selected = selectedValues.includes(optionValue);
+                return (
+                  <CommandItem
+                    key={optionValue}
+                    value={t(option.label)}
+                    onSelect={() => toggleOption(optionValue)}
+                    className="rounded-lg"
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 size-4",
+                        selected ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    {t(option.label)}
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           </CommandList>
         </Command>
@@ -167,8 +230,6 @@ const AddPage = ({
     invalidateKeys,
     successMessage: "Updated successfully",
   });
-
-  const [openCombobox, setOpenCombobox] = useState({});
 
   const handleCancel = () => {
     const editMatch = location.pathname.match(/^(\/.*?)\/edit\/([^/]+)$/);
@@ -317,13 +378,6 @@ const AddPage = ({
                         value={value}
                         onChange={onChange}
                         hasError={!!errors[fieldItem.name]}
-                        isOpen={openCombobox[fieldItem.name] || false}
-                        onOpenChange={(isOpen) =>
-                          setOpenCombobox((prev) => ({
-                            ...prev,
-                            [fieldItem.name]: isOpen,
-                          }))
-                        }
                       />
                     )}
                   />
@@ -375,38 +429,12 @@ const AddPage = ({
                     control={control}
                     defaultValue={initialData?.[fieldItem.name] ?? []}
                     render={({ field: { onChange, value = [] } }) => (
-                      <div className="max-h-52 space-y-2 overflow-y-auto rounded-md border border-input bg-background p-3">
-                        {fieldItem.options?.map((option) => {
-                          const optionValue = String(option.value);
-                          const selected = value
-                            .map((item) => String(item))
-                            .includes(optionValue);
-                          return (
-                            <label
-                              key={optionValue}
-                              htmlFor={`${fieldItem.name}-${optionValue}`}
-                              className="flex cursor-pointer items-center gap-2 text-sm"
-                            >
-                              <input
-                                id={`${fieldItem.name}-${optionValue}`}
-                                type="checkbox"
-                                checked={selected}
-                                onChange={(e) => {
-                                  const nextValue = e.target.checked
-                                    ? [...value, option.value]
-                                    : value.filter(
-                                        (item) =>
-                                          String(item) !== optionValue
-                                      );
-                                  onChange(nextValue);
-                                }}
-                                className="h-4 w-4 rounded border-input"
-                              />
-                              <span>{t(option.label)}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
+                      <MultiSelectField
+                        fieldItem={fieldItem}
+                        value={value}
+                        onChange={onChange}
+                        hasError={!!errors[fieldItem.name]}
+                      />
                     )}
                   />
                 ) : fieldItem.type === "switch" ? (
