@@ -79,6 +79,7 @@ const moduleGroups = [
       "Measurement Points",
       "Size Charts",
       "Custom Labels",
+      "Units",
     ],
     routes: [
       { title: "Products", url: "/products" },
@@ -89,6 +90,7 @@ const moduleGroups = [
       { title: "Measurement Points", url: "/measurement-points" },
       { title: "Size Charts", url: "/size-charts" },
       { title: "Custom Labels", url: "/custom-labels" },
+      { title: "Units", url: "/units" },
     ],
   },
   {

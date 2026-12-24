@@ -39,6 +39,7 @@ const MODULE_GROUPS = [
     "/measurement-points",
     "/size-charts",
     "/custom-labels",
+    "/units",
   ],
   ["/customers", "/customer-groups", "/addresses", "/contacts"],
   ["/cities", "/zones","/branch"],

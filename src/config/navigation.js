@@ -43,6 +43,7 @@ import {
   MonitorSmartphone,
   PackageSearch,
   User,
+
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -196,6 +197,7 @@ export const adminNavItems = [
   { title: "Shifts", url: "/shifts", icon: Clock3 },
   { title: "Cashiers", url: "/cashiers", icon: User },
   { title: "Cashier Shifts", url: "/cashier-shifts", icon: Clock3 },
+  { title: "Units", url: "/units", icon: Ruler },
 
 
 ];

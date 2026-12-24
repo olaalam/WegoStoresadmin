@@ -93,6 +93,8 @@ import ShiftAdd from "./pages/shift/ShiftAdd";
 import CashierAdd from "./pages/cashier/CashierAdd";
 import Cashier from "./pages/cashier/Cashier";
 import CashierShifts from "./pages/cashier/CashierShifts";
+import Unit from "./pages/Unit/Unit";
+import UnitForm from "./pages/Unit/UnitAdd";
 
 
 function App() {
@@ -267,6 +269,10 @@ function App() {
               <Route path="/cashiers/edit/:id" element={<CashierAdd />} />
               {/* Cashier Shifts */}
               <Route path="/cashier-shifts" element={<CashierShifts />} />
+                            {/* Units */}
+              <Route path="/units" element={<Unit />} />
+              <Route path="/units/add" element={<UnitForm />} />
+              <Route path="/units/edit/:id" element={<UnitForm />} />
 
 
 
