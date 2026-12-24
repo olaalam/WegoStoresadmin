@@ -163,6 +163,7 @@ export const adminNavItems = [
   { title: "Size Charts", url: "/size-charts", icon: Ruler },
   { title: "Custom Labels", url: "/custom-labels", icon: Tags },
   { title: "Customers", url: "/customers", icon: Users },
+  { title: "Customer Groups", url: "/customer-groups", icon: Users },
   { title: "Contacts", url: "/contacts", icon: Contact },
   { title: "Cities", url: "/cities", icon: Building2 },
   { title: "Zones", url: "/zones", icon: Map },

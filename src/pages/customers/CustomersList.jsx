@@ -47,10 +47,19 @@ export default function CustomersList() {
     { accessorKey: "email", header: "Email" },
     { accessorKey: "phone", header: "Phone" },
     { accessorKey: "whats_app", header: "WhatsApp" },
+    { accessorKey: "country", header: "Country" },
     {
       accessorKey: "city",
       header: "City",
       cell: ({ row }) => row.original.city?.name || "-",
+    },
+    {
+      accessorKey: "group",
+      header: "Customer Group",
+      cell: ({ row }) =>
+        row.original.group?.name ||
+        row.original.customer_group?.name ||
+        "-",
     },
     { accessorKey: "order_num", header: "Orders" },
     { accessorKey: "order_sum", header: "Total Spent" },

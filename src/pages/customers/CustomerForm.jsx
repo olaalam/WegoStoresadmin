@@ -56,7 +56,7 @@ export default function CustomerForm() {
       name: "password",
       label: id ? "Password (leave blank to keep current)" : "Password",
       type: "password",
-      required: !id,
+      required: false,
       placeholder: "Minimum 6 characters",
     },
     {
@@ -78,6 +78,12 @@ export default function CustomerForm() {
       label: "Address",
       type: "textarea",
       required: false,
+    },
+    {
+      name: "country",
+      label: "Country",
+      required: false,
+      placeholder: "Egypt",
     },
     {
       name: "city_id",
@@ -133,6 +139,7 @@ export default function CustomerForm() {
           whats_app: values.whats_app?.trim() || null,
           email: values.email?.trim() || null,
           address: values.address?.trim() || null,
+          country: values.country?.trim() || null,
           city_id: values.city_id || null,
           note: values.note?.trim() || null,
           groupId: values.groupId || null,

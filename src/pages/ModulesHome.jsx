@@ -96,9 +96,10 @@ const moduleGroups = [
     icon: Headset,
     url: "/customers",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Customers", "Contacts"],
+    links: ["Customers", "Customer Groups", "Contacts"],
     routes: [
       { title: "Customers", url: "/customers" },
+      { title: "Customer Groups", url: "/customer-groups" },
       { title: "Contacts", url: "/contacts" },
 
 

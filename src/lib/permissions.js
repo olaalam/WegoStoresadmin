@@ -38,6 +38,7 @@ const ROUTE_PERMISSIONS = {
   shifts: "shifts",
   cashiers: "cashiers",
   "cashier-shifts": "cashier_shifts",
+  "customer-groups": "customer_groups",
 };
 
 const ACTION_ALIASES = {

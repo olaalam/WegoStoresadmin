@@ -369,6 +369,46 @@ const AddPage = ({
                       );
                     }}
                   />
+                ) : fieldItem.type === "multi-select" ? (
+                  <Controller
+                    name={fieldItem.name}
+                    control={control}
+                    defaultValue={initialData?.[fieldItem.name] ?? []}
+                    render={({ field: { onChange, value = [] } }) => (
+                      <div className="max-h-52 space-y-2 overflow-y-auto rounded-md border border-input bg-background p-3">
+                        {fieldItem.options?.map((option) => {
+                          const optionValue = String(option.value);
+                          const selected = value
+                            .map((item) => String(item))
+                            .includes(optionValue);
+                          return (
+                            <label
+                              key={optionValue}
+                              htmlFor={`${fieldItem.name}-${optionValue}`}
+                              className="flex cursor-pointer items-center gap-2 text-sm"
+                            >
+                              <input
+                                id={`${fieldItem.name}-${optionValue}`}
+                                type="checkbox"
+                                checked={selected}
+                                onChange={(e) => {
+                                  const nextValue = e.target.checked
+                                    ? [...value, option.value]
+                                    : value.filter(
+                                        (item) =>
+                                          String(item) !== optionValue
+                                      );
+                                  onChange(nextValue);
+                                }}
+                                className="h-4 w-4 rounded border-input"
+                              />
+                              <span>{t(option.label)}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  />
                 ) : fieldItem.type === "switch" ? (
                   <div className="pt-1">
                     <Controller

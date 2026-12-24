@@ -40,7 +40,7 @@ const MODULE_GROUPS = [
     "/size-charts",
     "/custom-labels",
   ],
-  ["/customers", "/addresses", "/contacts"],
+  ["/customers", "/customer-groups", "/addresses", "/contacts"],
   ["/cities", "/zones","/branch"],
   ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply","/shifts"],
   ["/bulk-apply",],

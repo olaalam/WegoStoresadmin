@@ -18,6 +18,8 @@ import LanguagesList from "@/pages/languages/LanguagesList";
 import LanguageForm from "@/pages/languages/LanguageForm";
 import CustomersList from "@/pages/customers/CustomersList";
 import CustomerForm from "@/pages/customers/CustomerForm";
+import CustomerGroupsList from "@/pages/customer-groups/CustomerGroupsList";
+import CustomerGroupForm from "@/pages/customer-groups/CustomerGroupForm";
 import AddressesList from "@/pages/addresses/AddressesList";
 import AddressForm from "@/pages/addresses/AddressForm";
 import CitiesList from "@/pages/cities/CitiesList";
@@ -154,6 +156,12 @@ function App() {
               <Route path="/customers" element={<CustomersList />} />
               <Route path="/customers/add" element={<CustomerForm />} />
               <Route path="/customers/edit/:id" element={<CustomerForm />} />
+              <Route path="/customer-groups" element={<CustomerGroupsList />} />
+              <Route path="/customer-groups/add" element={<CustomerGroupForm />} />
+              <Route
+                path="/customer-groups/edit/:id"
+                element={<CustomerGroupForm />}
+              />
               <Route path="/contacts" element={<ContactsList />} />
               <Route path="/custom-domains" element={<CustomDomains />} />
 
