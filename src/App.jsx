@@ -86,6 +86,12 @@ import Supplier from "./pages/supplier/Supplier";
 import SupplierAdd from "./pages/supplier/SupplierAdd";
 import POS from "./pages/POS/POS";
 import POSAdd from "./pages/POS/POSAdd";
+import Shift from "./pages/shift/Shift";
+import ShiftAdd from "./pages/shift/ShiftAdd";
+import CashierAdd from "./pages/cashier/CashierAdd";
+import Cashier from "./pages/cashier/Cashier";
+import CashierShifts from "./pages/cashier/CashierShifts";
+
 
 function App() {
   return (
@@ -243,6 +249,17 @@ function App() {
               <Route path="/pos" element={<POS />} />
               <Route path="/pos/add" element={<POSAdd />} />
               <Route path="/pos/edit/:id" element={<POSAdd />} />
+              {/* Shifts */}
+              <Route path="/shifts" element={<Shift />} />
+              <Route path="/shifts/add" element={<ShiftAdd />} />
+              <Route path="/shifts/edit/:id" element={<ShiftAdd />} />
+              {/* Cashiers */}
+              <Route path="/cashiers" element={<Cashier />} />
+              <Route path="/cashiers/add" element={<CashierAdd/>} />
+              <Route path="/cashiers/edit/:id" element={<CashierAdd />} />
+              {/* Cashier Shifts */}
+              <Route path="/cashier-shifts" element={<CashierShifts />} />
+
 
 
               {/* Orders */}

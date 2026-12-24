@@ -35,6 +35,9 @@ const ROUTE_PERMISSIONS = {
   "meta-ads": "settings",
   "cash-settings": "cash",
   pos: "pos",
+  shifts: "shifts",
+  cashiers: "cashiers",
+  "cashier-shifts": "cashier_shifts",
 };
 
 const ACTION_ALIASES = {

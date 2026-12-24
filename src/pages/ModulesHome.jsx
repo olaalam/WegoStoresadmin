@@ -18,6 +18,7 @@ import {
   Zap,
   ListChecks,
   Megaphone,
+  Clock,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -99,6 +100,8 @@ const moduleGroups = [
     routes: [
       { title: "Customers", url: "/customers" },
       { title: "Contacts", url: "/contacts" },
+
+
     ],
   },
   {
@@ -113,6 +116,8 @@ const moduleGroups = [
       { title: "Bulk Apply", url: "/bulk-apply", icon: ListChecks },
       { title: "Popups", url: "/popups", icon: Megaphone },
       { title: "Bundles", url: "/bundles", icon: PackageOpen },
+      { title: "Shifts", url: "/shifts", icon: Clock },
+
     ],
   },
   {
@@ -162,6 +167,7 @@ const moduleGroups = [
       "Product sales",
       "Sales by payment method",
       "Product stock report",
+      "Cashier Shifts",
     ],
     routes: [
       { title: "Overall sales", url: "/reports/sales" },
@@ -171,6 +177,7 @@ const moduleGroups = [
         url: "/reports/payment-method-sales",
       },
       { title: "Product stock report", url: "/reports/product-stock" },
+      { title: "Cashier Shifts", url: "/cashier-shifts" },
     ],
   },
   {
@@ -178,11 +185,12 @@ const moduleGroups = [
     icon: ShieldCheck,
     url: "/admins",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Admins", "Roles", "Suppliers"],
+    links: ["Admins", "Roles", "Suppliers","Cashiers"],
     routes: [
       { title: "Admins", url: "/admins" },
       { title: "Roles", url: "/roles" },
       { title: "Suppliers", url: "/suppliers" },
+      { title: "Cashiers", url: "/cashiers" },
     ],
   },
   {

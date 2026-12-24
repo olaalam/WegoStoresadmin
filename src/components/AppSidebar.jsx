@@ -42,7 +42,7 @@ const MODULE_GROUPS = [
   ],
   ["/customers", "/addresses", "/contacts"],
   ["/cities", "/zones","/branch"],
-  ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply"],
+  ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply","/shifts"],
   ["/bulk-apply",],
   [
     "/settings",
@@ -56,7 +56,8 @@ const MODULE_GROUPS = [
   ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts"],
   ["/themes", "/sections"],
   ["/custom-domains"],
-  ["/admins", "/roles","/suppliers"],
+  ["/admins", "/roles","/suppliers","/cashiers"],
+  ["/reports", "/cashier-shifts"],
 ];
 
 export function AppSidebar({ side = "left", items = adminNavItems }) {

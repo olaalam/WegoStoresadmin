@@ -42,6 +42,7 @@ import {
   Mail,
   MonitorSmartphone,
   PackageSearch,
+  User,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -191,5 +192,9 @@ export const adminNavItems = [
   { title: "Financial Accounts", url: "/financial-accounts", icon: CreditCard },
   { title: "Suppliers", url: "/suppliers", icon: Users },
   { title: "Points of Sale", url: "/pos", icon: MonitorSmartphone },
+  { title: "Shifts", url: "/shifts", icon: Clock3 },
+  { title: "Cashiers", url: "/cashiers", icon: User },
+  { title: "Cashier Shifts", url: "/cashier-shifts", icon: Clock3 },
+
 
 ];
