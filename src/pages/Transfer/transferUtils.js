@@ -13,19 +13,8 @@ const OPTIONS_PARAMS = { page: 1, limit: 100 };
 export const serialText = (serial) =>
   typeof serial === "object" ? (serial.serial ?? serial.serialNumber) : serial;
 
-export const getStatusBadgeClass = (status) => {
-  const normalized = String(status ?? "").toLowerCase();
-  if (["completed", "approved", "done", "received"].includes(normalized)) {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300";
-  }
-  if (["pending", "in_transit", "processing"].includes(normalized)) {
-    return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300";
-  }
-  if (["cancelled", "rejected", "failed"].includes(normalized)) {
-    return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300";
-  }
-  return "border-border bg-muted/60 text-foreground";
-};
+export const lineKey = (line) =>
+  `${line.productId}:${line.productValueId ?? ""}`;
 
 // Warehouses and branches, plus a helper to get a location's display name
 export function useLocations() {
