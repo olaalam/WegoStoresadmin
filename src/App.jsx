@@ -103,6 +103,9 @@ import PosDiscountForm from "@/pages/pos-discounts/PosDiscountForm";
 import PosTaxesList from "@/pages/pos-taxes/PosTaxesList";
 import PosTaxForm from "@/pages/pos-taxes/PosTaxForm";
 import InventoryAlerts from "@/pages/alerts/InventoryAlerts";
+import Transfer from "./pages/Transfer/Transfer";
+import TransferAdd from "./pages/Transfer/TransferAdd";
+import TransferDetails from "./pages/Transfer/TransferDetails";
 
 
 function App() {
@@ -181,6 +184,11 @@ function App() {
 
               {/* Inventory Alerts */}
               <Route path="/inventory-alerts" element={<InventoryAlerts />} />
+
+              {/* Transfers */}
+              <Route path="/transfers" element={<Transfer />} />
+              <Route path="/transfers/add" element={<TransferAdd />} />
+              <Route path="/transfers/:id" element={<TransferDetails />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />

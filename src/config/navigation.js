@@ -45,6 +45,7 @@ import {
   User,
   Warehouse as WarehouseIcon,
   AlertTriangle,
+  ArrowLeftRight,
 
 } from "lucide-react";
 
@@ -198,6 +199,7 @@ export const adminNavItems = [
   { title: "Warehouses", url: "/warehouses", icon: WarehouseIcon },
   { title: "Location Stock", url: "/location-stock", icon: PackageSearch },
   { title: "Inventory Alerts", url: "/inventory-alerts", icon: AlertTriangle },
+  { title: "Transfers", url: "/transfers", icon: ArrowLeftRight },
   { title: "Financial Accounts", url: "/financial-accounts", icon: CreditCard },
   { title: "Suppliers", url: "/suppliers", icon: Users },
   { title: "Points of Sale", url: "/pos", icon: MonitorSmartphone },
