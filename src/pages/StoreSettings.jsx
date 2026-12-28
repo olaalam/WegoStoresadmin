@@ -59,6 +59,18 @@ function getSettingsForm(settings) {
         settings?.posSettings?.onlineWithPos ??
         settings?.pos_settings?.onlineWithPos ??
         false,
+      installmentInterestRate:
+        settings?.posSettings?.installmentInterestRate ??
+        settings?.pos_settings?.installmentInterestRate ??
+        0,
+      installmentMinDownPaymentPercent:
+        settings?.posSettings?.installmentMinDownPaymentPercent ??
+        settings?.pos_settings?.installmentMinDownPaymentPercent ??
+        0,
+      installmentMaxMonths:
+        settings?.posSettings?.installmentMaxMonths ??
+        settings?.pos_settings?.installmentMaxMonths ??
+        12,
     },
   };
 }
@@ -158,6 +170,45 @@ function StoreSettingsForm({ settings }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    const installmentInterestRate = Number(
+      form.posSettings.installmentInterestRate
+    );
+    const installmentMinDownPaymentPercent = Number(
+      form.posSettings.installmentMinDownPaymentPercent
+    );
+    const installmentMaxMonths = Number(
+      form.posSettings.installmentMaxMonths
+    );
+
+    if (
+      form.posSettings.installmentInterestRate === "" ||
+      !Number.isFinite(installmentInterestRate) ||
+      installmentInterestRate < 0 ||
+      installmentInterestRate > 100
+    ) {
+      toast.error("Installment interest rate must be a number from 0 to 100");
+      return;
+    }
+    if (
+      form.posSettings.installmentMinDownPaymentPercent === "" ||
+      !Number.isFinite(installmentMinDownPaymentPercent) ||
+      installmentMinDownPaymentPercent < 0 ||
+      installmentMinDownPaymentPercent > 100
+    ) {
+      toast.error(
+        "Minimum down payment percent must be a number from 0 to 100"
+      );
+      return;
+    }
+    if (
+      form.posSettings.installmentMaxMonths === "" ||
+      !Number.isInteger(installmentMaxMonths) ||
+      installmentMaxMonths <= 0
+    ) {
+      toast.error("Maximum installment months must be a whole number above 0");
+      return;
+    }
+
     const payload = {
       whatsapp: form.whatsapp.trim() || null,
       instagram: form.instagram.trim() || null,
@@ -176,6 +227,9 @@ function StoreSettingsForm({ settings }) {
       enabled: form.posSettings.enabled,
       stockPurchase: form.posSettings.stockPurchase,
       onlineWithPos: form.posSettings.onlineWithPos,
+      installmentInterestRate,
+      installmentMinDownPaymentPercent,
+      installmentMaxMonths,
     };
 
     if (logoFile) {
@@ -460,6 +514,83 @@ function StoreSettingsForm({ settings }) {
                     }))
                   }
                 />
+              </div>
+              <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="settings-installment-interest-rate">
+                    {t("Installment interest rate")}
+                  </Label>
+                  <Input
+                    id="settings-installment-interest-rate"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={0.01}
+                    value={form.posSettings.installmentInterestRate}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        posSettings: {
+                          ...current.posSettings,
+                          installmentInterestRate: event.target.value,
+                        },
+                      }))
+                    }
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t("Flat percentage added to installment order totals.")}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="settings-installment-down-payment">
+                    {t("Minimum down payment")}
+                  </Label>
+                  <Input
+                    id="settings-installment-down-payment"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={0.01}
+                    value={form.posSettings.installmentMinDownPaymentPercent}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        posSettings: {
+                          ...current.posSettings,
+                          installmentMinDownPaymentPercent:
+                            event.target.value,
+                        },
+                      }))
+                    }
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t("Minimum percentage required at POS checkout.")}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="settings-installment-max-months">
+                    {t("Maximum installment months")}
+                  </Label>
+                  <Input
+                    id="settings-installment-max-months"
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={form.posSettings.installmentMaxMonths}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        posSettings: {
+                          ...current.posSettings,
+                          installmentMaxMonths: event.target.value,
+                        },
+                      }))
+                    }
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t("Maximum allowed installment duration in months.")}
+                  </p>
+                </div>
               </div>
             </div>
             {settings?.api_key && (
