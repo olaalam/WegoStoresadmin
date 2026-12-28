@@ -82,6 +82,8 @@ import CustomLabelForm from "@/pages/custom-labels/CustomLabelForm";
 import ProductStockReport from "@/pages/reports/ProductStockReport";
 import Branches from "./pages/branches/Branches";
 import BranchesAdd from "./pages/branches/BranchesAdd";
+import Warehouse from "./pages/Warehouse/Warehouse";
+import WarehouseAdd from "./pages/Warehouse/WarehouseAdd";
 import Financial from "./pages/financial/Financial";
 import FinancialAdd from "./pages/financial/FinancialAdd";
 import Supplier from "./pages/supplier/Supplier";
@@ -95,6 +97,12 @@ import Cashier from "./pages/cashier/Cashier";
 import CashierShifts from "./pages/cashier/CashierShifts";
 import Unit from "./pages/Unit/Unit";
 import UnitForm from "./pages/Unit/UnitAdd";
+import LocationStock from "./pages/Warehouse/LocationStock";
+import PosDiscountsList from "@/pages/pos-discounts/PosDiscountsList";
+import PosDiscountForm from "@/pages/pos-discounts/PosDiscountForm";
+import PosTaxesList from "@/pages/pos-taxes/PosTaxesList";
+import PosTaxForm from "@/pages/pos-taxes/PosTaxForm";
+import InventoryAlerts from "@/pages/alerts/InventoryAlerts";
 
 
 function App() {
@@ -148,6 +156,31 @@ function App() {
               <Route path="/branch" element={<Branches />} />
               <Route path="/branch/add" element={<BranchesAdd />} />
               <Route path="/branch/edit/:id" element={<BranchesAdd />} />
+
+              {/* Warehouses */}
+              <Route path="/warehouses" element={<Warehouse />} />
+              <Route path="/warehouses/add" element={<WarehouseAdd />} />
+              <Route path="/warehouses/edit/:id" element={<WarehouseAdd />} />
+              <Route path="/location-stock" element={<LocationStock />} />
+              <Route
+                path="/warehouses/:id/stock"
+                element={<LocationStock type="warehouses" />}
+              />
+              <Route
+                path="/branch/:id/stock"
+                element={<LocationStock type="branches" />}
+              />
+
+              {/* POS Discounts & POS Taxes */}
+              <Route path="/pos-discounts" element={<PosDiscountsList />} />
+              <Route path="/pos-discounts/add" element={<PosDiscountForm />} />
+              <Route path="/pos-discounts/edit/:id" element={<PosDiscountForm />} />
+              <Route path="/pos-taxes" element={<PosTaxesList />} />
+              <Route path="/pos-taxes/add" element={<PosTaxForm />} />
+              <Route path="/pos-taxes/edit/:id" element={<PosTaxForm />} />
+
+              {/* Inventory Alerts */}
+              <Route path="/inventory-alerts" element={<InventoryAlerts />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />
@@ -265,14 +298,17 @@ function App() {
               <Route path="/shifts/edit/:id" element={<ShiftAdd />} />
               {/* Cashiers */}
               <Route path="/cashiers" element={<Cashier />} />
-              <Route path="/cashiers/add" element={<CashierAdd/>} />
+              <Route path="/cashiers/add" element={<CashierAdd />} />
               <Route path="/cashiers/edit/:id" element={<CashierAdd />} />
               {/* Cashier Shifts */}
               <Route path="/cashier-shifts" element={<CashierShifts />} />
-                            {/* Units */}
+              {/* Units */}
               <Route path="/units" element={<Unit />} />
               <Route path="/units/add" element={<UnitForm />} />
               <Route path="/units/edit/:id" element={<UnitForm />} />
+              {/*LocationStock */}
+              <Route path="/warehouses/:id/stock" element={<LocationStock type="warehouses" />} />
+              <Route path="/branches/:id/stock" element={<LocationStock type="branches" />} />
 
 
 

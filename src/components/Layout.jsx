@@ -100,6 +100,11 @@ export default function Layout() {
       addLive(notif);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
+    "notification:new": (notif) => {
+      addLive(notif);
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory-alerts"] });
+    },
   });
 
   const handleMarkAllAsRead = async (e) => {

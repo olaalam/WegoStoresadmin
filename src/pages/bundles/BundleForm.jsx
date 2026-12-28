@@ -23,6 +23,7 @@ import {
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import { useI18n } from "@/i18n/I18nProvider";
+import BundleBranchPrices from "./BundleBranchPrices";
 
 const NONE = "__none__";
 
@@ -455,6 +456,8 @@ export default function BundleForm() {
           </form>
         </CardContent>
       </Card>
+
+      {id && <BundleBranchPrices bundleId={id} mainPrice={form.price} />}
     </div>
   );
 }

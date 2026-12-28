@@ -43,6 +43,8 @@ import {
   MonitorSmartphone,
   PackageSearch,
   User,
+  Warehouse as WarehouseIcon,
+  AlertTriangle,
 
 } from "lucide-react";
 
@@ -169,9 +171,11 @@ export const adminNavItems = [
   { title: "Cities", url: "/cities", icon: Building2 },
   { title: "Zones", url: "/zones", icon: Map },
   { title: "Taxes", url: "/taxes", icon: Percent },
+  { title: "POS Taxes", url: "/pos-taxes", icon: Percent },
   { title: "Bundles", url: "/bundles", icon: PackageOpen },
   { title: "Bulk Apply", url: "/bulk-apply", icon: ListChecks },
   { title: "Discounts", url: "/discounts", icon: Tag },
+  { title: "POS Discounts", url: "/pos-discounts", icon: Tag },
   { title: "Flash Discounts", url: "/flash-discounts", icon: Zap },
   { title: "Warranties", url: "/warranties", icon: Shield },
   { title: "Popups", url: "/popups", icon: Megaphone },
@@ -191,6 +195,9 @@ export const adminNavItems = [
   { title: "SMTP Settings", url: "/smtp-settings", icon: Mail },
   { title: "Meta Ads", url: "/meta-ads", icon: Megaphone },
   { title: "Branches", url: "/branch", icon: Megaphone },
+  { title: "Warehouses", url: "/warehouses", icon: WarehouseIcon },
+  { title: "Location Stock", url: "/location-stock", icon: PackageSearch },
+  { title: "Inventory Alerts", url: "/inventory-alerts", icon: AlertTriangle },
   { title: "Financial Accounts", url: "/financial-accounts", icon: CreditCard },
   { title: "Suppliers", url: "/suppliers", icon: Users },
   { title: "Points of Sale", url: "/pos", icon: MonitorSmartphone },

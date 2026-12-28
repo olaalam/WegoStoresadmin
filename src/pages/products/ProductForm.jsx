@@ -39,6 +39,7 @@ import {
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import api, { extractApiError } from "@/lib/axios";
+import ProductBranchPrices from "./ProductBranchPrices";
 
 const NONE = "__none__";
 
@@ -67,6 +68,11 @@ const TABS = [
     id: "media",
     label: "Images & Gallery",
     description: "Upload the main product image and gallery images.",
+  },
+  {
+    id: "branch-prices",
+    label: "Branch Prices & Stock",
+    description: "Configure branch price overrides and view location stock.",
   },
 ];
 
@@ -151,6 +157,9 @@ export default function ProductForm() {
     stock_status: "show",
     specific_stock: "",
     has_serial: false,
+    alertStock: 0,
+    alertExpiryDateByDays: "",
+    visibility: "all",
     price_tiers: [],
   });
 
@@ -234,6 +243,13 @@ export default function ProductForm() {
         has_serial: Boolean(
           rawProduct.has_serial ?? rawProduct.hasSerial ?? false
         ),
+        alertStock: rawProduct.alertStock ?? 0,
+        alertExpiryDateByDays:
+          rawProduct.alertExpiryDateByDays !== null &&
+          rawProduct.alertExpiryDateByDays !== undefined
+            ? String(rawProduct.alertExpiryDateByDays)
+            : "",
+        visibility: rawProduct.visibility || "all",
         price_tiers: Array.isArray(rawProduct.price_tiers)
           ? rawProduct.price_tiers.map((tier) => ({
               quantity: tier.quantity,
@@ -789,6 +805,13 @@ export default function ProductForm() {
       related_stock: Boolean(form.related_stock),
       stock_status: form.stock_status,
       has_serial: Boolean(form.has_serial),
+      hasSerial: Boolean(form.has_serial),
+      alertStock: Number(form.alertStock || 0),
+      alertExpiryDateByDays:
+        form.alertExpiryDateByDays === "" || form.alertExpiryDateByDays === null
+          ? null
+          : Number(form.alertExpiryDateByDays),
+      visibility: form.visibility || "all",
       specific_stock:
         form.stock_status === "specific" ? Number(form.specific_stock) : null,
       price_tiers: form.price_tiers.map((tier) => ({
@@ -1246,6 +1269,54 @@ export default function ProductForm() {
                   }
                 />
                 <Label>Track a unique serial for every unit</Label>
+              </div>
+              <div className="space-y-2">
+                <Label>Low Stock Alert Level</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={form.alertStock}
+                  onChange={(e) =>
+                    setForm((current) => ({
+                      ...current,
+                      alertStock: e.target.value,
+                    }))
+                  }
+                  placeholder="0"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Expiry Alert (Days Before)</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={form.alertExpiryDateByDays}
+                  onChange={(e) =>
+                    setForm((current) => ({
+                      ...current,
+                      alertExpiryDateByDays: e.target.value,
+                    }))
+                  }
+                  placeholder="None"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Visibility</Label>
+                <Select
+                  value={form.visibility}
+                  onValueChange={(val) =>
+                    setForm((current) => ({ ...current, visibility: val }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All (POS & Online)</SelectItem>
+                    <SelectItem value="pos">POS Only</SelectItem>
+                    <SelectItem value="online">Online Only</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2 sm:col-span-2 md:col-span-3">
                 <Label>Recommended Products</Label>
@@ -1881,6 +1952,31 @@ export default function ProductForm() {
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Tab 6: Branch Prices & Stock */}
+          {activeTab === "branch-prices" && (
+            <div
+              id="branch-prices-panel"
+              role="tabpanel"
+              aria-labelledby="branch-prices-tab"
+              tabIndex={0}
+              className="focus-visible:outline-none"
+            >
+              {id ? (
+                <ProductBranchPrices
+                  productId={id}
+                  mainPrice={form.price}
+                  variants={variants}
+                  branchQuantity={rawProduct?.branchQuantity || []}
+                  warehouseStock={rawProduct?.warehouseStock || []}
+                />
+              ) : (
+                <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                  Save the product first to configure branch price overrides and view location stock.
+                </p>
+              )}
             </div>
           )}
 

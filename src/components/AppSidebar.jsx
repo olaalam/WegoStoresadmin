@@ -42,8 +42,8 @@ const MODULE_GROUPS = [
     "/units",
   ],
   ["/customers", "/customer-groups", "/addresses", "/contacts"],
-  ["/cities", "/zones","/branch"],
-  ["/taxes", "/discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply","/shifts"],
+  ["/cities", "/zones", "/branch", "/warehouses", "/location-stock", "/inventory-alerts"],
+  ["/taxes", "/pos-taxes", "/discounts", "/pos-discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply","/shifts"],
   ["/bulk-apply",],
   [
     "/settings",
