@@ -141,7 +141,7 @@ const moduleGroups = [
     icon: MapPin,
     url: "/cities",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Cities", "Zones", "Boosta Shipping", "branch", "Warehouses", "Location Stock", "Inventory Alerts", "Transfers", "Wasted Products", "Stocking"],
+    links: ["Cities", "Zones", "Boosta Shipping", "branch", "Warehouses", "Location Stock", "Inventory Alerts", "Transfers", "Wasted Products", "Stocking", "Purchases"],
     routes: [
       { title: "Cities", url: "/cities" },
       { title: "Zones", url: "/zones" },
@@ -153,6 +153,7 @@ const moduleGroups = [
       { title: "Transfers", url: "/transfers" },
       { title: "Wasted Products", url: "/wasted-products" },
       { title: "Stocking", url: "/stocking" },
+      { title: "Purchases", url: "/purchases" },
     ],
   },
   {

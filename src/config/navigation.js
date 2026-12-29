@@ -49,6 +49,7 @@ import {
   Trash2,
   ClipboardList,
   Receipt,
+  ShoppingCart,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -213,6 +214,7 @@ export const adminNavItems = [
   { title: "Stocking", url: "/stocking", icon: ClipboardList },
   { title: "Expense Categories", url: "/expense-categories", icon: Receipt },
   { title: "Expenses", url: "/expenses", icon: Receipt },
+  { title: "Purchases", url: "/purchases", icon: ShoppingCart },
 
 
 ];

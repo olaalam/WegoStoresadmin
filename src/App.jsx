@@ -115,6 +115,9 @@ import ExpenseCategories from "./pages/expenses/ExpenseCategories";
 import ExpenseCategoryForm from "./pages/expenses/ExpenseCategoryForm";
 import Expenses from "./pages/expenses/Expenses";
 import ExpenseForm from "./pages/expenses/ExpenseForm";
+import Purchase from "./pages/Purchase/Purchase";
+import PurchaseAdd from "./pages/Purchase/PurchaseAdd";
+import PurchaseDetails from "./pages/Purchase/PurchaseDetails";
 
 
 function App() {
@@ -217,6 +220,12 @@ function App() {
               <Route path="/expenses" element={<Expenses />} />
               <Route path="/expenses/add" element={<ExpenseForm />} />
               <Route path="/expenses/edit/:id" element={<ExpenseForm />} />
+
+              {/* Purchases */}
+              <Route path="/purchases" element={<Purchase />} />
+              <Route path="/purchases/add" element={<PurchaseAdd />} />
+              <Route path="/purchases/edit/:id" element={<PurchaseAdd />} />
+              <Route path="/purchases/:id" element={<PurchaseDetails />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />
