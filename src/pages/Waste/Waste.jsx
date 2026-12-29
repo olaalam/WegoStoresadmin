@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useGet } from "@/hooks/useGet";
 import { useI18n } from "@/i18n/I18nProvider";
-import { useLocations } from "./transferUtils";
+import { useLocations } from "../Transfer/transferUtils";
 
 const API_URL = "/sub_admin/wasted-products";
 const QUERY_KEY = "wasted-products";

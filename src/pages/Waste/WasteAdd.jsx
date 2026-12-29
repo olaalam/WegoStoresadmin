@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useGet } from "@/hooks/useGet";
 import { useI18n } from "@/i18n/I18nProvider";
-import { PATHS, TYPES, lineKey, serialText, useLocations } from "./transferUtils";
+import { PATHS, TYPES, lineKey, serialText, useLocations } from "../Transfer/transferUtils";
 import ProductPicker from "./ProductPicker";
 
 const API_URL = "/sub_admin/wasted-products";

@@ -106,6 +106,8 @@ import InventoryAlerts from "@/pages/alerts/InventoryAlerts";
 import Transfer from "./pages/Transfer/Transfer";
 import TransferAdd from "./pages/Transfer/TransferAdd";
 import TransferDetails from "./pages/Transfer/TransferDetails";
+import Waste from "./pages/Waste/Waste";
+import WasteAdd from "./pages/Waste/WasteAdd";
 
 
 function App() {
@@ -189,6 +191,10 @@ function App() {
               <Route path="/transfers" element={<Transfer />} />
               <Route path="/transfers/add" element={<TransferAdd />} />
               <Route path="/transfers/:id" element={<TransferDetails />} />
+              {/* Wasted Products */}
+              <Route path="/wasted-products" element={<Waste />} />
+              <Route path="/wasted-products/add" element={<WasteAdd />} />
+              <Route path="/wasted-products/edit/:id" element={<WasteAdd />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />
