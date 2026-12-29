@@ -111,6 +111,10 @@ import WasteAdd from "./pages/Waste/WasteAdd";
 import Stocking from "./pages/Stocking/Stocking";
 import StockingAdd from "./pages/Stocking/StockingAdd";
 import StockingDetails from "./pages/Stocking/StockingDetails";
+import ExpenseCategories from "./pages/expenses/ExpenseCategories";
+import ExpenseCategoryForm from "./pages/expenses/ExpenseCategoryForm";
+import Expenses from "./pages/expenses/Expenses";
+import ExpenseForm from "./pages/expenses/ExpenseForm";
 
 
 function App() {
@@ -203,6 +207,16 @@ function App() {
               <Route path="/stocking" element={<Stocking />} />
               <Route path="/stocking/add" element={<StockingAdd />} />
               <Route path="/stocking/:id" element={<StockingDetails />} />
+
+              {/* Expense Categories */}
+              <Route path="/expense-categories" element={<ExpenseCategories />} />
+              <Route path="/expense-categories/add" element={<ExpenseCategoryForm />} />
+              <Route path="/expense-categories/edit/:id" element={<ExpenseCategoryForm />} />
+
+              {/* Expenses */}
+              <Route path="/expenses" element={<Expenses />} />
+              <Route path="/expenses/add" element={<ExpenseForm />} />
+              <Route path="/expenses/edit/:id" element={<ExpenseForm />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />

@@ -48,6 +48,7 @@ import {
   ArrowLeftRight,
   Trash2,
   ClipboardList,
+  Receipt,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -210,6 +211,8 @@ export const adminNavItems = [
   { title: "Cashier Shifts", url: "/cashier-shifts", icon: Clock3 },
   { title: "Units", url: "/units", icon: Ruler },
   { title: "Stocking", url: "/stocking", icon: ClipboardList },
+  { title: "Expense Categories", url: "/expense-categories", icon: Receipt },
+  { title: "Expenses", url: "/expenses", icon: Receipt },
 
 
 ];

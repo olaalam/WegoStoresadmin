@@ -54,7 +54,7 @@ const MODULE_GROUPS = [
     "/oauth-settings",
     "/pos",
   ],
-  ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts"],
+  ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts", "/expense-categories", "/expenses"],
   ["/themes", "/sections"],
   ["/custom-domains"],
   ["/admins", "/roles","/suppliers","/cashiers"],
