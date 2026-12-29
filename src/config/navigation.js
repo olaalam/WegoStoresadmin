@@ -47,7 +47,7 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Trash2,
-
+  ClipboardList,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -209,6 +209,7 @@ export const adminNavItems = [
   { title: "Cashiers", url: "/cashiers", icon: User },
   { title: "Cashier Shifts", url: "/cashier-shifts", icon: Clock3 },
   { title: "Units", url: "/units", icon: Ruler },
+  { title: "Stocking", url: "/stocking", icon: ClipboardList },
 
 
 ];

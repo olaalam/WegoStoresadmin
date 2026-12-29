@@ -108,6 +108,9 @@ import TransferAdd from "./pages/Transfer/TransferAdd";
 import TransferDetails from "./pages/Transfer/TransferDetails";
 import Waste from "./pages/Waste/Waste";
 import WasteAdd from "./pages/Waste/WasteAdd";
+import Stocking from "./pages/Stocking/Stocking";
+import StockingAdd from "./pages/Stocking/StockingAdd";
+import StockingDetails from "./pages/Stocking/StockingDetails";
 
 
 function App() {
@@ -195,6 +198,11 @@ function App() {
               <Route path="/wasted-products" element={<Waste />} />
               <Route path="/wasted-products/add" element={<WasteAdd />} />
               <Route path="/wasted-products/edit/:id" element={<WasteAdd />} />
+
+              {/* Stocking */}
+              <Route path="/stocking" element={<Stocking />} />
+              <Route path="/stocking/add" element={<StockingAdd />} />
+              <Route path="/stocking/:id" element={<StockingDetails />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />
