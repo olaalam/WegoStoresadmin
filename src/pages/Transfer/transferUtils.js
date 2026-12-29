@@ -16,6 +16,22 @@ export const serialText = (serial) =>
 export const lineKey = (line) =>
   `${line.productId}:${line.productValueId ?? ""}`;
 
+// Returns Tailwind classes for a transfer status badge
+export function getStatusBadgeClass(status) {
+  switch (status) {
+    case "pending":
+      return "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+    case "approved":
+    case "completed":
+      return "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400";
+    case "rejected":
+      return "border-destructive/30 bg-destructive/10 text-destructive";
+    case "cancelled":
+      return "border-border bg-muted text-muted-foreground";
+    default:
+      return "border-border bg-muted text-muted-foreground";
+  }
+}
 // Warehouses and branches, plus a helper to get a location's display name
 export function useLocations() {
   const { isRTL } = useI18n();

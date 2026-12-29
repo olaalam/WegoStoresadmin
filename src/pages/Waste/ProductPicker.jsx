@@ -3,7 +3,7 @@ import { Plus, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useGet } from "@/hooks/useGet";
 import { useI18n } from "@/i18n/I18nProvider";
-import { PATHS, lineKey, serialText } from "./transferUtils";
+import { PATHS, lineKey, serialText } from "@/pages/Transfer/transferUtils";
 
 // Searches the source's stock and lists what can be added
 export default function ProductPicker({ type, id, added, onAdd }) {

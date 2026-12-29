@@ -13,7 +13,7 @@ import {
   lineKey,
   useLocations,
 } from "./transferUtils";
-import ProductPicker from "./ProductPicker";
+import ProductPicker from "@/pages/Waste/ProductPicker";
 
 const INITIAL_DATA = {
   fromType: "warehouse",
