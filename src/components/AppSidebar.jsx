@@ -40,9 +40,10 @@ const MODULE_GROUPS = [
     "/size-charts",
     "/custom-labels",
     "/units",
+    "/barcode-labels",
   ],
   ["/customers", "/customer-groups", "/addresses", "/contacts"],
-  ["/cities", "/zones", "/branch", "/warehouses", "/location-stock", "/inventory-alerts", "/transfers", "/wasted-products", "/stocking", "/purchases"],
+  ["/cities", "/zones", "/branch", "/warehouses", "/location-stock", "/inventory-alerts", "/transfers", "/wasted-products", "/stocking", "/purchases", "/product-movements"],
   ["/taxes", "/pos-taxes", "/discounts", "/pos-discounts", "/flash-discounts", "/popups", "/bundles", "/bulk-apply","/shifts"],
   ["/bulk-apply",],
   [
@@ -57,8 +58,9 @@ const MODULE_GROUPS = [
   ["/payment-methods", "/payment-gateways", "/cash-settings", "/boosta", "/financial-accounts", "/expense-categories", "/expenses"],
   ["/themes", "/sections"],
   ["/custom-domains"],
-  ["/admins", "/roles","/suppliers","/cashiers"],
-  ["/reports", "/cashier-shifts"],
+  ["/admins", "/roles", "/suppliers", "/cashiers"],
+  ["/reports", "/cashier-shifts", "/ledger", "/reports/financial", "/reports/returns", "/reports/pos-products"],
+  ["/orders", "/refunds", "/pos-orders"],
 ];
 
 export function AppSidebar({ side = "left", items = adminNavItems }) {

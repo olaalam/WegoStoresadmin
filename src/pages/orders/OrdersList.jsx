@@ -271,6 +271,7 @@ export default function OrdersList() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [customerId, setCustomerId] = useState(ALL);
+  const [branchId, setBranchId] = useState(ALL);
   const [paymentMethodFilter, setPaymentMethodFilter] = useState(ALL);
 
   const paymentMethodParams =
@@ -288,17 +289,14 @@ export default function OrdersList() {
     page,
     limit: 10,
     ...(search.trim() ? { search: search.trim() } : {}),
-    ...(formattedDateFrom ? { date_from: formattedDateFrom } : {}),
-    ...(formattedDateTo ? { date_to: formattedDateTo } : {}),
+    ...(formattedDateFrom ? { dateFrom: formattedDateFrom } : {}),
+    ...(formattedDateTo ? { dateTo: formattedDateTo } : {}),
     ...(customerId !== ALL ? { customer_id: customerId } : {}),
+    ...(branchId !== ALL ? { branchId } : {}),
     ...paymentMethodParams,
-    ...(isRated && status !== ALL ? { status } : {}),
+    ...(status !== ALL ? { status } : {}),
   };
-  const ordersUrl = isRated
-    ? "/sub_admin/orders/rated"
-    : status === ALL
-      ? "/sub_admin/orders"
-      : `/sub_admin/orders/${status}`;
+  const ordersUrl = isRated ? "/sub_admin/orders/rated" : "/sub_admin/orders";
 
   const { data, isLoading, isFetching, refetch } = useGet({
     key: ["orders", isRated ? "rated" : status, language],
@@ -331,8 +329,21 @@ export default function OrdersList() {
     },
   });
 
+  const { data: branchesData } = useGet({
+    key: ["branches-select", language],
+    url: "/sub_admin/branches/select",
+  });
+  const branches = Array.isArray(branchesData?.data)
+    ? branchesData.data
+    : branchesData?.data?.branches || [];
+
   const orders = data?.data?.orders || [];
-  const pagination = data?.data?.pagination || {};
+  const meta = data?.data?.pagination || data?.data || {};
+  const pagination = {
+    ...meta,
+    totalPages:
+      meta.totalPages ?? (meta.total && meta.limit ? Math.ceil(meta.total / meta.limit) : 0),
+  };
   const customers = listsData?.data?.customers || [];
   const paymentMethods = listsData?.data?.payment_methods || [];
   const orderCounts = countsData?.data?.counts || {};
@@ -469,6 +480,20 @@ export default function OrdersList() {
               {customers.map((customer) => (
                 <SelectItem key={customer.id} value={customer.id}>
                   {customer.name || customer.phone || customer.id}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={branchId} onValueChange={(v) => updateFilter(setBranchId, v)}>
+            <SelectTrigger className="h-9 w-full rounded-lg border-border/80 bg-background text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("All branches")}</SelectItem>
+              {branches.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {(language === "ar" && b.nameAr) || b.name}
                 </SelectItem>
               ))}
             </SelectContent>

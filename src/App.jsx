@@ -118,6 +118,13 @@ import ExpenseForm from "./pages/expenses/ExpenseForm";
 import Purchase from "./pages/Purchase/Purchase";
 import PurchaseAdd from "./pages/Purchase/PurchaseAdd";
 import PurchaseDetails from "./pages/Purchase/PurchaseDetails";
+import Ledger from "./pages/Ledger/Ledger";
+import ProductMovements from "./pages/ProductMovements/ProductMovements";
+import PosOrders from "./pages/orders/PosOrders";
+import BarcodeLabels from "./pages/BarcodeLabels/BarcodeLabels";
+import FinancialReport from "./pages/reports/FinancialReport";
+import ReturnsReport from "./pages/reports/ReturnsReport";
+import PosProductReport from "./pages/reports/PosProductReport";
 
 
 function App() {
@@ -226,6 +233,13 @@ function App() {
               <Route path="/purchases/add" element={<PurchaseAdd />} />
               <Route path="/purchases/edit/:id" element={<PurchaseAdd />} />
               <Route path="/purchases/:id" element={<PurchaseDetails />} />
+
+              {/* Ledger */}
+              <Route path="/ledger" element={<Ledger />} />
+
+              {/* Product Movements */}
+              <Route path="/product-movements" element={<ProductMovements />} />
+              <Route path="/products/:id/movements" element={<ProductMovements />} />
 
               {/* Languages */}
               <Route path="/languages" element={<LanguagesList />} />
@@ -372,6 +386,9 @@ function App() {
               <Route path="/refunds" element={<RefundsList />} />
               <Route path="/refunds/:id" element={<RefundDetail />} />
 
+              {/* POS Orders */}
+              <Route path="/pos-orders" element={<PosOrders />} />
+
             </Route>
           </Route>
 
@@ -380,6 +397,10 @@ function App() {
             <Route path="/smtp-settings" element={<SmtpSettings />} />
             <Route path="/meta-ads" element={<MetaAds />} />
             <Route path="/reports/product-stock" element={<ProductStockReport />} />
+            <Route path="/reports/financial" element={<FinancialReport />} />
+            <Route path="/reports/returns" element={<ReturnsReport />} />
+            <Route path="/reports/pos-products" element={<PosProductReport />} />
+            <Route path="/barcode-labels" element={<BarcodeLabels />} />
             <Route path="/measurement-points" element={<MeasurementPoints />} />
             <Route path="/measurement-points/add" element={<MeasurementPointForm />} />
             <Route path="/measurement-points/edit/:id" element={<MeasurementPointForm />} />

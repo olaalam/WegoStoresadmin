@@ -59,10 +59,12 @@ const moduleGroups = [
       "Delivered",
       "Rated Orders",
       "Refunds",
+      "POS Orders",
     ],
     routes: [
       { title: "All Orders", url: "/orders" },
       { title: "Refunds", url: "/refunds" },
+      { title: "POS Orders", url: "/pos-orders" },
     ],
   },
   {
@@ -80,6 +82,7 @@ const moduleGroups = [
       "Size Charts",
       "Custom Labels",
       "Units",
+      "Barcode Labels",
     ],
     routes: [
       { title: "Products", url: "/products" },
@@ -91,6 +94,7 @@ const moduleGroups = [
       { title: "Size Charts", url: "/size-charts" },
       { title: "Custom Labels", url: "/custom-labels" },
       { title: "Units", url: "/units" },
+      { title: "Barcode Labels", url: "/barcode-labels" },
     ],
   },
   {
@@ -141,7 +145,7 @@ const moduleGroups = [
     icon: MapPin,
     url: "/cities",
     accent: "from-zinc-800 to-zinc-600",
-    links: ["Cities", "Zones", "Boosta Shipping", "branch", "Warehouses", "Location Stock", "Inventory Alerts", "Transfers", "Wasted Products", "Stocking", "Purchases"],
+    links: ["Cities", "Zones", "Boosta Shipping", "branch", "Warehouses", "Location Stock", "Inventory Alerts", "Transfers", "Wasted Products", "Stocking", "Purchases", "Product Movements"],
     routes: [
       { title: "Cities", url: "/cities" },
       { title: "Zones", url: "/zones" },
@@ -154,6 +158,7 @@ const moduleGroups = [
       { title: "Wasted Products", url: "/wasted-products" },
       { title: "Stocking", url: "/stocking" },
       { title: "Purchases", url: "/purchases" },
+      { title: "Product Movements", url: "/product-movements" },
     ],
   },
   {
@@ -176,13 +181,7 @@ const moduleGroups = [
     icon: ChartNoAxesCombined,
     url: "/reports/sales",
     accent: "from-zinc-800 to-zinc-600",
-    links: [
-      "Overall sales",
-      "Product sales",
-      "Sales by payment method",
-      "Product stock report",
-      "Cashier Shifts",
-    ],
+    links: ["Overall sales", "Product sales", "Sales by payment method", "Product stock report", "Cashier Shifts", "Ledger", "Product Movements", "Financial Report", "Returns Report", "POS Product Report"],
     routes: [
       { title: "Overall sales", url: "/reports/sales" },
       { title: "Product sales", url: "/reports/product-sales" },
@@ -192,6 +191,11 @@ const moduleGroups = [
       },
       { title: "Product stock report", url: "/reports/product-stock" },
       { title: "Cashier Shifts", url: "/cashier-shifts" },
+      { title: "Ledger", url: "/ledger" },
+      { title: "Product Movements", url: "/product-movements" },
+      { title: "Financial Report", url: "/reports/financial" },
+      { title: "Returns Report", url: "/reports/returns" },
+      { title: "POS Product Report", url: "/reports/pos-products" },
     ],
   },
   {

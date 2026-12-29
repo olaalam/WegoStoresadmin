@@ -38,13 +38,14 @@ function money(value) {
   return `${(Number.isFinite(amount) ? amount : 0).toFixed(2)} EGP`;
 }
 
-function attributesText(attributes) {
+function attributesText(attributes, isAr) {
   if (!Array.isArray(attributes)) return "";
   return attributes
     .map((attr) => {
       if (typeof attr === "string") return attr;
       const val = typeof attr.value === "object" ? attr.value?.name : attr.value;
-      return [attr.name, val].filter(Boolean).join(": ");
+      const value = (isAr && attr.value?.nameAr) || val;
+      return [(isAr && attr.nameAr) || attr.name, value].filter(Boolean).join(": ");
     })
     .filter(Boolean)
     .join(", ");
@@ -102,6 +103,7 @@ export default function OrderInvoice({ order, store }) {
     store?.name ||
     order.store?.name ||
     order.store_name ||
+    order.branchName ||
     order.branch?.name ||
     order.branch_name;
   const storeLogo = store?.logo || order.store?.logo;
@@ -131,8 +133,13 @@ export default function OrderInvoice({ order, store }) {
   const tax = Number(order.tax || 0);
   const shipping = Number(order.shiping_price ?? order.shipping_price ?? 0);
 
-  const isCash = String(order.payment_method).toLowerCase() === "cash";
-  const collectOnDelivery = isCash && order.status !== "delivered";
+  const method = String(paymentMethod || "");
+  const isCash = /cash|كاش/i.test(method) && !/vodafone|فودافون/i.test(method);
+  const collectOnDelivery =
+    order.type !== "pos" &&
+    isCash &&
+    order.paymentStatus !== "paid" &&
+    !["delivered", "canceled", "returned", "faild"].includes(order.status);
 
   return createPortal(
     <div className="invoice-portal" aria-hidden="true" dir={language === "ar" ? "rtl" : "ltr"}>
@@ -236,7 +243,7 @@ export default function OrderInvoice({ order, store }) {
                   product.final_price ??
                   product.total ??
                   Number(product.price || 0) * Number(qty);
-                const attrs = attributesText(product.attributes);
+                const attrs = attributesText(product.attributes, language === "ar");
 
                 return (
                   <tr key={product.id || index} className="keep-together border-b border-dotted border-neutral-400 align-top">
@@ -292,9 +299,15 @@ export default function OrderInvoice({ order, store }) {
               <dt>{t("Total")}</dt>
               <dd dir="ltr" className="text-end tabular-nums">{money(order.final_price)}</dd>
             </div>
+            {order.paidAmount != null && (
+              <ReceiptRow label={t("Paid Amount")}>{money(order.paidAmount)}</ReceiptRow>
+            )}
+            {order.dueAmount != null && (
+              <ReceiptRow label={t("Due Amount")}>{money(order.dueAmount)}</ReceiptRow>
+            )}
             {collectOnDelivery && (
               <div className="mt-2 border-t border-dashed border-black pt-2 text-center">
-                <p className="font-bold">{t("Cash to collect on delivery")}</p>
+                <p className="font-bold">{t("Cash to collect on delivery")}: {money(order.dueAmount ?? order.final_price)}</p>
               </div>
             )}
           </dl>

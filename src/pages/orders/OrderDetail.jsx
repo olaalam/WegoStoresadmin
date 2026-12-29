@@ -354,7 +354,7 @@ export default function OrderDetail() {
               <DetailField
                 icon={Package}
                 label="Branch"
-                value={order.branch?.name || order.branch_name}
+                value={order.branchName || order.branch?.name || order.branch_name}
               />
               <DetailField
                 icon={MapPin}
@@ -376,6 +376,19 @@ export default function OrderDetail() {
                 label="Transaction ID"
                 value={order.transaction_id}
               />
+              <DetailField icon={Info} label="Order Type" value={order.type && t(order.type === "pos" ? "POS" : "Online")} />
+              <DetailField icon={Truck} label="Tracking Number" value={order.shipping_tracking_number} />
+              <DetailField icon={CalendarDays} label="Last Updated" value={order.updatedAt && new Date(order.updatedAt).toLocaleString(language)} />
+              <DetailField icon={User} label="Customer ID" value={order.customerId} />
+              {order.type === "pos" &&
+                [
+                  ["Point of Sale", order.pointOfSaleName || order.pointOfSaleId],
+                  ["Cashier", order.cashierName || order.cashierId],
+                  ["Shift", order.shiftName || order.shiftId],
+                  ["Worked Shift ID", order.cashierShiftId],
+                ].map(([label, value]) => (
+                  <DetailField key={label} icon={Info} label={label} value={value} />
+                ))}
               {order.rate !== undefined && order.rate !== null && (
                 <DetailField
                   icon={Star}
@@ -451,7 +464,9 @@ export default function OrderDetail() {
                                 typeof attr.value === "object"
                                   ? attr.value?.name
                                   : attr.value;
-                              return [attr.name, val].filter(Boolean).join(": ");
+                              const isAr = language === "ar";
+                              const value = (isAr && attr.value?.nameAr) || val;
+                              return [(isAr && attr.nameAr) || attr.name, value].filter(Boolean).join(": ");
                             })
                             .filter(Boolean)
                             .join(", ")
@@ -556,6 +571,23 @@ export default function OrderDetail() {
                   {formatAmount(order.final_price)}
                 </span>
               </div>
+
+              {[
+                ["Payment Status", order.paymentStatus && t(order.paymentStatus)],
+                ["Paid Amount", order.paidAmount != null && formatAmount(order.paidAmount)],
+                ["Due Amount", order.dueAmount != null && formatAmount(order.dueAmount)],
+                // The doc does not define the installment fields, so show its plain values.
+                ...Object.entries(order.installment || {})
+                  .filter(([, v]) => v !== null && typeof v !== "object")
+                  .map(([k, v]) => [`Installment: ${k}`, String(v)]),
+              ]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label} className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{t(label)}</span>
+                    <span className="font-medium text-foreground">{value}</span>
+                  </div>
+                ))}
 
               {order.receipt && (
                 <div className="pt-2">

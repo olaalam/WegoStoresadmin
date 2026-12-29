@@ -53,7 +53,7 @@ export function EmptyState() {
   );
 }
 
-export function ReportDateFilter({ onApply }) {
+export function ReportDateFilter({ onApply, showNote = true }) {
   const { t } = useI18n();
   const [dateDraft, setDateDraft] = useState({ from: "", to: "" });
   const [dateError, setDateError] = useState(false);
@@ -117,10 +117,10 @@ export function ReportDateFilter({ onApply }) {
           {t("From date must be on or before the to date.")}
         </p>
       )}
-      <p className="flex items-center gap-2 text-xs text-muted-foreground sm:col-span-3">
+      {showNote && <p className="flex items-center gap-2 text-xs text-muted-foreground sm:col-span-3">
         <Info className="h-3.5 w-3.5 shrink-0" />
         {t("Exclude canceled, failed, and returned orders")}
-      </p>
+      </p>}
     </form>
   );
 }

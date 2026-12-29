@@ -50,6 +50,12 @@ import {
   ClipboardList,
   Receipt,
   ShoppingCart,
+  BookOpen,
+  TrendingUp,
+  Barcode,
+  DollarSign,
+  RotateCcw as RotateCcwIcon,
+  MonitorPlay,
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -215,6 +221,11 @@ export const adminNavItems = [
   { title: "Expense Categories", url: "/expense-categories", icon: Receipt },
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Purchases", url: "/purchases", icon: ShoppingCart },
-
-
+  { title: "Ledger", url: "/ledger", icon: BookOpen },
+  { title: "Product Movements", url: "/product-movements", icon: TrendingUp },
+  { title: "POS Orders", url: "/pos-orders", icon: MonitorSmartphone },
+  { title: "Barcode Labels", url: "/barcode-labels", icon: Barcode },
+  { title: "Financial Report", url: "/reports/financial", icon: DollarSign },
+  { title: "Returns Report", url: "/reports/returns", icon: RotateCcwIcon },
+  { title: "POS Product Report", url: "/reports/pos-products", icon: MonitorPlay },
 ];
