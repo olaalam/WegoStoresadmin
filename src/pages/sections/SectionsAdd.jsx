@@ -1128,9 +1128,9 @@ function DynamicSectionBuilder({
   return (
     <div className="space-y-6">
       {/* Section Template, Theme & Display Order */}
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 md:grid-cols-12">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4 rounded-xl border border-border/70 bg-muted/20 p-4">
         {isEditMode ? (
-          <div className="space-y-1.5 md:col-span-4">
+          <div className="col-span-full space-y-1.5">
             <Label className="flex items-center gap-1 text-xs font-semibold">
               <Lock className="h-3.5 w-3.5" />
               {t("Section")}
@@ -1149,7 +1149,7 @@ function DynamicSectionBuilder({
           </div>
         ) : (
           <>
-            <div className="space-y-1.5 md:col-span-3">
+            <div className="space-y-1.5">
               <Label htmlFor="section-name" className="text-xs font-semibold">
                 {t("Section Name")} <span className="text-destructive">*</span>
               </Label>
@@ -1166,7 +1166,7 @@ function DynamicSectionBuilder({
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-3">
+            <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
                 {t("Section Type")}
               </Label>
@@ -1186,7 +1186,7 @@ function DynamicSectionBuilder({
           </>
         )}
 
-        <div className={`space-y-1.5 ${isEditMode ? "md:col-span-3" : "md:col-span-2"}`}>
+        <div className="space-y-1.5">
           <Label className="text-xs font-semibold">{t("Theme")}</Label>
           <Select
             value={currentThemeName || AUTO_THEME}
@@ -1212,7 +1212,7 @@ function DynamicSectionBuilder({
           </Select>
         </div>
 
-        <div className="space-y-1.5 md:col-span-2">
+        <div className="space-y-1.5">
           <Label htmlFor="section-order" className="text-xs font-semibold">
             {t("Display Order")}
           </Label>
@@ -1230,7 +1230,7 @@ function DynamicSectionBuilder({
           />
         </div>
 
-        <div className={`space-y-1.5 ${isEditMode ? "md:col-span-2" : "md:col-span-2"}`}>
+        <div className="space-y-1.5">
           <Label className="text-xs font-semibold">{t("Theme Variant")}</Label>
           <Select
             value={themeVariant}
@@ -1249,12 +1249,12 @@ function DynamicSectionBuilder({
           </Select>
         </div>
 
-        <div className={`flex flex-col justify-center space-y-1.5 ${isEditMode ? "md:col-span-1" : "md:col-span-12 md:flex-row md:items-center md:justify-start md:gap-3 md:space-y-0"}`}>
+        <div className="col-span-full flex items-center gap-3">
           <Label className="flex items-center gap-1 text-xs font-semibold">
             <Settings2 className="h-3.5 w-3.5" />
             {t("Full Width")}
           </Label>
-          <div className={isEditMode ? "pt-1" : ""}>
+          <div>
             <Switch
               checked={fullWidth}
               onCheckedChange={(checked) =>

@@ -229,3 +229,15 @@ html[lang="ar"] body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Long dropdown values are cut with "…" instead of spilling over their neighbours */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+  select {
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+}
