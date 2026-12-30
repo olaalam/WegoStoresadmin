@@ -154,7 +154,7 @@ export default function GenericDataTable({
           : api.delete(bulkDeleteApiUrl, { data: { ids: selectedIds } });
       const { data: res } = await request;
       toast.success(
-        res?.data?.message || `${selectedIds.length} item(s) deleted`
+        res?.data?.message || t("{count} item(s) deleted", { count: selectedIds.length })
       );
       setSelectedIds([]);
       if (queryKey) {
@@ -192,6 +192,7 @@ export default function GenericDataTable({
         header: () => (
           <input
             type="checkbox"
+            aria-label={t("Select all rows")}
             checked={
               sortedData.length > 0 && selectedIds.length === sortedData.length
             }
@@ -204,6 +205,7 @@ export default function GenericDataTable({
           return (
             <input
               type="checkbox"
+              aria-label={t("Select row")}
               checked={selectedIds.includes(rowId)}
               onChange={(e) => toggleSelectRow(rowId, e.target.checked)}
               className="h-4 w-4 cursor-pointer rounded border-zinc-300 accent-zinc-800"
@@ -256,8 +258,9 @@ export default function GenericDataTable({
             const rowId = row.original.id || row.original._id;
 
             return (
-              <div className="flex items-center justify-center gap-2">
+              <div className="flex items-center gap-2">
                 <Switch
+                  aria-label={t("Status")}
                   checked={isActive}
                   disabled={updateStatusMutation.isPending}
                   onCheckedChange={(checked) => {
@@ -301,13 +304,15 @@ export default function GenericDataTable({
         cell: ({ row }) => {
           const rowId = row.original.id || row.original._id;
           return (
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex items-center gap-1">
               {customActions?.(row.original)}
               {actions && onEdit && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => onEdit(row.original)}
+                  aria-label={t("Edit")}
+                  title={t("Edit")}
                   className="h-8 w-8 rounded-lg text-muted-foreground transition-all duration-200 hover:scale-110 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 >
                   <Pencil className="h-4 w-4" />
@@ -320,7 +325,9 @@ export default function GenericDataTable({
                   onClick={() =>
                     setDeleteId(deleteWithoutId ? "single" : rowId)
                   }
-                  className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-all duration-200 hover:scale-110"
+                  aria-label={t("Delete")}
+                  title={t("Delete")}
+                  className="h-9 w-9 text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -369,6 +376,8 @@ export default function GenericDataTable({
       ? undefined
       : getPaginationRowModel(),
     manualPagination: !!controlledPageCount,
+    // When the server searches, don't filter its results a second time here.
+    manualFiltering: Boolean(onSearchChange),
     pageCount: controlledPageCount ?? undefined,
     initialState: {
       pagination: {
@@ -387,17 +396,13 @@ export default function GenericDataTable({
   return (
     <div className="relative w-full min-w-0 space-y-4 sm:space-y-6">
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-600 text-white shadow-md shadow-black/15 sm:h-12 sm:w-12">
-            <span className="text-xl font-black uppercase">{title?.[0]}</span>
-          </div>
-
           <div className="space-y-0.5">
-            <h2 className="text-gradient truncate text-lg font-bold tracking-tight sm:text-xl">
+            <h2 className="text-gradient truncate text-2xl font-bold tracking-tight">
               {t(title)}
             </h2>
-            <p className="text-xs text-muted-foreground font-medium">
+            <p className="text-sm text-muted-foreground">
               {t("Manage and monitor")}{" "}
               <span className="font-semibold text-primary">{t(title)}</span>
             </p>
@@ -436,7 +441,7 @@ export default function GenericDataTable({
               }));
             }}
           >
-            <SelectTrigger className="w-[75px] h-10 text-xs rounded-xl bg-background shadow-sm">
+            <SelectTrigger aria-label={t("Items per page")} className="w-[75px] h-10 text-xs rounded-xl bg-background shadow-sm">
               <SelectValue placeholder={pagination.pageSize} />
             </SelectTrigger>
             <SelectContent>
@@ -457,6 +462,7 @@ export default function GenericDataTable({
               />
               <Input
                 placeholder={t("Search...")}
+                aria-label={t("Search...")}
                 value={globalFilter ?? ""}
                 onChange={(e) => {
                   setGlobalFilter(e.target.value);
@@ -490,7 +496,7 @@ export default function GenericDataTable({
       )}
 
       {/* TABLE BOX */}
-      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-black/[0.04]">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
         <div className="overflow-x-auto">
           <Table className="min-w-[680px]">
             <TableHeader className="border-b bg-gradient-to-r from-zinc-100/90 to-zinc-50/90 dark:from-zinc-800/90 dark:to-zinc-900/90">
@@ -502,7 +508,7 @@ export default function GenericDataTable({
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="h-12 px-3 py-3 text-center align-middle text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:px-4"
+                      className="h-11 px-3 py-3 text-start align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:px-4"
                     >
                       {flexRender(
                         header.column.columnDef.header,
@@ -537,16 +543,16 @@ export default function GenericDataTable({
                       className={cn(
                         "group border-b border-border/50 transition-all duration-200",
                         isHighlighted
-                          ? "border-l-4 border-l-zinc-500 bg-zinc-100 font-semibold hover:bg-zinc-100 dark:border-l-zinc-400 dark:bg-zinc-800 dark:hover:bg-zinc-800"
+                          ? "border-s-4 border-s-zinc-500 bg-zinc-100 font-semibold hover:bg-zinc-100 dark:border-s-zinc-400 dark:bg-zinc-800 dark:hover:bg-zinc-800"
                           : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           key={cell.id}
-                          className="px-3 py-2.5 text-center align-middle text-sm font-medium sm:px-4"
+                          className="px-3 py-3.5 text-start align-middle text-sm sm:px-4"
                         >
-                          <div className="flex items-center justify-center w-full">
+                          <div className="flex items-center justify-start w-full">
                             {flexRender(
                               cell.column.columnDef.cell,
                               cell.getContext()
@@ -580,6 +586,7 @@ export default function GenericDataTable({
               variant="outline"
               size="sm"
               onClick={() => table.previousPage()}
+              aria-label={t("Previous")}
               disabled={!table.getCanPreviousPage()}
               className="h-9 w-9 p-0 rounded-xl transition-transform hover:scale-105"
             >
@@ -611,6 +618,7 @@ export default function GenericDataTable({
                   variant={isSelected ? "default" : "outline"}
                   size="sm"
                   onClick={() => table.setPageIndex(pageIndex)}
+                  aria-current={isSelected ? "page" : undefined}
                   className={cn(
                     "h-9 w-9 p-0 rounded-xl font-semibold text-xs transition-all duration-200 hover:scale-105",
                     isSelected &&
@@ -626,6 +634,7 @@ export default function GenericDataTable({
               variant="outline"
               size="sm"
               onClick={() => table.nextPage()}
+              aria-label={t("Next")}
               disabled={!table.getCanNextPage()}
               className="h-9 w-9 p-0 rounded-xl transition-transform hover:scale-105"
             >

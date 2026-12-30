@@ -111,13 +111,13 @@ function GoogleOAuthForm({ existing, endpoint }) {
                 setForm((prev) => ({ ...prev, client_secret: e.target.value }))
               }
               placeholder="your-google-client-secret"
-              className="pr-10"
+              className="pe-10"
               required
             />
             <button
               type="button"
               onClick={() => setShowSecret((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
               aria-label={showSecret ? t("Hide secret") : t("Show secret")}
             >
               {showSecret ? (
@@ -129,7 +129,7 @@ function GoogleOAuthForm({ existing, endpoint }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-4 py-3 md:col-span-2">
+        <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-4 py-3 md:col-span-2 flex-wrap gap-2">
           <div>
             <Label htmlFor="google-status" className="text-sm font-medium">
               {t("Active Status")}
@@ -151,9 +151,9 @@ function GoogleOAuthForm({ existing, endpoint }) {
       <div className="flex justify-end border-t pt-4">
         <Button type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="me-2 h-4 w-4 animate-spin" />
           ) : (
-            <Save className="mr-2 h-4 w-4" />
+            <Save className="me-2 h-4 w-4" />
           )}
           {t("Save Google Settings")}
         </Button>
@@ -286,13 +286,13 @@ function AppleOAuthForm({ existing, endpoint }) {
             onChange={(e) =>
               setForm((prev) => ({ ...prev, private_key: e.target.value }))
             }
-            placeholder={"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"}
+            placeholder={t("-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----")}
             className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             required
           />
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-4 py-3 md:col-span-3">
+        <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-4 py-3 md:col-span-3 flex-wrap gap-2">
           <div>
             <Label htmlFor="apple-status" className="text-sm font-medium">
               {t("Active Status")}
@@ -314,9 +314,9 @@ function AppleOAuthForm({ existing, endpoint }) {
       <div className="flex justify-end border-t pt-4">
         <Button type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="me-2 h-4 w-4 animate-spin" />
           ) : (
-            <Save className="mr-2 h-4 w-4" />
+            <Save className="me-2 h-4 w-4" />
           )}
           {t("Save Apple Settings")}
         </Button>

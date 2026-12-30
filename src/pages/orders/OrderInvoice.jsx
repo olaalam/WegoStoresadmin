@@ -57,7 +57,7 @@ function ReceiptRow({ label, children, emphasized = false }) {
   }
 
   return (
-    <div className="flex items-start justify-between gap-3 py-0.5">
+    <div className="flex items-start justify-between gap-3 py-0.5 flex-wrap">
       <dt className="shrink-0 font-semibold text-neutral-700">{label}</dt>
       <dd
         className={`min-w-0 break-words text-start ${
@@ -295,7 +295,7 @@ export default function OrderInvoice({ order, store }) {
             <ReceiptRow label={t("Shipping")}>
               <span dir="ltr" className="inline-block text-end">{money(shipping)}</span>
             </ReceiptRow>
-            <div className="mt-2 flex items-baseline justify-between gap-3 border-t-2 border-black pt-2 text-[13pt] font-bold">
+            <div className="mt-2 flex items-baseline justify-between gap-3 border-t-2 border-black pt-2 text-[13pt] font-bold flex-wrap">
               <dt>{t("Total")}</dt>
               <dd dir="ltr" className="text-end tabular-nums">{money(order.final_price)}</dd>
             </div>

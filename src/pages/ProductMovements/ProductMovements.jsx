@@ -118,7 +118,7 @@ function Report({ id }) {
         accessorKey: "createdAt",
         header: "Date",
         cell: ({ row }) =>
-          new Date(row.original.createdAt).toLocaleString("en-GB", {
+          new Date(row.original.createdAt).toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
             dateStyle: "medium",
             timeStyle: "short",
           }),

@@ -5,8 +5,10 @@ import GenericDataTable from "@/components/GenericDataTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGet } from "@/hooks/useGet";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function RolesList() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [search, setSearch] = useState("");
@@ -41,7 +43,7 @@ export default function RolesList() {
             onClick={() => setSelectedRole(row.original)}
           >
             <Eye className="h-3.5 w-3.5" />
-            View ({perms.length})
+            {t("View (")}{perms.length})
           </Button>
         );
       },
@@ -78,13 +80,13 @@ export default function RolesList() {
             className="w-full max-w-xl rounded-2xl border bg-background p-6 shadow-xl space-y-5 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b pb-3">
+            <div className="flex items-start justify-between border-b pb-3 flex-wrap gap-2">
               <div>
                 <h3 className="text-lg font-bold">
-                  Permissions — {selectedRole.name}
+                  {t("Permissions —")}{" "}{selectedRole.name}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Assigned modules and allowed actions for this role.
+                  {t("Assigned modules and allowed actions for this role.")}
                 </p>
               </div>
               <Button
@@ -122,7 +124,7 @@ export default function RolesList() {
                         ))
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          No actions
+                          {t("No actions")}
                         </span>
                       )}
                     </div>
@@ -131,7 +133,7 @@ export default function RolesList() {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                No permissions assigned to this role.
+                {t("No permissions assigned to this role.")}
               </div>
             )}
 
@@ -141,7 +143,7 @@ export default function RolesList() {
                 variant="outline"
                 onClick={() => setSelectedRole(null)}
               >
-                Close
+                {t("Close")}
               </Button>
               <Button
                 type="button"
@@ -153,7 +155,7 @@ export default function RolesList() {
                   });
                 }}
               >
-                Edit Role
+                {t("Edit Role")}
               </Button>
             </div>
           </div>

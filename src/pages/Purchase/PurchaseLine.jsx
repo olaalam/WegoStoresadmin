@@ -33,7 +33,7 @@ export default function PurchaseLine({ line, error, onChange, onRemove }) {
 
   return (
     <div className={cn("space-y-3 rounded-xl border p-4", error && "border-destructive")}>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <p className="font-semibold">{line.name}</p>
           <p className="text-xs text-muted-foreground">

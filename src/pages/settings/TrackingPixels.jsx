@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const PIXELS = [
   {
@@ -46,6 +47,7 @@ const PIXELS = [
 ];
 
 function PixelFormFields({ config, record }) {
+  const { t } = useI18n();
   const [form, setForm] = useState(() => ({
     ...Object.fromEntries(
       config.fields.map(({ name }) => [name, record?.[name] ?? ""])
@@ -57,8 +59,8 @@ function PixelFormFields({ config, record }) {
     url: config.endpoint,
     method: record ? "put" : "post",
     invalidateKeys: [[config.key]],
-    successMessage: `${config.title} settings saved successfully`,
-    errorMessage: `Could not save ${config.title} settings`,
+    successMessage: t("{name} settings saved successfully", { name: config.title }),
+    errorMessage: t("Could not save {name} settings", { name: config.title }),
   });
 
   const handleSubmit = (event) => {
@@ -80,8 +82,7 @@ function PixelFormFields({ config, record }) {
       <CardHeader>
         <CardTitle>{config.title}</CardTitle>
         <CardDescription>
-          Configure the tracking identifier and enable or disable this
-          integration.
+          {t("Configure the tracking identifier and enable or disable this integration.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -106,11 +107,11 @@ function PixelFormFields({ config, record }) {
               />
             </div>
           ))}
-          <div className="flex items-center justify-between rounded-lg border p-3">
+          <div className="flex items-center justify-between rounded-lg border p-3 flex-wrap gap-2">
             <div>
-              <Label htmlFor={`${config.key}-status`}>Enabled</Label>
+              <Label htmlFor={`${config.key}-status`}>{t("Enabled")}</Label>
               <p className="text-xs text-muted-foreground">
-                Allow this integration to collect data.
+                {t("Allow this integration to collect data.")}
               </p>
             </div>
             <Switch
@@ -124,11 +125,11 @@ function PixelFormFields({ config, record }) {
           <div className="flex justify-end">
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save settings
+              {t("Save settings")}
             </Button>
           </div>
         </form>
@@ -138,6 +139,7 @@ function PixelFormFields({ config, record }) {
 }
 
 function PixelForm({ config }) {
+  const { t } = useI18n();
   const { data, isLoading, isError, refetch } = useGet({
     key: [config.key],
     url: config.endpoint,
@@ -159,10 +161,10 @@ function PixelForm({ config }) {
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <p className="text-sm text-destructive">
-            Could not load {config.title} settings.
+            {t("Could not load")}{" "}{config.title}{" "}{t("settings.")}
           </p>
           <Button variant="outline" onClick={() => refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         </CardContent>
       </Card>
@@ -179,6 +181,7 @@ function PixelForm({ config }) {
 }
 
 export default function TrackingPixels() {
+  const { t } = useI18n();
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center gap-3">
@@ -187,10 +190,10 @@ export default function TrackingPixels() {
         </div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Tracking & Analytics
+            {t("Tracking & Analytics")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage Facebook, TikTok, and Google Analytics integrations.
+            {t("Manage Facebook, TikTok, and Google Analytics integrations.")}
           </p>
         </div>
       </div>

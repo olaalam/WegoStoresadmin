@@ -22,6 +22,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const NONE = "__none__";
 
@@ -48,6 +49,7 @@ function getInitialForm(item) {
 }
 
 function SizeChartFormContent({ id, item }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { data: listsData, isLoading: listsLoading } = useGet({
     key: ["size-chart-lists"],
@@ -92,7 +94,7 @@ function SizeChartFormContent({ id, item }) {
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!form.nameAr.trim()) {
-      toast.error("Arabic size chart name is required");
+      toast.error(t("Arabic size chart name is required"));
       return;
     }
     if (
@@ -101,7 +103,7 @@ function SizeChartFormContent({ id, item }) {
           !size_value_id || !measurement_point_id
       )
     ) {
-      toast.error("Every combination needs a size and measurement point");
+      toast.error(t("Every combination needs a size and measurement point"));
       return;
     }
 
@@ -139,16 +141,16 @@ function SizeChartFormContent({ id, item }) {
   return (
     <Card className="mx-auto max-w-6xl">
       <CardHeader>
-        <CardTitle>{id ? "Edit Size Chart" : "Add Size Chart"}</CardTitle>
+        <CardTitle>{id ? t("Edit Size Chart") : t("Add Size Chart")}</CardTitle>
         <CardDescription>
-          Define the chart name, units, and measurement matrix.
+          {t("Define the chart name, units, and measurement matrix.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Name (Arabic) *</Label>
+              <Label>{t("Name (Arabic) *")}</Label>
               <Input
                 value={form.nameAr}
                 onChange={(event) =>
@@ -158,7 +160,7 @@ function SizeChartFormContent({ id, item }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Name (English)</Label>
+              <Label>{t("Name (English)")}</Label>
               <Input
                 value={form.nameEn}
                 onChange={(event) =>
@@ -167,7 +169,7 @@ function SizeChartFormContent({ id, item }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Description (Arabic)</Label>
+              <Label>{t("Description (Arabic)")}</Label>
               <Input
                 value={form.descriptionAr}
                 onChange={(event) =>
@@ -179,7 +181,7 @@ function SizeChartFormContent({ id, item }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Description (English)</Label>
+              <Label>{t("Description (English)")}</Label>
               <Input
                 value={form.descriptionEn}
                 onChange={(event) =>
@@ -194,7 +196,7 @@ function SizeChartFormContent({ id, item }) {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Fit type</Label>
+              <Label>{t("Fit type")}</Label>
               <Select
                 value={form.fitType}
                 onValueChange={(value) =>
@@ -205,7 +207,7 @@ function SizeChartFormContent({ id, item }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>None</SelectItem>
+                  <SelectItem value={NONE}>{t("None")}</SelectItem>
                   {(lists.fit_types || []).map((value) => (
                     <SelectItem key={value} value={value}>
                       {value}
@@ -215,7 +217,7 @@ function SizeChartFormContent({ id, item }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Stretch type</Label>
+              <Label>{t("Stretch type")}</Label>
               <Select
                 value={form.stretchType}
                 onValueChange={(value) =>
@@ -226,7 +228,7 @@ function SizeChartFormContent({ id, item }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>None</SelectItem>
+                  <SelectItem value={NONE}>{t("None")}</SelectItem>
                   {(lists.stretch_types || []).map((value) => (
                     <SelectItem key={value} value={value}>
                       {value}
@@ -245,7 +247,7 @@ function SizeChartFormContent({ id, item }) {
                   setForm((current) => ({ ...current, hasCm: checked }))
                 }
               />
-              Centimeters
+              {t("Centimeters")}
             </label>
             <label className="flex items-center gap-2">
               <Switch
@@ -254,13 +256,13 @@ function SizeChartFormContent({ id, item }) {
                   setForm((current) => ({ ...current, hasInches: checked }))
                 }
               />
-              Inches
+              {t("Inches")}
             </label>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">Measurements</Label>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <Label className="text-base font-semibold">{t("Measurements")}</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -280,8 +282,8 @@ function SizeChartFormContent({ id, item }) {
                   }))
                 }
               >
-                <Plus className="mr-2 h-4 w-4" />
-                Add row
+                <Plus className="me-2 h-4 w-4" />
+                {t("Add row")}
               </Button>
             </div>
             {form.combinations.map((combination, index) => (
@@ -296,7 +298,7 @@ function SizeChartFormContent({ id, item }) {
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Size" />
+                    <SelectValue placeholder={t("Size")} />
                   </SelectTrigger>
                   <SelectContent>
                     {sizeValues.map((value) => (
@@ -313,7 +315,7 @@ function SizeChartFormContent({ id, item }) {
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Measurement point" />
+                    <SelectValue placeholder={t("Measurement point")} />
                   </SelectTrigger>
                   <SelectContent>
                     {measurementPoints.map((point) => (
@@ -328,14 +330,14 @@ function SizeChartFormContent({ id, item }) {
                   onChange={(event) =>
                     updateCombination(index, "cm_value", event.target.value)
                   }
-                  placeholder="cm"
+                  placeholder={t("cm")}
                 />
                 <Input
                   value={combination.inch_value}
                   onChange={(event) =>
                     updateCombination(index, "inch_value", event.target.value)
                   }
-                  placeholder="inches"
+                  placeholder={t("inches")}
                 />
                 <Button
                   type="button"
@@ -358,7 +360,7 @@ function SizeChartFormContent({ id, item }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="size-chart-images">Images</Label>
+            <Label htmlFor="size-chart-images">{t("Images")}</Label>
             <Input
               id="size-chart-images"
               type="file"
@@ -369,7 +371,7 @@ function SizeChartFormContent({ id, item }) {
               }
             />
             <p className="text-xs text-muted-foreground">
-              Existing images are kept unless removed below. Up to 10 images.
+              {t("Existing images are kept unless removed below. Up to 10 images.")}
             </p>
             {form.existingImages.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -399,7 +401,7 @@ function SizeChartFormContent({ id, item }) {
             {newImages.length > 0 && (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Upload className="h-3 w-3" />
-                {newImages.length} new image(s) selected
+                {newImages.length}{" "}{t("new image(s) selected")}
               </p>
             )}
           </div>
@@ -410,15 +412,15 @@ function SizeChartFormContent({ id, item }) {
               variant="outline"
               onClick={() => navigate("/size-charts")}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save size chart
+              {t("Save size chart")}
             </Button>
           </div>
         </form>

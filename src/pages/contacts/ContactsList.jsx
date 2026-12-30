@@ -136,7 +136,7 @@ export default function ContactsList() {
                 setDeleteTargets({ ids: selectedIds, bulk: true })
               }
             >
-              <Trash2 className="mr-2 h-4 w-4" />
+              <Trash2 className="me-2 h-4 w-4" />
               {t("Delete selected ({count})", {
                 count: selectedIds.length,
               })}
@@ -161,7 +161,7 @@ export default function ContactsList() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-xs uppercase text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-start text-xs uppercase text-muted-foreground">
                   <th className="w-10 px-4 py-3">
                     <input
                       type="checkbox"
@@ -174,7 +174,7 @@ export default function ContactsList() {
                   <th className="px-4 py-3">{t("Contact")}</th>
                   <th className="px-4 py-3">{t("Subject")}</th>
                   <th className="px-4 py-3">{t("Received")}</th>
-                  <th className="px-4 py-3 text-right">{t("Actions")}</th>
+                  <th className="px-4 py-3 text-end">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -261,7 +261,7 @@ export default function ContactsList() {
         )}
 
         {!isError && (
-          <div className="flex items-center justify-between border-t px-4 py-3 text-sm">
+          <div className="flex items-center justify-between border-t px-4 py-3 text-sm flex-wrap gap-2">
             <span className="text-muted-foreground">
               {t("Page {page} of {totalPages}", {
                 page: pagination.page || page,
@@ -317,7 +317,7 @@ export default function ContactsList() {
                 })}
               </p>
               <Button variant="outline" size="sm" onClick={() => refetchContact()}>
-                Try again
+                {t("Try again")}
               </Button>
             </div>
           ) : selectedContact ? (
@@ -358,7 +358,7 @@ export default function ContactsList() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete contact message(s)?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete contact message(s)?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {t("This permanently deletes {count} selected message(s). This action cannot be undone.", {
                 count: deleteTargets?.ids.length || 0,

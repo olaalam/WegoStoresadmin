@@ -143,8 +143,8 @@ export default function ProductBranchPrices({
 
           <div className="flex items-end gap-3 pb-1">
             <div className="flex items-center gap-2">
-              <Switch checked={active} onCheckedChange={setActive} />
-              <Label>{active ? t("Active") : t("Inactive")}</Label>
+              <Switch id="branch-active" checked={active} onCheckedChange={setActive} />
+              <Label htmlFor="branch-active" className="cursor-pointer">{active ? t("Active") : t("Inactive")}</Label>
             </div>
             <Button
               type="button"
@@ -174,10 +174,10 @@ export default function ProductBranchPrices({
                 .map((v) => (
                   <div
                     key={v.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2 flex-wrap"
                   >
                     <span className="truncate text-xs font-medium">
-                      {v.sku || v.id.slice(0, 8)}
+                      {v.name || v.sku || v.id.slice(0, 8)}
                     </span>
                     <Input
                       type="number"
@@ -244,7 +244,7 @@ export default function ProductBranchPrices({
                 {branchQuantity.map((b) => (
                   <div
                     key={b.branchId}
-                    className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 flex-wrap gap-2"
                   >
                     <span className="font-medium">{b.branchName}</span>
                     <span className="font-mono">
@@ -266,7 +266,7 @@ export default function ProductBranchPrices({
                 {warehouseStock.map((w) => (
                   <div
                     key={w.warehouseId}
-                    className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 flex-wrap gap-2"
                   >
                     <span className="font-medium">{w.warehouseName}</span>
                     <span className="font-mono">

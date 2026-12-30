@@ -40,6 +40,7 @@ import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
 import api, { extractApiError } from "@/lib/axios";
 import ProductBranchPrices from "./ProductBranchPrices";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const NONE = "__none__";
 
@@ -77,6 +78,7 @@ const TABS = [
 ];
 
 export default function ProductForm() {
+  const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -383,7 +385,7 @@ export default function ProductForm() {
     event.preventDefault();
 
     if (!attributeNameAr.trim()) {
-      toast.error("Arabic attribute name is required");
+      toast.error(t("Arabic attribute name is required"));
       return;
     }
 
@@ -405,7 +407,7 @@ export default function ProductForm() {
     return (
       <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading product details...
+        {t("Loading product details...")}
       </div>
     );
   }
@@ -415,16 +417,30 @@ export default function ProductForm() {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
           <p className="text-sm text-destructive">
-            Could not load complete product details.
+            {t("Could not load complete product details.")}
           </p>
           <Button type="button" variant="outline" onClick={() => refetchProduct()}>
-            Try again
+            {t("Try again")}
           </Button>
         </CardContent>
 
       </Card>
     );
   }
+
+  // e.g. "Red / XL", built from the values chosen for this variant.
+  const getVariantName = (variant, idx) => {
+    const names = activeAttributeIds
+      .map((attrId) => {
+        const attr = attributes.find((item) => String(item.id) === attrId);
+        const valueId = variant.selections?.[attrId];
+        return (attr?.values || []).find(
+          (value) => String(value.id) === String(valueId)
+        )?.name;
+      })
+      .filter(Boolean);
+    return names.join(" / ") || `${t("Variant #")}${idx + 1}`;
+  };
 
   const handleVariantAttributeChange = (variantIdx, attrId, val) => {
     setVariants((prev) =>
@@ -524,7 +540,7 @@ export default function ProductForm() {
       .filter(({ valueIds }) => valueIds.length > 0);
 
     if (selectedAttributes.length === 0) {
-      toast.error("Select at least one attribute value");
+      toast.error(t("Select at least one attribute value"));
       return;
     }
 
@@ -595,7 +611,7 @@ export default function ProductForm() {
         )
       );
       if (uploadedUrl) {
-        toast.success("Variant image uploaded");
+        toast.success(t("Variant image uploaded"));
       }
     } catch (err) {
       setVariants((prev) =>
@@ -661,7 +677,7 @@ export default function ProductForm() {
         (typeof resData?.data === "string" ? resData.data : "");
 
       if (!generatedSku) {
-        toast.error("لم يتم استلام كود SKU من الخادم");
+        toast.error(t("SKU was not received from the server"));
         return;
       }
 
@@ -670,7 +686,7 @@ export default function ProductForm() {
           i === variantIdx ? { ...v, sku: generatedSku, generatingSku: false } : v
         )
       );
-      toast.success("تم توليد الـ SKU بنجاح");
+      toast.success(t("SKU generated successfully"));
     } catch (err) {
       toast.error(extractApiError(err, "تعذر توليد الـ SKU"));
     } finally {
@@ -708,17 +724,17 @@ export default function ProductForm() {
     e.preventDefault();
     if (!form.name_ar.trim()) {
       setActiveTab("basic");
-      toast.error("Product Arabic name is required");
+      toast.error(t("Product Arabic name is required"));
       return;
     }
     if (!form.category_id) {
       setActiveTab("basic");
-      toast.error("Category is required");
+      toast.error(t("Category is required"));
       return;
     }
     if (!id && !mainImageFile && !mainImagePreview) {
       setActiveTab("media");
-      toast.error("Main product image is required");
+      toast.error(t("Main product image is required"));
       return;
     }
 
@@ -765,7 +781,7 @@ export default function ProductForm() {
       variants.some((variant) => !validateTiers(variant.price_tiers || []))
     ) {
       setActiveTab("pricing");
-      toast.error("Price tiers need unique positive quantities and valid prices");
+      toast.error(t("Price tiers need unique positive quantities and valid prices"));
       return;
     }
     if (
@@ -774,7 +790,7 @@ export default function ProductForm() {
         Number(form.specific_stock) <= 0)
     ) {
       setActiveTab("pricing");
-      toast.error("Specific stock must be a positive whole number");
+      toast.error(t("Specific stock must be a positive whole number"));
       return;
     }
 
@@ -901,11 +917,11 @@ export default function ProductForm() {
           title={options.find((opt) => opt.id === form[fieldKey])?.name || ""}
         >
           <span className="block min-w-0 flex-1 truncate text-start">
-            <SelectValue placeholder={placeholder || `Select ${label}`} />
+            <SelectValue placeholder={placeholder || t("Select {v1}", { v1: label })} />
           </span>
         </SelectTrigger>
         <SelectContent className="max-w-[min(92vw,28rem)]">
-          {!required && <SelectItem value={NONE}>None</SelectItem>}
+          {!required && <SelectItem value={NONE}>{t("None")}</SelectItem>}
           {options.map((opt) => (
             <SelectItem
               key={opt.id}
@@ -924,17 +940,17 @@ export default function ProductForm() {
     <Card className="max-w-full rounded-2xl border-border/70 shadow-sm">
       <CardHeader className="border-b border-border/50 pb-4">
         <CardTitle className="text-2xl font-bold">
-          {id ? "Edit Product" : "Add Product"}
+          {id ? t("Edit Product") : t("Add Product")}
         </CardTitle>
         <CardDescription>
-          Complete each step. Fields marked with * are required.
+          {t("Complete each step. Fields marked with * are required.")}
         </CardDescription>
 
         {/* Top Tabs Bar */}
         <div
           role="tablist"
-          aria-label="Add product steps"
-          className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1 sm:grid-cols-5"
+          aria-label={t("Add product steps")}
+          className="mt-4 flex gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1"
         >
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -949,7 +965,7 @@ export default function ProductForm() {
                 type="button"
                 onClick={() => goToTab(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
-                className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition-all ${
+                className={`flex-1 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition-all ${
                   isActive
                     ? "bg-background text-foreground shadow-sm border border-border/60"
                     : "text-muted-foreground hover:text-foreground"
@@ -957,7 +973,7 @@ export default function ProductForm() {
               >
                 <span className="block">
                   {TABS.findIndex((item) => item.id === tab.id) + 1}.{" "}
-                  {tab.label}
+                  {t(tab.label)}
                 </span>
               </button>
             );
@@ -969,10 +985,10 @@ export default function ProductForm() {
           className="mt-3 flex items-center gap-3 text-sm text-muted-foreground"
         >
           <span className="font-semibold text-foreground">
-            Step {activeTabIndex + 1} of {TABS.length}
+            {t("Step")}{" "}{activeTabIndex + 1}{" "}{t("of")}{" "}{TABS.length}
           </span>
           <span aria-hidden="true">•</span>
-          <span>{activeTabMeta.description}</span>
+          <span>{t(activeTabMeta.description)}</span>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
           <div
@@ -998,7 +1014,7 @@ export default function ProductForm() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>
-                    Name (Arabic) <span className="text-destructive">*</span>
+                    {t("Name (Arabic)")}{" "}<span className="text-destructive">*</span>
                   </Label>
                   <Input
                     value={form.name_ar}
@@ -1010,17 +1026,17 @@ export default function ProductForm() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Name (English)</Label>
+                  <Label>{t("Name (English)")}</Label>
                   <Input
                     value={form.name_en}
                     onChange={(e) =>
                       setForm({ ...form, name_en: e.target.value })
                     }
-                    placeholder="e.g. iPhone 15"
+                    placeholder={t("e.g. iPhone 15")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Description (Arabic)</Label>
+                  <Label>{t("Description (Arabic)")}</Label>
                   <textarea
                     rows={3}
                     className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -1032,7 +1048,7 @@ export default function ProductForm() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Description (English)</Label>
+                  <Label>{t("Description (English)")}</Label>
                   <textarea
                     rows={3}
                     className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -1040,7 +1056,7 @@ export default function ProductForm() {
                     onChange={(e) =>
                       setForm({ ...form, desc_en: e.target.value })
                     }
-                    placeholder="Brief product description..."
+                    placeholder={t("Brief product description...")}
                   />
                 </div>
               </div>
@@ -1101,7 +1117,7 @@ export default function ProductForm() {
                   {renderSelect("Warranty", "warrantly_id", lists.warranties)}
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label>Shipping Days</Label>
+                  <Label>{t("Shipping Days")}</Label>
                   <Input
                     type="number"
                     min={0}
@@ -1112,13 +1128,13 @@ export default function ProductForm() {
                   />
                 </div>
                 <div className="min-w-0 space-y-2 sm:col-span-2 xl:col-span-4">
-                  <Label>Warranty Note</Label>
+                  <Label>{t("Warranty Note")}</Label>
                   <Input
                     value={form.warrantly_note}
                     onChange={(e) =>
                       setForm({ ...form, warrantly_note: e.target.value })
                     }
-                    placeholder="Includes manufacturing defects"
+                    placeholder={t("Includes manufacturing defects")}
                   />
                 </div>
               </div>
@@ -1129,14 +1145,14 @@ export default function ProductForm() {
                     checked={form.published}
                     onCheckedChange={(v) => setForm({ ...form, published: v })}
                   />
-                  <Label>Published</Label>
+                  <Label>{t("Published")}</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
                     checked={form.today_deal}
                     onCheckedChange={(v) => setForm({ ...form, today_deal: v })}
                   />
-                  <Label>Today Deal</Label>
+                  <Label>{t("Today Deal")}</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
@@ -1145,7 +1161,7 @@ export default function ProductForm() {
                       setForm({ ...form, free_shipping: v })
                     }
                   />
-                  <Label>Free Shipping</Label>
+                  <Label>{t("Free Shipping")}</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
@@ -1154,7 +1170,7 @@ export default function ProductForm() {
                       setForm((current) => ({ ...current, is_featured: v }))
                     }
                   />
-                  <Label>Featured</Label>
+                  <Label>{t("Featured")}</Label>
                 </div>
               </div>
             </div>
@@ -1171,7 +1187,7 @@ export default function ProductForm() {
             >
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Price</Label>
+                <Label>{t("Price")}</Label>
                 <Input
                   type="number"
                   step="0.01"
@@ -1189,7 +1205,7 @@ export default function ProductForm() {
               )}
               {renderSelect("Tax", "tax_id", lists.taxes)}
               <div className="space-y-2">
-                <Label>Stock</Label>
+                <Label>{t("Stock")}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -1212,7 +1228,7 @@ export default function ProductForm() {
                 />
               </div> */}
               <div className="space-y-2">
-                <Label>Stock Display</Label>
+                <Label>{t("Stock Display")}</Label>
                 <Select
                   value={form.stock_status}
                   onValueChange={(value) =>
@@ -1228,15 +1244,15 @@ export default function ProductForm() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="show">Show actual stock</SelectItem>
-                    <SelectItem value="hide">Hide stock</SelectItem>
-                    <SelectItem value="specific">Show specific stock</SelectItem>
+                    <SelectItem value="show">{t("Show actual stock")}</SelectItem>
+                    <SelectItem value="hide">{t("Hide stock")}</SelectItem>
+                    <SelectItem value="specific">{t("Show specific stock")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {form.stock_status === "specific" && (
                 <div className="space-y-2">
-                  <Label>Specific Stock</Label>
+                  <Label>{t("Specific Stock")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -1256,7 +1272,7 @@ export default function ProductForm() {
                     setForm((current) => ({ ...current, related_stock: value }))
                   }
                 />
-                <Label>Link order to stock availability</Label>
+                <Label>{t("Link order to stock availability")}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Switch
@@ -1268,10 +1284,10 @@ export default function ProductForm() {
                     }))
                   }
                 />
-                <Label>Track a unique serial for every unit</Label>
+                <Label>{t("Track a unique serial for every unit")}</Label>
               </div>
               <div className="space-y-2">
-                <Label>Low Stock Alert Level</Label>
+                <Label>{t("Low Stock Alert Level")}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -1286,7 +1302,7 @@ export default function ProductForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Expiry Alert (Days Before)</Label>
+                <Label>{t("Expiry Alert (Days Before)")}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -1297,11 +1313,11 @@ export default function ProductForm() {
                       alertExpiryDateByDays: e.target.value,
                     }))
                   }
-                  placeholder="None"
+                  placeholder={t("None")}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Visibility</Label>
+                <Label>{t("Visibility")}</Label>
                 <Select
                   value={form.visibility}
                   onValueChange={(val) =>
@@ -1312,18 +1328,18 @@ export default function ProductForm() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All (POS & Online)</SelectItem>
-                    <SelectItem value="pos">POS Only</SelectItem>
-                    <SelectItem value="online">Online Only</SelectItem>
+                    <SelectItem value="all">{t("All (POS & Online)")}</SelectItem>
+                    <SelectItem value="pos">{t("POS Only")}</SelectItem>
+                    <SelectItem value="online">{t("Online Only")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2 sm:col-span-2 md:col-span-3">
-                <Label>Recommended Products</Label>
+                <Label>{t("Recommended Products")}</Label>
                 <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-3">
                   {productSelectError && (
                     <p className="text-sm text-destructive">
-                      Could not load recommended products.
+                      {t("Could not load recommended products.")}
                     </p>
                   )}
                   {recommendedProducts
@@ -1349,18 +1365,18 @@ export default function ProductForm() {
                     ))}
                   {!productSelectError && recommendedProducts.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      No products available.
+                      {t("No products available.")}
                     </p>
                   )}
                 </div>
               </div>
             </div>
             <section className="space-y-3 rounded-xl border p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <Label className="text-base font-semibold">Quantity Price Tiers</Label>
+                  <Label className="text-base font-semibold">{t("Quantity Price Tiers")}</Label>
                   <p className="text-xs text-muted-foreground">
-                    Set the total price for each bundle quantity.
+                    {t("Set the total price for each bundle quantity.")}
                   </p>
                 </div>
                 <Button
@@ -1377,7 +1393,7 @@ export default function ProductForm() {
                     }))
                   }
                 >
-                  Add Tier
+                  {t("Add Tier")}
                 </Button>
               </div>
               {form.price_tiers.map((tier, index) => (
@@ -1386,8 +1402,8 @@ export default function ProductForm() {
                     type="number"
                     min={1}
                     step={1}
-                    aria-label={`Tier ${index + 1} quantity`}
-                    placeholder="Quantity"
+                    aria-label={t("Tier {v1} quantity", { v1: index + 1 })}
+                    placeholder={t("Quantity")}
                     value={tier.quantity}
                     onChange={(event) =>
                       updateProductTier(index, "quantity", event.target.value)
@@ -1397,8 +1413,8 @@ export default function ProductForm() {
                     type="number"
                     min={0}
                     step="0.01"
-                    aria-label={`Tier ${index + 1} total price`}
-                    placeholder="Total price"
+                    aria-label={t("Tier {v1} total price", { v1: index + 1 })}
+                    placeholder={t("Total price")}
                     value={tier.price}
                     onChange={(event) =>
                       updateProductTier(index, "price", event.target.value)
@@ -1435,14 +1451,13 @@ export default function ProductForm() {
               tabIndex={-1}
               className="space-y-4"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <Label className="text-base font-semibold">
-                    Product Variants
+                    {t("Product Variants")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Select one value per attribute (e.g. Color, Size), SKU,
-                    quantity, price, and image.
+                    {t("Select one value per attribute (e.g. Color, Size), SKU, quantity, price, and image.")}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1454,10 +1469,10 @@ export default function ProductForm() {
                       aria-label="Attribute to add"
                       className="w-[190px]"
                     >
-                      <SelectValue placeholder="Select attribute" />
+                      <SelectValue placeholder={t("Select attribute")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={NONE}>Select attribute</SelectItem>
+                      <SelectItem value={NONE}>{t("Select attribute")}</SelectItem>
                       {attributes
                         .filter(
                           (attr) =>
@@ -1476,16 +1491,16 @@ export default function ProductForm() {
                     size="sm"
                     onClick={addAttribute}
                   >
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    Add Selected
+                    <Plus className="me-1.5 h-4 w-4" />
+                    {t("Add Selected")}
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     onClick={() => setAttributeDialogOpen(true)}
                   >
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    Add Attribute
+                    <Plus className="me-1.5 h-4 w-4" />
+                    {t("Add Attribute")}
                   </Button>
                 </div>
               </div>
@@ -1514,13 +1529,13 @@ export default function ProductForm() {
                         key={attrId}
                         className="rounded-xl border bg-card p-4 space-y-3"
                       >
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center justify-between gap-3 flex-wrap">
                           <div>
                             <Label className="font-semibold">
-                              {attribute.name} Options
+                              {attribute.name}{" "}{t("Options")}
                             </Label>
                             <p className="text-xs text-muted-foreground">
-                              Select all values that should create variants.
+                              {t("Select all values that should create variants.")}
                             </p>
                           </div>
                           <Button
@@ -1528,7 +1543,7 @@ export default function ProductForm() {
                             variant="ghost"
                             size="icon"
                             className="text-destructive"
-                            aria-label={`Remove ${attribute.name} attribute`}
+                            aria-label={t("Remove {name}", { name: attribute.name })}
                             onClick={() => removeAttribute(attrId)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1543,7 +1558,7 @@ export default function ProductForm() {
                               [attrId]: event.target.value,
                             }))
                           }
-                          placeholder={`Search ${attribute.name} options...`}
+                          placeholder={t("Search {v1} options...", { v1: attribute.name })}
                         />
 
                         <div className="flex flex-wrap gap-2">
@@ -1599,8 +1614,8 @@ export default function ProductForm() {
                   })}
 
                   <Button type="button" onClick={generateVariants}>
-                    <Sparkles className="mr-1.5 h-4 w-4" />
-                    Generate Variants
+                    <Sparkles className="me-1.5 h-4 w-4" />
+                    {t("Generate Variants")}
                   </Button>
                 </div>
               )}
@@ -1610,16 +1625,16 @@ export default function ProductForm() {
                   key={idx}
                   className="p-4 rounded-xl border bg-muted/15 space-y-4"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="text-sm font-semibold">
-                      Variant #{idx + 1}
+                      {getVariantName(variant, idx)}
                     </span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       className="text-destructive"
-                      aria-label={`Remove variant ${idx + 1}`}
+                      aria-label={t("Remove {name}", { name: getVariantName(variant, idx) })}
                       onClick={() =>
                         setVariants((prev) => prev.filter((_, i) => i !== idx))
                       }
@@ -1653,14 +1668,14 @@ export default function ProductForm() {
                             }
                           >
                             <SelectTrigger
-                              aria-label={`Select ${attr.name} for variant ${idx + 1}`}
+                              aria-label={t("Select {v1}", { v1: attr.name })}
                             >
                               <SelectValue
-                                placeholder={`Select ${attr.name}`}
+                                placeholder={t("Select {v1}", { v1: attr.name })}
                               />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value={NONE}>None</SelectItem>
+                              <SelectItem value={NONE}>{t("None")}</SelectItem>
                               {(attr.values || []).map((val) => (
                                 <SelectItem key={val.id} value={val.id}>
                                   {val.name}
@@ -1675,10 +1690,10 @@ export default function ProductForm() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs">SKU</Label>
+                      <Label className="text-xs">{t("SKU")}</Label>
                       <div className="flex items-center gap-1.5">
                         <Input
-                          aria-label={`Variant ${idx + 1} SKU`}
+                          aria-label={t("Variant {v1} SKU", { v1: idx + 1 })}
                           value={variant.sku}
                           onChange={(e) =>
                             setVariants((prev) =>
@@ -1687,7 +1702,7 @@ export default function ProductForm() {
                               )
                             )
                           }
-                          placeholder="IP15-BLK"
+                          placeholder={t("IP15-BLK")}
                         />
                         <Button
                           type="button"
@@ -1706,8 +1721,8 @@ export default function ProductForm() {
                         </Button>
                       </div>
                       <section className="space-y-3 border-t pt-3">
-                        <div className="flex items-center justify-between">
-                          <Label className="text-sm font-semibold">Variant Quantity Tiers</Label>
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <Label className="text-sm font-semibold">{t("Variant Quantity Tiers")}</Label>
                           <Button
                             type="button"
                             variant="outline"
@@ -1728,7 +1743,7 @@ export default function ProductForm() {
                               )
                             }
                           >
-                            Add Tier
+                            {t("Add Tier")}
                           </Button>
                         </div>
                         {(variant.price_tiers || []).map((tier, tierIdx) => (
@@ -1740,8 +1755,8 @@ export default function ProductForm() {
                               type="number"
                               min={1}
                               step={1}
-                              aria-label={`Variant ${idx + 1} tier ${tierIdx + 1} quantity`}
-                              placeholder="Quantity"
+                              aria-label={t("Variant {v1} tier {v2} quantity", { v1: idx + 1, v2: tierIdx + 1 })}
+                              placeholder={t("Quantity")}
                               value={tier.quantity}
                               onChange={(event) =>
                                 updateVariantTier(
@@ -1756,8 +1771,8 @@ export default function ProductForm() {
                               type="number"
                               min={0}
                               step="0.01"
-                              aria-label={`Variant ${idx + 1} tier ${tierIdx + 1} total price`}
-                              placeholder="Total price"
+                              aria-label={t("Variant {v1} tier {v2} total price", { v1: idx + 1, v2: tierIdx + 1 })}
+                              placeholder={t("Total price")}
                               value={tier.price}
                               onChange={(event) =>
                                 updateVariantTier(
@@ -1795,7 +1810,7 @@ export default function ProductForm() {
                       </section>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Quantity</Label>
+                      <Label className="text-xs">{t("Quantity")}</Label>
                       <Input
                         type="number"
                         min={0}
@@ -1810,7 +1825,7 @@ export default function ProductForm() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Price</Label>
+                      <Label className="text-xs">{t("Price")}</Label>
                       <Input
                         type="number"
                         step="0.01"
@@ -1826,7 +1841,7 @@ export default function ProductForm() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">Variant Image</Label>
+                      <Label className="text-xs">{t("Variant Image")}</Label>
                       <div className="flex items-center gap-2">
                         <label className="flex flex-1 items-center justify-center gap-2 h-9 px-3 rounded-md border bg-background text-xs cursor-pointer hover:bg-accent">
                           {variant.uploading ? (
@@ -1836,16 +1851,16 @@ export default function ProductForm() {
                           )}
                           <span className="truncate">
                             {variant.uploading
-                              ? "Uploading..."
+                              ? t("Uploading...")
                               : variant.imagePreview
-                                ? "Change Image"
-                                : "Choose File"}
+                                ? t("Change Image")
+                                : t("Choose File")}
                           </span>
                           <input
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            aria-label={`Variant ${idx + 1} image`}
+                            aria-label={t("Variant {v1} image", { v1: idx + 1 })}
                             onChange={(e) =>
                               handleVariantImageChange(
                                 idx,
@@ -1857,7 +1872,7 @@ export default function ProductForm() {
                         {variant.imagePreview && (
                           <img
                             src={variant.imagePreview}
-                            alt={`Variant ${idx + 1}`}
+                            alt={t("Variant {v1}", { v1: idx + 1 })}
                             className="h-9 w-9 rounded-md object-cover border shrink-0"
                           />
                         )}
@@ -1880,7 +1895,7 @@ export default function ProductForm() {
             >
               <div className="space-y-2">
                 <Label>
-                  Main Image {!id && <span className="text-destructive">*</span>}
+                  {t("Main Image")}{" "}{!id && <span className="text-destructive">*</span>}
                 </Label>
                 <Input
                   type="file"
@@ -1896,14 +1911,14 @@ export default function ProductForm() {
                 {mainImagePreview && (
                   <img
                     src={mainImagePreview}
-                    alt="Preview"
+                    alt={t("Preview")}
                     className="h-24 w-24 rounded-lg object-cover border mt-2"
                   />
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label>Gallery Images (up to 10)</Label>
+                <Label>{t("Gallery Images (up to 10)")}</Label>
                 <Input
                   type="file"
                   accept="image/*"
@@ -1918,14 +1933,14 @@ export default function ProductForm() {
                       <div key={`old-${idx}`} className="relative group">
                         <img
                           src={url}
-                          alt={`Existing Gallery ${idx + 1}`}
+                          alt={t("Existing Gallery {v1}", { v1: idx + 1 })}
                           className="h-20 w-20 rounded-lg object-cover border"
                         />
                         <button
                           type="button"
                           onClick={() => handleRemoveExistingGallery(idx)}
-                          className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow"
-                          title="Remove image"
+                          className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow"
+                          title={t("Remove image")}
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -1936,14 +1951,14 @@ export default function ProductForm() {
                       <div key={`new-${idx}`} className="relative group">
                         <img
                           src={item.preview}
-                          alt={item.file?.name || `Gallery ${idx + 1}`}
+                          alt={item.file?.name || t("Gallery {v1}", { v1: idx + 1 })}
                           className="h-20 w-20 rounded-lg object-cover border"
                         />
                         <button
                           type="button"
                           onClick={() => handleRemoveGalleryItem(idx)}
-                          className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow"
-                          title="Remove image"
+                          className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow"
+                          title={t("Remove image")}
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -1968,13 +1983,16 @@ export default function ProductForm() {
                 <ProductBranchPrices
                   productId={id}
                   mainPrice={form.price}
-                  variants={variants}
+                  variants={variants.map((variant, idx) => ({
+                    ...variant,
+                    name: getVariantName(variant, idx),
+                  }))}
                   branchQuantity={rawProduct?.branchQuantity || []}
                   warehouseStock={rawProduct?.warehouseStock || []}
                 />
               ) : (
                 <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                  Save the product first to configure branch price overrides and view location stock.
+                  {t("Save the product first to configure branch price overrides and view location stock.")}
                 </p>
               )}
             </div>
@@ -1988,7 +2006,7 @@ export default function ProductForm() {
               disabled={activeTabIndex === 0}
               onClick={goToPreviousTab}
             >
-              Previous
+              {t("Previous")}
             </Button>
 
             <div className="flex flex-wrap justify-end gap-3">
@@ -1997,20 +2015,20 @@ export default function ProductForm() {
               variant="outline"
               onClick={() => navigate("/products")}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             {activeTabIndex < TABS.length - 1 && (
               <Button type="button" onClick={goToNextTab}>
-                Next: {TABS[activeTabIndex + 1].label}
+                {t("Next:")}{" "}{t(TABS[activeTabIndex + 1].label)}
               </Button>
             )}
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save Product
+              {t("Save Product")}
             </Button>
             </div>
           </div>
@@ -2023,16 +2041,16 @@ export default function ProductForm() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <form onSubmit={handleAttributeSubmit} className="space-y-6">
             <DialogHeader>
-              <DialogTitle>Add Attribute</DialogTitle>
+              <DialogTitle>{t("Add Attribute")}</DialogTitle>
               <DialogDescription>
-                Create an attribute and its selectable values.
+                {t("Create an attribute and its selectable values.")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>
-                  Attribute Name (Arabic)
+                  {t("Attribute Name (Arabic)")}
                   <span className="text-destructive"> *</span>
                 </Label>
                 <Input
@@ -2045,20 +2063,20 @@ export default function ProductForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Attribute Name (English)</Label>
+                <Label>{t("Attribute Name (English)")}</Label>
                 <Input
                   value={attributeNameEn}
                   onChange={(event) =>
                     setAttributeNameEn(event.target.value)
                   }
-                  placeholder="Color"
+                  placeholder={t("Color")}
                 />
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-base font-semibold">Values</Label>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <Label className="text-base font-semibold">{t("Values")}</Label>
                 <Button
                   type="button"
                   variant="outline"
@@ -2070,8 +2088,8 @@ export default function ProductForm() {
                     ])
                   }
                 >
-                  <Plus className="mr-1.5 h-4 w-4" />
-                  Add Value
+                  <Plus className="me-1.5 h-4 w-4" />
+                  {t("Add Value")}
                 </Button>
               </div>
 
@@ -2091,7 +2109,7 @@ export default function ProductForm() {
                         )
                       )
                     }
-                    placeholder="Value (Arabic)"
+                    placeholder={t("Value (Arabic)")}
                   />
                   <Input
                     value={value.en}
@@ -2104,14 +2122,14 @@ export default function ProductForm() {
                         )
                       )
                     }
-                    placeholder="Value (English)"
+                    placeholder={t("Value (English)")}
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     className="text-destructive"
-                    aria-label={`Remove value ${index + 1}`}
+                    aria-label={t("Remove value {number}", { number: index + 1 })}
                     onClick={() =>
                       setAttributeValues((current) =>
                         current.filter((_, itemIndex) => itemIndex !== index)
@@ -2130,15 +2148,15 @@ export default function ProductForm() {
                 variant="outline"
                 onClick={() => handleAttributeDialogOpenChange(false)}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" disabled={attributeMutation.isPending}>
                 {attributeMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                 ) : (
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="me-2 h-4 w-4" />
                 )}
-                Save Attribute
+                {t("Save Attribute")}
               </Button>
             </DialogFooter>
           </form>

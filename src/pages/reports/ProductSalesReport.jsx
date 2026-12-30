@@ -69,7 +69,7 @@ function ProductVariants({ product, reportParams, language }) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm">
-            <thead className="text-left text-muted-foreground">
+            <thead className="text-start text-muted-foreground">
               <tr>
                 <th className="px-3 py-2">{t("Variants")}</th>
                 <th className="px-3 py-2">{t("Quantity")}</th>

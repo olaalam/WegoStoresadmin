@@ -53,7 +53,7 @@ export default function Stocking() {
         accessorKey: "createdAt",
         header: "Date",
         cell: ({ row }) =>
-          new Date(row.original.createdAt).toLocaleString("en-GB", {
+          new Date(row.original.createdAt).toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
             dateStyle: "medium",
             timeStyle: "short",
           }),
@@ -105,7 +105,7 @@ export default function Stocking() {
         <option value="">{t("All")}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>

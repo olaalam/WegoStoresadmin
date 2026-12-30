@@ -447,7 +447,7 @@ export default function OrderDetail() {
                       ].map((h) => (
                         <th
                           key={h}
-                          className="whitespace-nowrap px-3.5 py-2.5 text-left text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
+                          className="whitespace-nowrap px-3.5 py-2.5 text-start text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
                         >
                           {h === "#" ? h : t(h)}
                         </th>
@@ -531,28 +531,28 @@ export default function OrderDetail() {
           {/* Payment Summary */}
           <PanelCard title="Payment Summary" icon={CreditCard}>
             <div className="space-y-2.5 text-sm">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                 <span className="text-muted-foreground">{t("Subtotal")}</span>
                 <span className="font-medium text-foreground">
                   {formatAmount(order.price)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                 <span className="text-muted-foreground">{t("Tax")}</span>
                 <span className="font-medium text-foreground">
                   {formatAmount(taxAmount)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                 <span className="text-muted-foreground">{t("Shipping / Delivery")}</span>
                 <span className="font-medium text-foreground">
                   {formatAmount(shippingAmount)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                 <span className="font-medium text-zinc-600 dark:text-zinc-300">
                   {t("Discount Amount")}
                 </span>
@@ -563,7 +563,7 @@ export default function OrderDetail() {
                 </span>
               </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
+              <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3 flex-wrap gap-2">
                 <span className="text-sm font-bold text-foreground">
                   {t("Total Amount")}
                 </span>
@@ -583,7 +583,7 @@ export default function OrderDetail() {
               ]
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between text-xs">
+                  <div key={label} className="flex items-center justify-between text-xs flex-wrap gap-2">
                     <span className="text-muted-foreground">{t(label)}</span>
                     <span className="font-medium text-foreground">{value}</span>
                   </div>
@@ -619,7 +619,7 @@ export default function OrderDetail() {
               </div>
 
               {customerPhone && (
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <Phone className="h-3.5 w-3.5 shrink-0 text-zinc-600 dark:text-zinc-400" />
                     <span className="text-muted-foreground">{t("Contact")}:</span>
@@ -643,7 +643,7 @@ export default function OrderDetail() {
                 <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <span className="text-muted-foreground">{t("Email")}:</span>
                 <span className="break-all font-medium text-foreground">
-                  {customerEmail || "Not Specified"}
+                  {customerEmail || t("Not Specified")}
                 </span>
               </div>
 
@@ -651,7 +651,7 @@ export default function OrderDetail() {
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <span className="text-muted-foreground">{t("Address")}:</span>
                 <span className="font-medium text-foreground">
-                  {fullAddress || "Not Specified"}
+                  {fullAddress || t("Not Specified")}
                 </span>
               </div>
 
@@ -681,7 +681,7 @@ export default function OrderDetail() {
                     aria-pressed={isSelected}
                     disabled={updateStatusMutation.isPending}
                     onClick={() => handleStatusSelect(value)}
-                    className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-start text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
                       isSelected
                         ? STATUS_STYLES[value]?.activeBtn ||
                           "border-primary bg-primary/10 text-primary"
@@ -761,7 +761,7 @@ export default function OrderDetail() {
                   }
                 >
                   {updateStatusMutation.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   )}
                   {t("Confirm")}
                 </Button>

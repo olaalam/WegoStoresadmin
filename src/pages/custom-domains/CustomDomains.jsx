@@ -129,24 +129,24 @@ export default function CustomDomains() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Globe2 className="h-5 w-5 text-primary" />
-            <CardTitle className="text-2xl">Custom Domain</CardTitle>
+            <CardTitle className="text-2xl">{t("Custom Domain")}</CardTitle>
           </div>
           <CardDescription>
-            Connect your own domain to your store and configure DNS and SSL.
+            {t("Connect your own domain to your store and configure DNS and SSL.")}
           </CardDescription>
         </CardHeader>
       </Card>
 
       <Card className="rounded-2xl border-border/70">
         <CardHeader>
-          <CardTitle className="text-lg">Server DNS Information</CardTitle>
+          <CardTitle className="text-lg">{t("Server DNS Information")}</CardTitle>
           <CardDescription>
-            Add the following records at your domain provider before verifying DNS.
+            {t("Add the following records at your domain provider before verifying DNS.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {serverInfoLoading ? (
-            <p className="text-sm text-muted-foreground">Loading DNS information...</p>
+            <p className="text-sm text-muted-foreground">{t("Loading DNS information...")}</p>
           ) : serverInfoError ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p role="alert" className="text-sm text-destructive">
@@ -155,7 +155,7 @@ export default function CustomDomains() {
                 })}
               </p>
               <Button variant="outline" size="sm" onClick={() => refetchServerInfo()}>
-                Try again
+                {t("Try again")}
               </Button>
             </div>
           ) : (
@@ -185,7 +185,7 @@ export default function CustomDomains() {
                 <div className="overflow-x-auto rounded-lg border">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                      <tr className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                         <th className="px-3 py-2">{t("Type")}</th>
                         <th className="px-3 py-2">{t("Host")}</th>
                         <th className="px-3 py-2">{t("Value")}</th>
@@ -199,7 +199,7 @@ export default function CustomDomains() {
                           <td className="px-3 py-2 font-mono text-xs">{record.host}</td>
                           <td className="px-3 py-2 font-mono text-xs">{record.value}</td>
                           <td className="px-3 py-2 text-xs text-muted-foreground">
-                            {record.description}
+                            {t(record.description)}
                           </td>
                         </tr>
                       ))}
@@ -235,7 +235,7 @@ export default function CustomDomains() {
               })}
             </p>
             <Button variant="outline" size="sm" onClick={() => refetchDomains()}>
-              Try again
+              {t("Try again")}
             </Button>
           </CardContent>
         </Card>
@@ -246,7 +246,7 @@ export default function CustomDomains() {
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <CardTitle className="text-lg">Your Domain</CardTitle>
+                    <CardTitle className="text-lg">{t("Your Domain")}</CardTitle>
                     <CardDescription className="mt-1 break-all text-base font-semibold text-foreground">
                       {domain.custom_domain}
                     </CardDescription>
@@ -310,9 +310,9 @@ export default function CustomDomains() {
                     }
                   >
                     {verifyMutation.isPending ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                      <CheckCircle2 className="me-2 h-4 w-4" />
                     )}
                     {t("Verify DNS")}
                   </Button>
@@ -328,9 +328,9 @@ export default function CustomDomains() {
                     }
                   >
                     {sslMutation.isPending ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <ShieldCheck className="mr-2 h-4 w-4" />
+                      <ShieldCheck className="me-2 h-4 w-4" />
                     )}
                     {t("Install SSL")}
                   </Button>
@@ -339,7 +339,7 @@ export default function CustomDomains() {
                       variant="destructive"
                       onClick={() => setDeleteOpen(true)}
                     >
-                      <Trash2 className="mr-2 h-4 w-4" />
+                      <Trash2 className="me-2 h-4 w-4" />
                       {t("Remove domain")}
                     </Button>
                   )}
@@ -351,15 +351,15 @@ export default function CustomDomains() {
           {!hasAssignedDomain && (
             <Card className="rounded-2xl border-border/70">
               <CardHeader>
-                <CardTitle className="text-lg">Connect a Custom Domain</CardTitle>
+                <CardTitle className="text-lg">{t("Connect a Custom Domain")}</CardTitle>
                 <CardDescription>
-                  Enter the domain you own. Domains under wegostores.com are not supported.
+                  {t("Enter the domain you own. Domains under wegostores.com are not supported.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleAssign} className="flex flex-col gap-3 sm:flex-row sm:items-end">
                   <div className="flex-1 space-y-2">
-                    <Label htmlFor="custom-domain">Domain name</Label>
+                    <Label htmlFor="custom-domain">{t("Domain name")}</Label>
                     <Input
                       id="custom-domain"
                       placeholder="myshop.com"
@@ -371,9 +371,9 @@ export default function CustomDomains() {
                   </div>
                   <Button type="submit" disabled={assignMutation.isPending}>
                     {assignMutation.isPending && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     )}
-                    Connect domain
+                    {t("Connect domain")}
                   </Button>
                 </form>
               </CardContent>

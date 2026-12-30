@@ -1,11 +1,14 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  Boxes,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Package,
   PackageOpen,
+  PackageX,
   Search,
   Store,
   Warehouse,
@@ -74,7 +77,7 @@ function StockCell({ item, isBranch }) {
   const share = stock > 0 ? Math.min(100, (showed / stock) * 100) : 0;
 
   return (
-    <div className="min-w-[140px] space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <span
         className={cn(
           "inline-block rounded-lg px-2.5 py-0.5 text-sm font-bold tabular-nums",
@@ -89,7 +92,7 @@ function StockCell({ item, isBranch }) {
             <div className="bg-emerald-500" style={{ width: `${share}%` }} />
             {stock > 0 && <div className="flex-1 bg-amber-400" />}
           </div>
-          <div className="flex justify-between text-xs tabular-nums">
+          <div className="flex justify-between text-xs tabular-nums flex-wrap gap-2">
             <span className="text-emerald-600">
               {t("Showed")} {showed}
             </span>
@@ -118,98 +121,159 @@ function Variations({ product, isBranch }) {
   }
 
   return (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {variations.map((variation) => (
-        <div
-          key={variation.productValueId}
-          className="space-y-3 rounded-xl border bg-card p-4"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex flex-wrap gap-1">
-              {(variation.attributes ?? []).map((attribute) => (
-                <span
-                  key={attribute.id}
-                  className="rounded-md border px-2 py-0.5 text-xs font-medium"
-                >
-                  {label(attribute)}: {label(attribute.value)}
-                </span>
-              ))}
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
+      {variations.map((variation) => {
+        const attributes = variation.attributes ?? [];
+        const title = attributes
+          .map((attribute) => label(attribute.value))
+          .filter(Boolean)
+          .join(" / ");
+
+        return (
+          <article
+            key={variation.productValueId}
+            className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-xs"
+          >
+            <div className="space-y-1">
+              <h4 className="break-words text-sm font-bold">
+                {title || variation.sku || "-"}
+              </h4>
+              {variation.sku && (
+                <p className="font-mono text-xs text-muted-foreground" dir="ltr">
+                  {variation.sku}
+                </p>
+              )}
             </div>
-            <span className="font-mono text-xs text-muted-foreground" dir="ltr">
-              {variation.sku}
-            </span>
-          </div>
 
-          <StockCell item={variation} isBranch={isBranch} />
-
-          <dl className="grid grid-cols-3 gap-2 border-t pt-3 text-xs">
-            {[["price", "Price"], ...COST_KEYS].map(([key, title]) => (
-              <div key={key}>
-                <dt className="text-muted-foreground">{t(title)}</dt>
-                <dd className="text-sm font-semibold tabular-nums">
-                  {formatMoney(variation[key])}
-                </dd>
+            {attributes.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {attributes.map((attribute) => (
+                  <span
+                    key={attribute.id}
+                    className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground"
+                  >
+                    {label(attribute)}: {label(attribute.value)}
+                  </span>
+                ))}
               </div>
-            ))}
-          </dl>
+            )}
 
-          {product.hasSerial && <Serials serials={variation.serials} />}
-        </div>
-      ))}
+            <StockCell item={variation} isBranch={isBranch} />
+
+            <dl className="mt-auto grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-3 text-xs">
+              {[["price", "Price"], ...COST_KEYS].map(([key, heading]) => (
+                <div key={key} className="min-w-0">
+                  <dt className="text-muted-foreground">{t(heading)}</dt>
+                  <dd className="truncate text-sm font-semibold tabular-nums">
+                    {formatMoney(variation[key])}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {product.hasSerial && <Serials serials={variation.serials} />}
+          </article>
+        );
+      })}
     </div>
   );
 }
 
-function ProductRows({ product, isBranch, isOpen, onToggle }) {
+// One column layout shared by the list header and every product row
+const ROW_GRID =
+  "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_9rem] md:items-center md:gap-4";
+
+function ProductRow({ product, isBranch, isOpen, onToggle }) {
   const { t } = useI18n();
   const count = product.productValues?.length ?? 0;
   const canExpand = count > 0 || product.hasSerial;
+  const codes = [product.code, product.scanCode].filter(Boolean).join(" · ");
 
   return (
-    <Fragment>
-      <tr className="border-t transition-colors hover:bg-muted/40">
-        <td className="px-4 py-3">
-          <p className="font-semibold">{product.name}</p>
-          <p className="font-mono text-xs text-muted-foreground" dir="ltr">
-            {[product.code, product.scanCode].filter(Boolean).join(" · ")}
-          </p>
-        </td>
-        <td className="px-4 py-3">
+    <li
+      className={cn(
+        "overflow-hidden rounded-2xl border bg-card shadow-xs transition-shadow hover:shadow-md",
+        isOpen && "shadow-md"
+      )}
+    >
+      <div className={cn("flex flex-col gap-3 p-4", ROW_GRID)}>
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-sm font-bold uppercase"
+          >
+            {String(product.name ?? "?").trim().charAt(0)}
+          </span>
+          <div className="min-w-0">
+            <p className="break-words font-semibold">{product.name}</p>
+            {codes && (
+              <p className="truncate font-mono text-xs text-muted-foreground" dir="ltr">
+                {codes}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <p className="mb-1 text-xs text-muted-foreground md:sr-only">{t("Stock")}</p>
           <StockCell item={product} isBranch={isBranch} />
-        </td>
-        {COST_KEYS.map(([key]) => (
-          <td key={key} className="px-4 py-3 font-medium tabular-nums">
-            {formatMoney(product[key])}
-          </td>
-        ))}
-        <td className="px-4 py-3 text-end">
+        </div>
+
+        <dl className="grid grid-cols-2 gap-3 md:contents">
+          {COST_KEYS.map(([key, heading]) => (
+            <div key={key} className="min-w-0">
+              <dt className="text-xs text-muted-foreground md:sr-only">{t(heading)}</dt>
+              <dd className="truncate font-semibold tabular-nums">
+                {formatMoney(product[key])}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="md:justify-self-end">
           {canExpand && (
             <Button
-              variant="ghost"
+              type="button"
+              variant={isOpen ? "default" : "outline"}
               size="sm"
               aria-expanded={isOpen}
               onClick={onToggle}
-              className="gap-1.5 rounded-lg text-muted-foreground"
+              className="w-full gap-1.5 rounded-xl md:w-auto"
             >
               {count > 0 ? `${count} ${t("Variations")}` : t("Serials")}
               <ChevronDown
-                className={cn(
-                  "h-4 w-4 transition-transform",
-                  isOpen && "rotate-180"
-                )}
+                className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")}
               />
             </Button>
           )}
-        </td>
-      </tr>
+        </div>
+      </div>
+
       {isOpen && (
-        <tr className="bg-muted/30">
-          <td colSpan={5} className="p-4">
-            <Variations product={product} isBranch={isBranch} />
-          </td>
-        </tr>
+        <div className="border-t bg-muted/30 p-3 sm:p-4">
+          <Variations product={product} isBranch={isBranch} />
+        </div>
       )}
-    </Fragment>
+    </li>
+  );
+}
+
+function SummaryCard({ title, value, Icon, danger }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-xs">
+      <span
+        className={cn(
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+          danger ? "bg-red-500/10 text-red-600" : "bg-muted text-foreground"
+        )}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs text-muted-foreground">{title}</p>
+        <p className="text-2xl font-bold tabular-nums">{value}</p>
+      </div>
+    </div>
   );
 }
 
@@ -305,10 +369,13 @@ export default function LocationStock({ type: propType }) {
 
   const HeaderIcon = isBranch ? Store : Warehouse;
 
+  const pageUnits = items.reduce((sum, item) => sum + Number(item.stock ?? 0), 0);
+  const pageOutOfStock = items.filter((item) => Number(item.stock ?? 0) <= 0).length;
+
   return (
-    <div className="space-y-4">
-      <header className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
           <Button
             variant="outline"
             size="icon"
@@ -319,189 +386,193 @@ export default function LocationStock({ type: propType }) {
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           </Button>
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-zinc-950 to-zinc-700 text-white shadow-sm">
             <HeaderIcon className="h-5 w-5" />
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-bold">
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-bold">
               {locationName || t("Stock")}
             </h1>
-            <p className="text-sm text-muted-foreground">
-              {total} {t("Products")}
-            </p>
-          </div>
-
-          {!isLockedLocation && (
-            <div className="inline-flex rounded-xl border bg-muted/40 p-1">
-              {LOCATION_TYPES.map(({ value, label, Icon }) => (
-                <Button
-                  key={value}
-                  type="button"
-                  size="sm"
-                  variant={activeType === value ? "default" : "ghost"}
-                  aria-pressed={activeType === value}
-                  className="gap-1.5 rounded-lg"
-                  // The route fixes the type when it names one
-                  disabled={Boolean(propType || paramType)}
-                  onClick={() => changeType(value)}
-                >
-                  <Icon className="h-4 w-4" />
-                  {t(label)}
-                </Button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {!isLockedLocation && (
-            <Select
-              value={activeId}
-              onValueChange={(nextId) => {
-                setSelectedId(nextId);
-                goToPage(0);
-              }}
-              disabled={locationOptions.length === 0}
-            >
-              <SelectTrigger className="bg-background sm:w-64">
-                <SelectValue placeholder={t("Select location")} />
-              </SelectTrigger>
-              <SelectContent>
-                {locationOptions.map((opt) => (
-                  <SelectItem key={opt.id} value={String(opt.id)}>
-                    {(isRTL && opt.nameAr) || opt.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("Search by name, code or scan code")}
-              className="ps-9"
-            />
+            <p className="text-sm text-muted-foreground">{t("Location stock")}</p>
           </div>
         </div>
+
+        {!isLockedLocation && (
+          <div className="grid grid-cols-2 rounded-2xl border bg-muted/50 p-1 sm:inline-grid">
+            {LOCATION_TYPES.map(({ value, label, Icon }) => (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant={activeType === value ? "default" : "ghost"}
+                aria-pressed={activeType === value}
+                className="gap-1.5 rounded-xl"
+                // The route fixes the type when it names one
+                disabled={Boolean(propType || paramType)}
+                onClick={() => changeType(value)}
+              >
+                <Icon className="h-4 w-4" />
+                {t(label)}
+              </Button>
+            ))}
+          </div>
+        )}
       </header>
 
-      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-start text-sm">
-            <thead className="bg-muted/60 text-xs uppercase text-muted-foreground">
-              <tr>
-                {["Product", "Stock", "Average Cost", "Last Cost", ""].map(
-                  (title) => (
-                    <th
-                      key={title || "actions"}
-                      className="px-4 py-3 text-start font-semibold"
-                    >
-                      {title && t(title)}
-                    </th>
-                  )
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading &&
-                [1, 2, 3, 4].map((row) => (
-                  <tr key={row} className="border-t">
-                    <td colSpan={5} className="px-4 py-4">
-                      <div className="h-8 animate-pulse rounded-lg bg-muted" />
-                    </td>
-                  </tr>
-                ))}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <SummaryCard title={t("Products")} value={total} Icon={Package} />
+        <SummaryCard title={t("Units on this page")} value={pageUnits} Icon={Boxes} />
+        <SummaryCard
+          title={t("Out of stock on this page")}
+          value={pageOutOfStock}
+          Icon={PackageX}
+          danger={pageOutOfStock > 0}
+        />
+      </div>
 
-              {!isLoading &&
-                items.map((product) => (
-                  <ProductRows
-                    key={product.productId}
-                    product={product}
-                    isBranch={isBranch}
-                    isOpen={openRow === product.productId}
-                    onToggle={() =>
-                      setOpenRow((current) =>
-                        current === product.productId ? "" : product.productId
-                      )
-                    }
-                  />
-                ))}
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3 shadow-xs sm:flex-row">
+        {!isLockedLocation && (
+          <Select
+            value={activeId}
+            onValueChange={(nextId) => {
+              setSelectedId(nextId);
+              goToPage(0);
+            }}
+            disabled={locationOptions.length === 0}
+          >
+            <SelectTrigger
+              aria-label={t("Select location")}
+              className="w-full bg-background sm:w-64"
+            >
+              <SelectValue placeholder={t("Select location")} />
+            </SelectTrigger>
+            <SelectContent>
+              {locationOptions.map((opt) => (
+                <SelectItem key={opt.id} value={String(opt.id)}>
+                  {(isRTL && opt.nameAr) || opt.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        <div className="relative flex-1">
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t("Search by name, code or scan code")}
+            aria-label={t("Search by name, code or scan code")}
+            className="ps-9"
+          />
+        </div>
+      </div>
 
-              {!isLoading && !items.length && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-14 text-center">
-                    <PackageOpen className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
-                    <p
-                      role={isError ? "alert" : undefined}
-                      className={cn(
-                        "text-sm text-muted-foreground",
-                        isError && "text-destructive"
-                      )}
-                    >
-                      {isError
-                        ? t("Could not load the stock.")
-                        : !activeId
-                          ? t("Select location")
-                          : search
-                            ? t("No products match your search.")
-                            : t("No stock here yet.")}
-                    </p>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      <section className="space-y-2">
+        <div
+          aria-hidden="true"
+          className={cn(
+            "hidden px-4 text-xs font-semibold uppercase text-muted-foreground",
+            ROW_GRID
+          )}
+        >
+          <span>{t("Product")}</span>
+          <span>{t("Stock")}</span>
+          <span>{t("Average Cost")}</span>
+          <span>{t("Last Cost")}</span>
+          <span />
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
-          <label className="flex items-center gap-2">
-            {t("Rows per page")}
-            <select
-              value={pagination.pageSize}
-              onChange={(e) => {
-                const pageSize = Number(e.target.value);
-                localStorage.setItem("tablePageSize", String(pageSize));
-                setPagination({ pageIndex: 0, pageSize });
-                setOpenRow("");
-              }}
-              className="rounded-md border bg-background px-2 py-1 text-foreground"
+        {isLoading &&
+          [1, 2, 3, 4].map((row) => (
+            <div key={row} className="h-20 animate-pulse rounded-2xl bg-muted" />
+          ))}
+
+        {!isLoading && items.length > 0 && (
+          <ul className="space-y-2">
+            {items.map((product) => (
+              <ProductRow
+                key={product.productId}
+                product={product}
+                isBranch={isBranch}
+                isOpen={openRow === product.productId}
+                onToggle={() =>
+                  setOpenRow((current) =>
+                    current === product.productId ? "" : product.productId
+                  )
+                }
+              />
+            ))}
+          </ul>
+        )}
+
+        {!isLoading && !items.length && (
+          <div className="rounded-2xl border border-dashed bg-card px-4 py-14 text-center">
+            <PackageOpen className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
+            <p
+              role={isError ? "alert" : undefined}
+              className={cn(
+                "text-sm text-muted-foreground",
+                isError && "text-destructive"
+              )}
             >
-              {[...new Set([...PAGE_SIZES, pagination.pageSize])]
-                .sort((a, b) => a - b)
-                .map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t("Previous")}
-              disabled={pagination.pageIndex === 0}
-              onClick={() => goToPage(pagination.pageIndex - 1)}
-            >
-              <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
-            </Button>
-            <span className="tabular-nums">
-              {pagination.pageIndex + 1} / {pageCount}
-            </span>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t("Next")}
-              disabled={pagination.pageIndex + 1 >= pageCount}
-              onClick={() => goToPage(pagination.pageIndex + 1)}
-            >
-              <ChevronRight className="h-4 w-4 rtl:rotate-180" />
-            </Button>
+              {isError
+                ? t("Could not load the stock.")
+                : !activeId
+                  ? t("Select location")
+                  : search
+                    ? t("No products match your search.")
+                    : t("No stock here yet.")}
+            </p>
           </div>
-        </footer>
+        )}
       </section>
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 shadow-xs text-sm text-muted-foreground">
+        <label className="flex items-center gap-2">
+          {t("Rows per page")}
+          <select
+            value={pagination.pageSize}
+            onChange={(e) => {
+              const pageSize = Number(e.target.value);
+              localStorage.setItem("tablePageSize", String(pageSize));
+              setPagination({ pageIndex: 0, pageSize });
+              setOpenRow("");
+            }}
+            className="rounded-md border bg-background px-2 py-1 text-foreground"
+          >
+            {[...new Set([...PAGE_SIZES, pagination.pageSize])]
+              .sort((a, b) => a - b)
+              .map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+          </select>
+        </label>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t("Previous")}
+            disabled={pagination.pageIndex === 0}
+            onClick={() => goToPage(pagination.pageIndex - 1)}
+          >
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+          </Button>
+          <span className="tabular-nums">
+            {pagination.pageIndex + 1} / {pageCount}
+          </span>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t("Next")}
+            disabled={pagination.pageIndex + 1 >= pageCount}
+            onClick={() => goToPage(pagination.pageIndex + 1)}
+          >
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+          </Button>
+        </div>
+      </footer>
     </div>
   );
 }

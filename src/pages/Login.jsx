@@ -241,15 +241,15 @@ export default function Login() {
     >
       {/* Left Brand Showcase */}
       <div className="login-hero relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-800 to-zinc-700 p-12 text-white lg:flex">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-zinc-300/10 blur-3xl" />
+        <div className="pointer-events-none absolute -start-24 -top-24 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -end-24 h-96 w-96 rounded-full bg-zinc-300/10 blur-3xl" />
 
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-zinc-600/70 to-zinc-900/80 shadow-lg shadow-black/30 backdrop-blur-sm">
             <Store className="h-6 w-6 text-white" />
           </div>
           <div>
-            <span className="text-xl font-bold tracking-tight">WegoStores</span>
+            <span className="text-xl font-bold tracking-tight">{t("WegoStores")}</span>
             <span className="block text-xs text-slate-400">
               {t("Store Admin Panel")}
             </span>
@@ -259,7 +259,7 @@ export default function Login() {
         <div className="relative z-10 space-y-6 max-w-md">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-zinc-100">
             <Sparkles className="h-3.5 w-3.5" />
-            SubAdmin Portal
+            {t("SubAdmin Portal")}
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight leading-tight">
             {t("Manage your online store with speed and precision.")}
@@ -285,11 +285,11 @@ export default function Login() {
           <button
             type="button"
             onClick={() => setLanguage(language === "en" ? "ar" : "en")}
-            className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="absolute top-4 end-4 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
             aria-label={t("Switch language")}
           >
             <Languages className="h-3.5 w-3.5" />
-            {language === "en" ? "العربية" : "English"}
+            {language === "en" ? "العربية" : t("English")}
           </button>
           <div className="space-y-2 text-center lg:text-start">
             <div className="lg:hidden mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
@@ -328,7 +328,7 @@ export default function Login() {
                   <Input
                     id="identifier"
                     type="text"
-                    placeholder="admin@store.com or +2010..."
+                    placeholder={t("admin@store.com or +2010...")}
                     className={`h-11 ${isRTL ? "pr-10" : "pl-10"} rounded-xl bg-background`}
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -338,7 +338,7 @@ export default function Login() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <Label htmlFor="password" className="text-sm font-medium">
                     {t("Password")}
                   </Label>
@@ -357,7 +357,7 @@ export default function Login() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
+                    placeholder={t("Enter your password")}
                     className={`h-11 ${isRTL ? "pr-10 pl-11" : "pl-10 pr-11"} rounded-xl bg-background`}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -385,16 +385,16 @@ export default function Login() {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     {t("Signing in...")}
                   </>
                 ) : (
                   <>
                     {t("Sign In")}
                     {isRTL ? (
-                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      <ArrowLeft className="me-2 h-4 w-4" />
                     ) : (
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                      <ArrowRight className="ms-2 h-4 w-4" />
                     )}
                   </>
                 )}
@@ -415,7 +415,7 @@ export default function Login() {
                   <Input
                     id="reset-email"
                     type="email"
-                    placeholder="admin@example.com"
+                    placeholder={t("admin@example.com")}
                     className={`h-11 ${isRTL ? "pr-10" : "pl-10"} rounded-xl bg-background`}
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
@@ -431,7 +431,7 @@ export default function Login() {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     {t("Sending code...")}
                   </>
                 ) : (
@@ -479,7 +479,7 @@ export default function Login() {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     {t("Verifying...")}
                   </>
                 ) : (
@@ -487,7 +487,7 @@ export default function Login() {
                 )}
               </Button>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={isLoading}
@@ -520,7 +520,7 @@ export default function Login() {
                   <Input
                     id="new-password"
                     type={showNewPassword ? "text" : "password"}
-                    placeholder="Enter new password"
+                    placeholder={t("Enter new password")}
                     className={`h-11 ${isRTL ? "pr-10 pl-11" : "pl-10 pr-11"} rounded-xl bg-background`}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -552,7 +552,7 @@ export default function Login() {
                   <Input
                     id="confirm-password"
                     type={showNewPassword ? "text" : "password"}
-                    placeholder="Confirm new password"
+                    placeholder={t("Confirm new password")}
                     className={`h-11 ${isRTL ? "pr-10" : "pl-10"} rounded-xl bg-background`}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -569,7 +569,7 @@ export default function Login() {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     {t("Resetting password...")}
                   </>
                 ) : (

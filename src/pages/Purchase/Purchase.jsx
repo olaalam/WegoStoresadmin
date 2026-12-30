@@ -179,7 +179,7 @@ export default function Purchases() {
                 filters.paymentType === key && "border-foreground"
               )}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-600 text-white">
                   <Icon className="h-5 w-5" />
                 </span>
@@ -243,13 +243,13 @@ export default function Purchases() {
             <DialogTitle>{t("Financial Summary")}</DialogTitle>
           </DialogHeader>
           {(payments?.payments ?? []).map((p, i) => (
-            <div key={i} className="flex justify-between rounded-xl bg-emerald-500/10 p-3 text-sm">
+            <div key={i} className="flex justify-between rounded-xl bg-emerald-500/10 p-3 text-sm flex-wrap gap-2">
               <span>{dateOnly(p.date)}</span>
               <span className="font-bold text-emerald-600">{money(p.amount)}</span>
             </div>
           ))}
           {payments && (
-            <div className="flex justify-between border-t pt-3 text-sm font-semibold">
+            <div className="flex justify-between border-t pt-3 text-sm font-semibold flex-wrap gap-2">
               <span>{t("Remaining")}</span>
               <span>{money(Number(payments.grandTotal) - paidOf(payments))}</span>
             </div>

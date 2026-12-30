@@ -285,7 +285,7 @@ export default function BranchesAdd() {
                           <span className="truncate">
                             {selectedNames || t("Select financial accounts...")}
                           </span>
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent
@@ -315,7 +315,7 @@ export default function BranchesAdd() {
                                   >
                                     <Check
                                       className={cn(
-                                        "mr-2 h-4 w-4",
+                                        "me-2 h-4 w-4",
                                         selected ? "opacity-100" : "opacity-0"
                                       )}
                                     />

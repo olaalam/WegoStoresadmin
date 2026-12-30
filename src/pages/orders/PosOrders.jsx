@@ -10,11 +10,12 @@ const SELECTS = [
   ["cashierId", "All cashiers", "cashiers"],
   ["shiftId", "All shifts", "cashier-shifts"], // here shiftId means the worked shift
   ["branchId", "All branches", "branches"],
-  ["paymentMethodId", "All payment methods", "payment-methods"],
+  ["paymentMethodId", "All payment methods", "payment_methods"],
 ];
 
 const money = (v) => `${Number(v || 0).toFixed(2)} EGP`;
-const field = "h-9 rounded-md border border-input bg-background px-2 text-sm";
+const field =
+  "h-10 w-full min-w-0 cursor-pointer rounded-xl border border-input bg-card px-3 text-sm";
 
 function FilterSelect({ label, resource, value, onChange }) {
   const { language, t } = useI18n();
@@ -26,7 +27,7 @@ function FilterSelect({ label, resource, value, onChange }) {
   const options = Array.isArray(body) ? body : Object.values(body || {}).find(Array.isArray) || [];
 
   return (
-    <select className={field} value={value} onChange={(e) => onChange(e.target.value)}>
+    <select className={field} aria-label={t(label)} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">{t(label)}</option>
       {options.map((o) => (
         <option key={o.id} value={o.id}>
@@ -87,13 +88,13 @@ export default function PosOrders() {
   ];
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold">{t("POS Orders")}</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">{t("POS Orders")}</h1>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 items-end gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs sm:grid-cols-2 xl:grid-cols-4">
         <Input
-          className="w-52"
           placeholder={t("Search order number")}
+          aria-label={t("Search order number")}
           onChange={(e) => setFilter("search", e.target.value.trim())}
         />
         {SELECTS.map(([key, label, resource]) => (
@@ -106,17 +107,18 @@ export default function PosOrders() {
           />
         ))}
         {["startTime", "endTime"].map((key) => (
-          <input
-            key={key}
-            type="datetime-local"
-            aria-label={t(key === "startTime" ? "From" : "To")}
-            className={field}
-            onChange={(e) => setFilter(key, e.target.value)}
-          />
+          <label key={key} className="space-y-1 text-xs font-medium text-muted-foreground">
+            <span>{t(key === "startTime" ? "From" : "To")}</span>
+            <input
+              type="datetime-local"
+              className={`${field} text-foreground`}
+              onChange={(e) => setFilter(key, e.target.value)}
+            />
+          </label>
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         {[
           ["Total Sales", "totalSales"],
           ["Total Paid", "totalPaid"],
@@ -124,21 +126,21 @@ export default function PosOrders() {
           ["Total Discount", "totalDiscount"],
           ["Total Tax", "totalTax"],
         ].map(([label, key]) => (
-          <div key={key} className="rounded-xl border bg-card p-4">
-            <p className="text-xs text-muted-foreground">{t(label)}</p>
-            <p className="text-lg font-bold">
+          <div key={key} className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+            <p className="text-sm text-muted-foreground">{t(label)}</p>
+            <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
               {totals[key] == null ? "—" : key === "totalOrders" ? totals[key] : money(totals[key])}
             </p>
           </div>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-xs">
+      <div className="overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-xs">
+        <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/40">
               {columns.map(([label]) => (
-                <th key={label} className="whitespace-nowrap p-3 text-start">{t(label)}</th>
+                <th key={label} className="whitespace-nowrap px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(label)}</th>
               ))}
             </tr>
           </thead>
@@ -150,7 +152,15 @@ export default function PosOrders() {
                 onClick={() => navigate(`/orders/${o.id}`)}
               >
                 {columns.map(([label, render]) => (
-                  <td key={label} className="whitespace-nowrap p-3">{render(o) || "—"}</td>
+                  <td key={label} className="whitespace-nowrap px-4 py-3.5">
+                    {label === "Order ID" ? (
+                      <button type="button" className="cursor-pointer font-semibold text-primary hover:underline">
+                        {render(o)}
+                      </button>
+                    ) : (
+                      render(o) || "—"
+                    )}
+                  </td>
                 ))}
               </tr>
             ))}

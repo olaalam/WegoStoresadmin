@@ -179,11 +179,11 @@ function CashSettingsForm({ existing }) {
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, nameEn: e.target.value }))
                 }
-                placeholder="Cash on Delivery"
+                placeholder={t("Cash on Delivery")}
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 px-4 py-3 flex-wrap gap-2">
               <div>
                 <Label htmlFor="cash-status" className="text-sm font-medium">
                   {t("Active Status")}
@@ -208,7 +208,7 @@ function CashSettingsForm({ existing }) {
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
-                className="file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
+                className="file:me-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
               />
             </div>
 
@@ -230,7 +230,7 @@ function CashSettingsForm({ existing }) {
                   {previewUrl ? (
                     <img
                       src={previewUrl}
-                      alt={form.nameEn || form.nameAr || "Cash logo"}
+                      alt={form.nameEn || form.nameAr || t("Cash logo")}
                       className="h-full w-full object-contain p-1"
                     />
                   ) : (
@@ -256,9 +256,9 @@ function CashSettingsForm({ existing }) {
           <div className="flex justify-end border-t pt-4">
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
               {existing ? t("Save Cash Settings") : t("Create Cash Settings")}
             </Button>

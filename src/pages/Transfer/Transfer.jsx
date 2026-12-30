@@ -44,7 +44,7 @@ function FilterSelect({ label, value, onChange, options, disabled }) {
         <option value="">{t("All")}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>
@@ -133,10 +133,10 @@ export default function Transfer() {
               <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <div className="flex flex-col">
                 <span className="font-medium tabular-nums">
-                  {date.toLocaleDateString("en-GB", { dateStyle: "medium" })}
+                  {date.toLocaleDateString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "medium" })}
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {date.toLocaleTimeString("en-GB", { timeStyle: "short" })}
+                  {date.toLocaleTimeString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { timeStyle: "short" })}
                 </span>
               </div>
             </div>

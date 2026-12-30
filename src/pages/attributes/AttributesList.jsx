@@ -5,8 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { useGet } from "@/hooks/useGet";
 import { Button } from "@/components/ui/button";
 import { Palette } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function AttributesList() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [search, setSearch] = useState("");
@@ -44,7 +46,7 @@ export default function AttributesList() {
       header: "Values",
       cell: ({ row }) => {
         const vals = row.original.values || [];
-        if (!vals.length) return <span className="text-muted-foreground">None</span>;
+        if (!vals.length) return <span className="text-muted-foreground">{t("None")}</span>;
         return (
           <div className="flex flex-wrap gap-1">
             {vals.slice(0, 5).map((v) => (

@@ -7,6 +7,8 @@ import { Select as SelectPrimitive } from "radix-ui"
 import { useI18n } from "@/i18n/I18nProvider"
 import { translateChildren } from "@/i18n/translations"
 
+const SelectSearchContext = React.createContext("")
+
 function Select({
   ...props
 }) {
@@ -70,10 +72,10 @@ function SelectContent({
   const { t } = useI18n()
   const [search, setSearch] = React.useState("")
   const query = search.trim().toLocaleLowerCase()
-  const filteredChildren = React.useMemo(
-    () => filterSelectChildren(children, query),
-    [children, query]
-  )
+  // Clear the search when the list closes (the search box unmounts).
+  const searchBoxRef = React.useCallback((node) => {
+    if (!node) setSearch("")
+  }, [])
 
   return (
     <SelectPrimitive.Portal>
@@ -90,11 +92,12 @@ function SelectContent({
         {...props}
       >
         {searchable && (
-          <div className="sticky top-0 z-10 border-b bg-popover p-2">
+          <div ref={searchBoxRef} className="sticky top-0 z-10 border-b bg-popover p-2">
             <div className="flex h-9 items-center gap-2 rounded-lg border border-input bg-background px-3 shadow-sm">
               <SearchIcon className="size-4 shrink-0 opacity-50" />
               <input
                 type="text"
+                data-slot="select-search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => event.stopPropagation()}
@@ -113,7 +116,9 @@ function SelectContent({
               "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1"
           )}
         >
-          {filteredChildren}
+          <SelectSearchContext.Provider value={query}>
+            {children}
+          </SelectSearchContext.Provider>
         </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
@@ -130,29 +135,6 @@ function getNodeText(node) {
   return React.Children.toArray(node.props.children)
     .map(getNodeText)
     .join(" ")
-}
-
-function filterSelectChildren(children, query) {
-  if (!query) return children
-
-  return React.Children.toArray(children).flatMap((child) => {
-    if (!React.isValidElement(child)) return child
-
-    if (child.type === SelectItem) {
-      return getNodeText(child.props.children).toLocaleLowerCase().includes(query)
-        ? child
-        : []
-    }
-
-    if (child.type === SelectGroup || child.type === React.Fragment) {
-      const filtered = filterSelectChildren(child.props.children, query)
-      return React.Children.count(filtered) > 0
-        ? React.cloneElement(child, undefined, filtered)
-        : []
-    }
-
-    return child
-  })
 }
 
 function SelectLabel({
@@ -178,14 +160,30 @@ function SelectItem({
   ...props
 }) {
   const { t } = useI18n()
+  const query = React.useContext(SelectSearchContext)
+  const content = translateChildren(children, t)
+  // Non-matching items are hidden, not removed: removing them makes Radix
+  // lose the selected value and move focus out of the search box.
+  const hidden =
+    Boolean(query) &&
+    !getNodeText(content).toLocaleLowerCase().includes(query)
+
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-lg py-2 pr-8 pl-2.5 text-sm outline-hidden select-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
-        className
+        className,
+        hidden && "hidden"
       )}
       {...props}
+      onPointerMove={(event) => {
+        props.onPointerMove?.(event)
+        // Keep typing in the search box when the mouse rests over an option.
+        if (document.activeElement?.dataset.slot === "select-search") {
+          event.preventDefault()
+        }
+      }}
     >
       <span
         data-slot="select-item-indicator"
@@ -196,7 +194,7 @@ function SelectItem({
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>
-        {translateChildren(children, t)}
+        {content}
       </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )

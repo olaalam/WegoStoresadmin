@@ -23,7 +23,7 @@ import { useMutation } from "@/hooks/useMutation";
 import { useI18n } from "@/i18n/I18nProvider";
 
 function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const [form, setForm] = useState(() => ({
     ar: value?.names?.ar ?? value?.name ?? "",
     en: value?.names?.en ?? "",
@@ -53,7 +53,7 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
       ...(form.en.trim() ? { en: form.en.trim() } : {}),
     };
     if (!name.ar) {
-      toast.error("Arabic color name is required");
+      toast.error(t("Arabic color name is required"));
       return;
     }
     mutation.mutate({
@@ -66,11 +66,11 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{value ? "Edit color value" : "Add color value"}</DialogTitle>
+          <DialogTitle>{value ? t("Edit color value") : t("Add color value")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="color-name-ar">Arabic name *</Label>
+            <Label htmlFor="color-name-ar">{t("Arabic name *")}</Label>
             <Input
               id="color-name-ar"
               value={form.ar}
@@ -81,7 +81,7 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="color-name-en">English name</Label>
+            <Label htmlFor="color-name-en">{t("English name")}</Label>
             <Input
               id="color-name-en"
               value={form.en}
@@ -91,7 +91,7 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="color-code">Color code</Label>
+            <Label htmlFor="color-code">{t("Color code")}</Label>
             <div className="flex gap-2">
               <Input
                 id="color-code"
@@ -108,7 +108,7 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
                 <span
                   className="h-10 w-10 shrink-0 rounded-md border"
                   style={{ backgroundColor: form.value }}
-                  aria-label="Color preview"
+                  aria-label={t("Color preview")}
                 />
               )}
             </div>
@@ -119,13 +119,13 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               )}
-              Save
+              {t("Save")}
             </Button>
           </DialogFooter>
         </form>
@@ -135,7 +135,7 @@ function ColorValueDialog({ open, onOpenChange, value, onSaved }) {
 }
 
 export default function ColorValues() {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingValue, setEditingValue] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -184,10 +184,10 @@ export default function ColorValues() {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
           <p className="text-sm text-destructive">
-            Could not load the Color attribute.
+            {t("Could not load the Color attribute.")}
           </p>
           <Button variant="outline" onClick={() => refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         </CardContent>
       </Card>
@@ -206,7 +206,7 @@ export default function ColorValues() {
               {attribute.name}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Manage color names and their color codes.
+              {t("Manage color names and their color codes.")}
             </p>
           </div>
         </div>
@@ -216,23 +216,23 @@ export default function ColorValues() {
             setDialogOpen(true);
           }}
         >
-          <Plus className="mr-2 h-4 w-4" />
-          Add color
+          <Plus className="me-2 h-4 w-4" />
+          {t("Add color")}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Color values</CardTitle>
+          <CardTitle>{t("Color values")}</CardTitle>
           <CardDescription>
-            {values.length} value{values.length === 1 ? "" : "s"}
+            {values.length}{" "}{t("value")}{values.length === 1 ? "" : "s"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {selectedCount > 0 && (
-            <div className="flex items-center justify-between rounded-lg border bg-muted/40 p-3">
+            <div className="flex items-center justify-between rounded-lg border bg-muted/40 p-3 flex-wrap gap-2">
               <span className="text-sm font-medium">
-                {selectedCount} selected
+                {selectedCount}{" "}{t("selected")}
               </span>
               <Button
                 variant="destructive"
@@ -240,8 +240,8 @@ export default function ColorValues() {
                 disabled={bulkDeleteMutation.isPending}
                 onClick={() => bulkDeleteMutation.mutate({ ids: selectedIds })}
               >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete selected
+                <Trash2 className="me-2 h-4 w-4" />
+                {t("Delete selected")}
               </Button>
             </div>
           )}
@@ -249,17 +249,17 @@ export default function ColorValues() {
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr className="border-b">
-                  <th className="w-12 p-3 text-left">
+                  <th className="w-12 p-3 text-start">
                     <input
                       type="checkbox"
                       checked={allSelected}
                       onChange={toggleAll}
-                      aria-label="Select all color values"
+                      aria-label={t("Select all color values")}
                     />
                   </th>
-                  <th className="p-3 text-left">Name</th>
-                  <th className="p-3 text-left">Code</th>
-                  <th className="w-28 p-3 text-right">Actions</th>
+                  <th className="p-3 text-start">{t("Name")}</th>
+                  <th className="p-3 text-start">{t("Code")}</th>
+                  <th className="w-28 p-3 text-end">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -276,7 +276,7 @@ export default function ColorValues() {
                               : current.filter((id) => id !== item.id)
                           )
                         }
-                        aria-label={`Select ${item.name}`}
+                        aria-label={t("Select {v1}", { v1: item.name })}
                       />
                     </td>
                     <td className="p-3">
@@ -307,7 +307,7 @@ export default function ColorValues() {
                             setEditingValue(item);
                             setDialogOpen(true);
                           }}
-                          aria-label={`Edit ${item.name}`}
+                          aria-label={t("Edit {name}", { name: item.name })}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -316,7 +316,7 @@ export default function ColorValues() {
                           size="icon"
                           disabled={deleteMutation.isPending}
                           onClick={() => deleteMutation.mutate(item.id)}
-                          aria-label={`Delete ${item.name}`}
+                          aria-label={t("Delete {name}", { name: item.name })}
                           className="text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -331,7 +331,7 @@ export default function ColorValues() {
                       colSpan={4}
                       className="p-10 text-center text-muted-foreground"
                     >
-                      No color values found.
+                      {t("No color values found.")}
                     </td>
                   </tr>
                 )}

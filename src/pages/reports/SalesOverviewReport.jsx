@@ -85,7 +85,7 @@ export default function SalesOverviewReport() {
                   : "border-zinc-200 bg-gradient-to-br from-card via-card to-zinc-100/80 dark:border-zinc-700 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70"
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-3 flex-wrap">
                 <p
                   className={`text-xs font-semibold leading-5 ${
                     primary ? "text-zinc-100" : "text-muted-foreground"

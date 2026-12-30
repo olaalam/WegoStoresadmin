@@ -93,7 +93,7 @@ function BoostaSettingsForm({ existing }) {
       <CardHeader className="border-b border-border/50">
         <div className="flex items-center gap-2">
           <Truck className="h-5 w-5 text-primary" />
-          <CardTitle className="text-2xl font-bold">Boosta Shipping</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t("Boosta Shipping")}</CardTitle>
         </div>
         <CardDescription>
           {t("Configure the Bosta credentials and environment used for your store's shipments.")}
@@ -104,7 +104,7 @@ function BoostaSettingsForm({ existing }) {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="boosta-api-key">
-                API Key <span className="text-destructive">*</span>
+                {t("API Key")}{" "}<span className="text-destructive">*</span>
               </Label>
               <Input
                 id="boosta-api-key"
@@ -119,7 +119,7 @@ function BoostaSettingsForm({ existing }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="boosta-location">Business Location ID</Label>
+              <Label htmlFor="boosta-location">{t("Business Location ID")}</Label>
               <Input
                 id="boosta-location"
                 value={form.business_location_id}
@@ -133,7 +133,7 @@ function BoostaSettingsForm({ existing }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="boosta-webhook-secret">Webhook Secret</Label>
+              <Label htmlFor="boosta-webhook-secret">{t("Webhook Secret")}</Label>
               <Input
                 id="boosta-webhook-secret"
                 type="password"
@@ -149,7 +149,7 @@ function BoostaSettingsForm({ existing }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="boosta-environment">Environment</Label>
+              <Label htmlFor="boosta-environment">{t("Environment")}</Label>
               <Select
                 value={form.environment}
                 onValueChange={(environment) =>
@@ -160,8 +160,8 @@ function BoostaSettingsForm({ existing }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Staging">Staging</SelectItem>
-                  <SelectItem value="Live">Live</SelectItem>
+                  <SelectItem value="Staging">{t("Staging")}</SelectItem>
+                  <SelectItem value="Live">{t("Live")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -174,18 +174,18 @@ function BoostaSettingsForm({ existing }) {
                   setForm((current) => ({ ...current, status }))
                 }
               />
-              <Label htmlFor="boosta-status">Enable Boosta integration</Label>
+              <Label htmlFor="boosta-status">{t("Enable Boosta integration")}</Label>
             </div>
           </div>
 
           <div className="flex justify-end border-t pt-4">
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save Boosta Settings
+              {t("Save Boosta Settings")}
             </Button>
           </div>
         </form>

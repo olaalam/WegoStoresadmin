@@ -14,8 +14,10 @@ import {
 } from "@/components/ui/card";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function AttributeForm() {
+  const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -62,7 +64,7 @@ export default function AttributeForm() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!nameAr.trim()) {
-      toast.error("Arabic attribute name is required");
+      toast.error(t("Arabic attribute name is required"));
       return;
     }
 
@@ -90,10 +92,10 @@ export default function AttributeForm() {
     <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg">
       <CardHeader className="border-b border-border/50">
         <CardTitle className="text-2xl font-bold">
-          {id ? "Edit Attribute" : "Add Attribute"}
+          {id ? t("Edit Attribute") : t("Add Attribute")}
         </CardTitle>
         <CardDescription>
-          Define attribute names and its selectable values.
+          {t("Define attribute names and its selectable values.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
@@ -101,7 +103,7 @@ export default function AttributeForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>
-                Attribute Name (Arabic) <span className="text-destructive">*</span>
+                {t("Attribute Name (Arabic)")}{" "}<span className="text-destructive">*</span>
               </Label>
               <Input
                 value={nameAr}
@@ -111,26 +113,26 @@ export default function AttributeForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Attribute Name (English)</Label>
+              <Label>{t("Attribute Name (English)")}</Label>
               <Input
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                placeholder="Color"
+                placeholder={t("Color")}
               />
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">Values</Label>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <Label className="text-base font-semibold">{t("Values")}</Label>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setValues((prev) => [...prev, { ar: "", en: "" }])}
               >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Add Value
+                <Plus className="me-1.5 h-4 w-4" />
+                {t("Add Value")}
               </Button>
             </div>
 
@@ -148,7 +150,7 @@ export default function AttributeForm() {
                       )
                     )
                   }
-                  placeholder="Value (Arabic) e.g. أحمر"
+                  placeholder={t("Value (Arabic) e.g. أحمر")}
                 />
                 <Input
                   value={val.en}
@@ -159,7 +161,7 @@ export default function AttributeForm() {
                       )
                     )
                   }
-                  placeholder="Value (English) e.g. Red"
+                  placeholder={t("Value (English) e.g. Red")}
                 />
                 <Button
                   type="button"
@@ -182,15 +184,15 @@ export default function AttributeForm() {
               variant="outline"
               onClick={() => navigate("/attributes")}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save Attribute
+              {t("Save Attribute")}
             </Button>
           </div>
         </form>

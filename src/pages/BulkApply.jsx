@@ -304,7 +304,7 @@ export default function BulkApply() {
               applyMutation.isPending
             }
           >
-            {applyMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {applyMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
             {t("Apply to {count} selected", { count: selectedIds.length })}
           </Button>
         </div>

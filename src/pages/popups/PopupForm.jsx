@@ -22,8 +22,10 @@ import {
 } from "@/components/ui/card";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function PopupForm() {
+  const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,35 +91,35 @@ export default function PopupForm() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!nameAr.trim()) {
-      toast.error("Arabic popup name is required");
+      toast.error(t("Arabic popup name is required"));
       return;
     }
     if (existingImages.length === 0 && newFiles.length === 0) {
-      toast.error("At least one popup image file is required");
+      toast.error(t("At least one popup image file is required"));
       return;
     }
     if (existingImages.length + newFiles.length > 10) {
-      toast.error("A popup can contain at most 10 images");
+      toast.error(t("A popup can contain at most 10 images"));
       return;
     }
     if (startDate && endDate && endDate < startDate) {
-      toast.error("End date must be on or after the start date");
+      toast.error(t("End date must be on or after the start date"));
       return;
     }
     if (type === "link" && !link.trim()) {
-      toast.error("A link is required for this popup type");
+      toast.error(t("A link is required for this popup type"));
       return;
     }
     if (type === "product" && !productId) {
-      toast.error("Select a product for this popup");
+      toast.error(t("Select a product for this popup"));
       return;
     }
     if (type === "category" && !categoryId) {
-      toast.error("Select a category for this popup");
+      toast.error(t("Select a category for this popup"));
       return;
     }
     if (type === "discount" && !discountId) {
-      toast.error("Select a discount for this popup");
+      toast.error(t("Select a discount for this popup"));
       return;
     }
 
@@ -183,10 +185,10 @@ export default function PopupForm() {
     <Card className="mx-auto max-w-4xl rounded-2xl border-border/70 shadow-lg">
       <CardHeader className="border-b border-border/50">
         <CardTitle className="text-2xl font-bold">
-          {id ? "Edit Popup" : "Add Popup"}
+          {id ? t("Edit Popup") : t("Add Popup")}
         </CardTitle>
         <CardDescription>
-          Configure popup banner images, text, and target link.
+          {t("Configure popup banner images, text, and target link.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
@@ -194,7 +196,7 @@ export default function PopupForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>
-                Name (Arabic) <span className="text-destructive">*</span>
+                {t("Name (Arabic)")}{" "}<span className="text-destructive">*</span>
               </Label>
               <Input
                 value={nameAr}
@@ -204,15 +206,15 @@ export default function PopupForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Name (English)</Label>
+              <Label>{t("Name (English)")}</Label>
               <Input
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                placeholder="Friday Offer"
+                placeholder={t("Friday Offer")}
               />
             </div>
             <div className="space-y-2">
-              <Label>Description (Arabic)</Label>
+              <Label>{t("Description (Arabic)")}</Label>
               <Input
                 value={descAr}
                 onChange={(e) => setDescAr(e.target.value)}
@@ -220,15 +222,15 @@ export default function PopupForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Description (English)</Label>
+              <Label>{t("Description (English)")}</Label>
               <Input
                 value={descEn}
                 onChange={(e) => setDescEn(e.target.value)}
-                placeholder="50% Off"
+                placeholder={t("50% Off")}
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="popup-type">Popup type</Label>
+              <Label htmlFor="popup-type">{t("Popup type")}</Label>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger id="popup-type">
                   <SelectValue />
@@ -246,7 +248,7 @@ export default function PopupForm() {
             </div>
             {type === "link" && (
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="popup-link">Link</Label>
+                <Label htmlFor="popup-link">{t("Link")}</Label>
               <Input
                 id="popup-link"
                 value={link}
@@ -257,10 +259,10 @@ export default function PopupForm() {
             )}
             {["product", "category", "discount"].includes(type) && (
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="popup-related">{`Target ${type}`}</Label>
+                <Label htmlFor="popup-related">{t("Target {v1}", { v1: type })}</Label>
                 <Select value={relatedValue} onValueChange={setRelatedValue}>
                   <SelectTrigger id="popup-related">
-                    <SelectValue placeholder={`Select ${type}`} />
+                    <SelectValue placeholder={t("Select {v1}", { v1: type })} />
                   </SelectTrigger>
                   <SelectContent>
                     {relatedOptions.map((option) => (
@@ -273,7 +275,7 @@ export default function PopupForm() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="popup-start-date">Start date</Label>
+              <Label htmlFor="popup-start-date">{t("Start date")}</Label>
               <Input
                 id="popup-start-date"
                 type="date"
@@ -282,7 +284,7 @@ export default function PopupForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="popup-end-date">End date</Label>
+              <Label htmlFor="popup-end-date">{t("End date")}</Label>
               <Input
                 id="popup-end-date"
                 type="date"
@@ -291,8 +293,8 @@ export default function PopupForm() {
                 onChange={(event) => setEndDate(event.target.value)}
               />
             </div>
-            <div className="flex items-center justify-between rounded-md border p-3 md:col-span-2">
-              <Label htmlFor="popup-status">Active</Label>
+            <div className="flex items-center justify-between rounded-md border p-3 md:col-span-2 flex-wrap gap-2">
+              <Label htmlFor="popup-status">{t("Active")}</Label>
               <Switch
                 id="popup-status"
                 checked={status}
@@ -303,7 +305,7 @@ export default function PopupForm() {
 
           <div className="space-y-3">
             <Label>
-              Images (up to 10) {!id && <span className="text-destructive">*</span>}
+              {t("Images (up to 10)")}{" "}{!id && <span className="text-destructive">*</span>}
             </Label>
             <Input
               type="file"
@@ -313,14 +315,14 @@ export default function PopupForm() {
                 const files = Array.from(e.target.files || []);
                 const remaining = Math.max(0, 10 - existingImages.length);
                 if (files.length > remaining) {
-                  toast.error("A popup can contain at most 10 images");
+                  toast.error(t("A popup can contain at most 10 images"));
                 }
                 setNewFiles(files.slice(0, remaining));
               }}
             />
             <div className="flex gap-2">
               <Input
-                aria-label="Image URL"
+                aria-label={t("Image URL")}
                 type="url"
                 value={imageUrl}
                 onChange={(event) => setImageUrl(event.target.value)}
@@ -338,8 +340,8 @@ export default function PopupForm() {
                   setImageUrl("");
                 }}
               >
-                <Plus className="mr-1 h-4 w-4" />
-                Add URL
+                <Plus className="me-1 h-4 w-4" />
+                {t("Add URL")}
               </Button>
             </div>
             {existingImages.length > 0 && (
@@ -348,7 +350,7 @@ export default function PopupForm() {
                   <div key={idx} className="relative group">
                     <img
                       src={url}
-                      alt={`Popup ${idx}`}
+                      alt={t("Popup {v1}", { v1: idx })}
                       className="h-20 w-20 rounded-lg object-cover border"
                     />
                     <button
@@ -358,7 +360,7 @@ export default function PopupForm() {
                           prev.filter((_, i) => i !== idx)
                         )
                       }
-                      className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-white flex items-center justify-center shadow cursor-pointer"
+                      className="absolute -top-2 -end-2 h-6 w-6 rounded-full bg-destructive text-white flex items-center justify-center shadow cursor-pointer"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -379,15 +381,15 @@ export default function PopupForm() {
               variant="outline"
               onClick={() => navigate("/popups")}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save Popup
+              {t("Save Popup")}
             </Button>
           </div>
         </form>

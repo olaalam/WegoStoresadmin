@@ -141,6 +141,7 @@ function toBackendDateTime(value, endOfMinute = false) {
 }
 
 function InlineStatusSelect({ order }) {
+  const { t } = useI18n();
   const [updatingId, setUpdatingId] = useState(null);
   const [reasonDialogOpen, setReasonDialogOpen] = useState(false);
   const [pendingStatus, setPendingStatus] = useState("");
@@ -208,16 +209,16 @@ function InlineStatusSelect({ order }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {pendingStatus === "reject" ? "Reject order" : "Cancel order"}
+              {pendingStatus === "reject" ? t("Reject order") : t("Cancel order")}
             </DialogTitle>
             <DialogDescription>
-              A reason is required to {pendingStatus === "reject" ? "reject" : "cancel"} this order.
+              {t("A reason is required to")}{" "}{pendingStatus === "reject" ? t("reject") : t("cancel")}{" "}{t("this order.")}
             </DialogDescription>
           </DialogHeader>
           <textarea
             value={rejectReason}
             onChange={(event) => setRejectReason(event.target.value)}
-            placeholder="Enter the reason"
+            placeholder={t("Enter the reason")}
             className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             required
           />
@@ -227,7 +228,7 @@ function InlineStatusSelect({ order }) {
               variant="outline"
               onClick={() => setReasonDialogOpen(false)}
             >
-              Back
+              {t("Back")}
             </Button>
             <Button
               type="button"
@@ -241,9 +242,9 @@ function InlineStatusSelect({ order }) {
               }}
             >
               {updateStatusMutation.isPending && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               )}
-              Confirm
+              {t("Confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -377,9 +378,9 @@ export default function OrdersList() {
     e.stopPropagation();
     try {
       await navigator.clipboard.writeText(String(phone));
-      toast.success("Phone number copied");
+      toast.success(t("Phone number copied"));
     } catch {
-      toast.error("Could not copy phone number");
+      toast.error(t("Could not copy phone number"));
     }
   };
   const tableHeadings = [
@@ -440,10 +441,10 @@ export default function OrdersList() {
         {/* Filter Bar */}
         <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border/60 pt-4 sm:grid-cols-2 xl:grid-cols-8">
           <div className="relative w-full sm:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={t("Search order number, customer name, phone...")}
-              className="h-9 rounded-lg border-border/80 bg-background pl-9 text-sm"
+              className="h-9 rounded-lg border-border/80 bg-background ps-9 text-sm"
               value={search}
               onChange={(e) => updateFilter(setSearch, e.target.value)}
             />
@@ -546,7 +547,7 @@ export default function OrdersList() {
             key={value}
             type="button"
             onClick={() => updateStatus(status === value ? ALL : value)}
-            className={`rounded-xl border px-4 py-3 text-left transition-colors ${
+            className={`rounded-xl border px-4 py-3 text-start transition-colors ${
               status === value
                 ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
                 : "border-border/70 bg-card text-foreground hover:bg-muted/50"
@@ -571,7 +572,7 @@ export default function OrdersList() {
                 {tableHeadings.map((heading) => (
                   <th
                     key={heading}
-                    className="whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
+                    className="whitespace-nowrap px-4 py-3.5 text-start text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
                   >
                     {heading === "#" ? heading : t(heading)}
                   </th>

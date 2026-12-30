@@ -152,7 +152,16 @@ export default function Layout() {
       <SidebarProvider dir={isRTL ? "rtl" : "ltr"}>
         {!isModulesHome && <AppSidebar side={isRTL ? "right" : "left"} />}
 
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          {t("Skip to main content")}
+        </a>
+
         <main
+          id="main-content"
+          tabIndex={-1}
           dir={isRTL ? "rtl" : "ltr"}
           className="relative flex flex-col flex-1 min-w-0 min-h-screen bg-gradient-to-br from-zinc-50 via-white to-zinc-100/70 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900"
         >
@@ -168,6 +177,7 @@ export default function Layout() {
                     onClick={handleBack}
                     className="p-2 rounded-xl hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                     title={t("Go back")}
+                    aria-label={t("Go back")}
                   >
                     {isRTL ? (
                       <ChevronRight className="w-4 h-4 text-muted-foreground" />
@@ -200,10 +210,11 @@ export default function Layout() {
                       type="button"
                       className="relative rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                       title={t("Notifications")}
+                      aria-label={`${t("Notifications")}${unreadCount > 0 ? `, ${t("{count} new", { count: unreadCount })}` : ""}`}
                     >
                       <Bell className="w-5 h-5" />
                       {unreadCount > 0 && (
-                        <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white leading-none">
+                        <span className="absolute top-1 end-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white leading-none">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       )}
@@ -216,7 +227,7 @@ export default function Layout() {
                     className="w-80 sm:w-96 p-0 rounded-2xl shadow-xl border border-border/80 overflow-hidden"
                   >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-muted/30">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-muted/30 flex-wrap gap-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-foreground">
                           {t("Notifications")}
@@ -274,7 +285,7 @@ export default function Layout() {
                               className={`flex flex-col items-start gap-1 px-4 py-3 rounded-none ${isUnread ? "bg-primary/5" : ""
                                 }`}
                             >
-                              <div className="flex w-full items-start justify-between gap-2">
+                              <div className="flex w-full items-start justify-between gap-2 flex-wrap">
                                 <p
                                   className={`text-xs sm:text-sm line-clamp-1 ${isUnread
                                       ? "font-bold text-foreground [text-shadow:0_0_0.6px_currentColor]"
@@ -284,7 +295,7 @@ export default function Layout() {
                                   {item?.body ||
                                     item?.message ||
                                     item?.title ||
-                                    "New notification"}
+                                    t("New notification")}
                                 </p>
                                 {isUnread && (
                                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
@@ -312,13 +323,14 @@ export default function Layout() {
                   aria-label={t("Switch language")}
                 >
                   <Languages className="h-4 w-4" />
-                  {language === "en" ? "العربية" : "English"}
+                  <span className="hidden sm:inline">{language === "en" ? "العربية" : t("English")}</span>
                 </button>
 
                 <button
                   onClick={toggleTheme}
                   className="rounded-xl p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                   title={t(theme === "dark" ? "Light Mode" : "Dark Mode")}
+                  aria-label={t(theme === "dark" ? "Light Mode" : "Dark Mode")}
                 >
                   {theme === "dark" ? (
                     <Sun className="w-5 h-5" />
@@ -329,7 +341,7 @@ export default function Layout() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 border border-transparent hover:border-border/70 hover:bg-accent/70 transition-all duration-200 cursor-pointer">
+                    <button type="button" aria-label={user?.name || t("Account menu")} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 border border-transparent hover:border-border/70 hover:bg-accent/70 transition-all duration-200 cursor-pointer">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-900 to-slate-700 text-white shadow-sm">
                         <UserCircle2 className="w-5 h-5" />
                       </div>

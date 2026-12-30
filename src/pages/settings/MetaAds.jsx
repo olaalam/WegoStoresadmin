@@ -73,6 +73,7 @@ function formatMetric(value, language, suffix = "") {
 }
 
 function MetaAdsSettings({ metaAds }) {
+  const { t } = useI18n();
   const [form, setForm] = useState(() => ({
     ...EMPTY_FORM,
     ...(metaAds
@@ -117,15 +118,15 @@ function MetaAdsSettings({ metaAds }) {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <CardTitle>Meta Ads configuration</CardTitle>
+            <CardTitle>{t("Meta Ads configuration")}</CardTitle>
             <CardDescription>
-              Connect your Meta ad account and manage integration status.
+              {t("Connect your Meta ad account and manage integration status.")}
             </CardDescription>
           </div>
           <Badge variant={form.status ? "default" : "secondary"}>
-            {form.status ? "Enabled" : "Disabled"}
+            {form.status ? t("Enabled") : t("Disabled")}
           </Badge>
         </div>
       </CardHeader>
@@ -133,19 +134,19 @@ function MetaAdsSettings({ metaAds }) {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="meta-ad-account">Ad account ID *</Label>
+              <Label htmlFor="meta-ad-account">{t("Ad account ID *")}</Label>
               <Input
                 id="meta-ad-account"
                 value={form.ad_account_id}
                 onChange={(event) =>
                   setField("ad_account_id", event.target.value)
                 }
-                placeholder="123456789012345 or act_123456789012345"
+                placeholder={t("123456789012345 or act_123456789012345")}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meta-api-version">API version *</Label>
+              <Label htmlFor="meta-api-version">{t("API version *")}</Label>
               <Input
                 id="meta-api-version"
                 value={form.api_version}
@@ -157,7 +158,7 @@ function MetaAdsSettings({ metaAds }) {
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="meta-access-token">Access token *</Label>
+              <Label htmlFor="meta-access-token">{t("Access token *")}</Label>
               <Input
                 id="meta-access-token"
                 type="password"
@@ -165,25 +166,25 @@ function MetaAdsSettings({ metaAds }) {
                 onChange={(event) =>
                   setField("access_token", event.target.value)
                 }
-                placeholder="Meta System User access token"
+                placeholder={t("Meta System User access token")}
                 required
                 autoComplete="off"
               />
               <p className="text-xs text-muted-foreground">
-                The token must have ads_read permission.
+                {t("The token must have ads_read permission.")}
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meta-app-id">App ID</Label>
+              <Label htmlFor="meta-app-id">{t("App ID")}</Label>
               <Input
                 id="meta-app-id"
                 value={form.app_id}
                 onChange={(event) => setField("app_id", event.target.value)}
-                placeholder="Meta app ID"
+                placeholder={t("Meta app ID")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meta-app-secret">App secret</Label>
+              <Label htmlFor="meta-app-secret">{t("App secret")}</Label>
               <Input
                 id="meta-app-secret"
                 type="password"
@@ -191,26 +192,26 @@ function MetaAdsSettings({ metaAds }) {
                 onChange={(event) =>
                   setField("app_secret", event.target.value)
                 }
-                placeholder="Optional"
+                placeholder={t("Optional")}
                 autoComplete="off"
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="meta-pixel-id">Pixel ID</Label>
+              <Label htmlFor="meta-pixel-id">{t("Pixel ID")}</Label>
               <Input
                 id="meta-pixel-id"
                 value={form.pixel_id}
                 onChange={(event) => setField("pixel_id", event.target.value)}
-                placeholder="Meta Pixel ID"
+                placeholder={t("Meta Pixel ID")}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border p-4">
+          <div className="flex items-center justify-between rounded-lg border p-4 flex-wrap gap-2">
             <div>
-              <Label htmlFor="meta-status">Enable integration</Label>
+              <Label htmlFor="meta-status">{t("Enable integration")}</Label>
               <p className="text-xs text-muted-foreground">
-                Allow the dashboard to request Meta Ads insights.
+                {t("Allow the dashboard to request Meta Ads insights.")}
               </p>
             </div>
             <Switch
@@ -223,11 +224,11 @@ function MetaAdsSettings({ metaAds }) {
           <div className="flex justify-end">
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save Meta Ads settings
+              {t("Save Meta Ads settings")}
             </Button>
           </div>
         </form>
@@ -248,7 +249,7 @@ function MetricCard({ label, value, accent = false }) {
 }
 
 function MetaAdsInsights({ enabled }) {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const [filters, setFilters] = useState({
     date_preset: "last_30d",
     since: "",
@@ -297,9 +298,9 @@ function MetaAdsInsights({ enabled }) {
       <Card>
         <CardContent className="py-12 text-center">
           <Megaphone className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-          <p className="font-medium">Meta Ads insights are unavailable</p>
+          <p className="font-medium">{t("Meta Ads insights are unavailable")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Save valid credentials and enable the integration to view insights.
+            {t("Save valid credentials and enable the integration to view insights.")}
           </p>
         </CardContent>
       </Card>
@@ -310,9 +311,9 @@ function MetaAdsInsights({ enabled }) {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Insights filters</CardTitle>
+          <CardTitle>{t("Insights filters")}</CardTitle>
           <CardDescription>
-            Choose a preset period or provide a custom date range.
+            {t("Choose a preset period or provide a custom date range.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -321,7 +322,7 @@ function MetaAdsInsights({ enabled }) {
             className="grid gap-4 md:grid-cols-2 xl:grid-cols-5"
           >
             <div className="space-y-2">
-              <Label>Date preset</Label>
+              <Label>{t("Date preset")}</Label>
               <Select
                 value={filters.date_preset}
                 onValueChange={(value) =>
@@ -347,7 +348,7 @@ function MetaAdsInsights({ enabled }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meta-since">From</Label>
+              <Label htmlFor="meta-since">{t("From")}</Label>
               <Input
                 id="meta-since"
                 type="date"
@@ -361,7 +362,7 @@ function MetaAdsInsights({ enabled }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meta-until">To</Label>
+              <Label htmlFor="meta-until">{t("To")}</Label>
               <Input
                 id="meta-until"
                 type="date"
@@ -376,7 +377,7 @@ function MetaAdsInsights({ enabled }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Level</Label>
+              <Label>{t("Level")}</Label>
               <Select
                 value={filters.level}
                 onValueChange={(value) =>
@@ -396,7 +397,7 @@ function MetaAdsInsights({ enabled }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meta-conversion-action">Conversion action</Label>
+              <Label htmlFor="meta-conversion-action">{t("Conversion action")}</Label>
               <Input
                 id="meta-conversion-action"
                 value={filters.conversion_action}
@@ -406,20 +407,19 @@ function MetaAdsInsights({ enabled }) {
                     conversion_action: event.target.value,
                   }))
                 }
-                placeholder="purchase"
+                placeholder={t("purchase")}
               />
             </div>
-            <div className="md:col-span-2 xl:col-span-5 flex items-center justify-between gap-3">
+            <div className="md:col-span-2 xl:col-span-5 flex items-center justify-between gap-3 flex-wrap">
               {customRangeIsInvalid ? (
                 <p className="text-sm text-destructive">
-                  Enter both dates and ensure the start date is not after the end
-                  date.
+                  {t("Enter both dates and ensure the start date is not after the end date.")}
                 </p>
               ) : (
                 <span />
               )}
               <Button type="submit" disabled={customRangeIsInvalid}>
-                Apply filters
+                {t("Apply filters")}
               </Button>
             </div>
           </form>
@@ -436,11 +436,11 @@ function MetaAdsInsights({ enabled }) {
         <Card>
           <CardContent className="flex flex-col items-center gap-4 py-12">
             <p className="text-sm text-destructive">
-              Could not load Meta Ads insights.
+              {t("Could not load Meta Ads insights.")}
             </p>
             <Button variant="outline" onClick={() => refetch()}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Try again
+              <RefreshCw className="me-2 h-4 w-4" />
+              {t("Try again")}
             </Button>
           </CardContent>
         </Card>
@@ -449,7 +449,7 @@ function MetaAdsInsights({ enabled }) {
           {insights?.account && (
             <Card>
               <CardHeader>
-                <CardTitle>{insights.account.name || "Ad account"}</CardTitle>
+                <CardTitle>{insights.account.name || t("Ad account")}</CardTitle>
                 <CardDescription>
                   {insights.account.id} · {insights.account.currency} ·{" "}
                   {insights.account.timezone_name}
@@ -502,30 +502,30 @@ function MetaAdsInsights({ enabled }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Performance details</CardTitle>
+              <CardTitle>{t("Performance details")}</CardTitle>
               <CardDescription>
                 {summary?.date_start && summary?.date_stop
                   ? `${summary.date_start} – ${summary.date_stop}`
-                  : "Meta Ads performance for the selected period"}
+                  : t("Meta Ads performance for the selected period")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {items.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  No insights found for this period.
+                  {t("No insights found for this period.")}
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b text-left text-muted-foreground">
-                        <th className="px-3 py-3 font-medium">Item</th>
-                        <th className="px-3 py-3 font-medium">Spend</th>
-                        <th className="px-3 py-3 font-medium">Conversions</th>
-                        <th className="px-3 py-3 font-medium">Conv. rate</th>
-                        <th className="px-3 py-3 font-medium">ROAS</th>
-                        <th className="px-3 py-3 font-medium">Clicks</th>
-                        <th className="px-3 py-3 font-medium">Impressions</th>
+                      <tr className="border-b text-start text-muted-foreground">
+                        <th className="px-3 py-3 font-medium">{t("Item")}</th>
+                        <th className="px-3 py-3 font-medium">{t("Spend")}</th>
+                        <th className="px-3 py-3 font-medium">{t("Conversions")}</th>
+                        <th className="px-3 py-3 font-medium">{t("Conv. rate")}</th>
+                        <th className="px-3 py-3 font-medium">{t("ROAS")}</th>
+                        <th className="px-3 py-3 font-medium">{t("Clicks")}</th>
+                        <th className="px-3 py-3 font-medium">{t("Impressions")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -582,6 +582,7 @@ function MetaAdsInsights({ enabled }) {
 }
 
 export default function MetaAds() {
+  const { t } = useI18n();
   const { data, isLoading, isError, refetch } = useGet({
     key: ["meta-ads-settings"],
     url: "/sub_admin/meta_ads",
@@ -601,10 +602,10 @@ export default function MetaAds() {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 py-12">
           <p className="text-sm text-destructive">
-            Could not load Meta Ads settings.
+            {t("Could not load Meta Ads settings.")}
           </p>
           <Button variant="outline" onClick={() => refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         </CardContent>
       </Card>
@@ -618,9 +619,9 @@ export default function MetaAds() {
           <TrendingUp className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Meta Ads</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("Meta Ads")}</h1>
           <p className="text-sm text-muted-foreground">
-            Configure Meta Ads and monitor campaign performance.
+            {t("Configure Meta Ads and monitor campaign performance.")}
           </p>
         </div>
       </div>
@@ -628,7 +629,7 @@ export default function MetaAds() {
       <MetaAdsSettings key={metaAds?.updatedAt || "new"} metaAds={metaAds} />
       <div className="flex items-center gap-2">
         <BarChart3 className="h-5 w-5" />
-        <h2 className="text-xl font-semibold">Meta Ads insights</h2>
+        <h2 className="text-xl font-semibold">{t("Meta Ads insights")}</h2>
       </div>
       <MetaAdsInsights enabled={Boolean(metaAds?.status)} />
     </div>

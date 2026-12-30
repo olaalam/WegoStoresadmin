@@ -37,7 +37,7 @@ const formatMoney = (value) =>
 
 const formatDate = (value) =>
   value
-    ? new Date(value).toLocaleString("en-GB", {
+    ? new Date(value).toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
         dateStyle: "medium",
         timeStyle: "short",
       })

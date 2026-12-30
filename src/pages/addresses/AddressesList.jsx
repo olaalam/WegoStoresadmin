@@ -10,8 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useGet } from "@/hooks/useGet";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function AddressesList() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -70,7 +72,7 @@ export default function AddressesList() {
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
-            Open Map <ExternalLink className="h-3 w-3" />
+            {t("Open Map")}{" "}<ExternalLink className="h-3 w-3" />
           </a>
         ) : (
           <span className="text-muted-foreground text-xs">—</span>
@@ -87,7 +89,7 @@ export default function AddressesList() {
       }}
     >
       <SelectTrigger className="w-[220px]">
-        <SelectValue placeholder="Select Customer" />
+        <SelectValue placeholder={t("Select Customer")} />
       </SelectTrigger>
       <SelectContent>
         {customers.map((c) => (

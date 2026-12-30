@@ -64,7 +64,9 @@ const MODULE_GROUPS = [
 ];
 
 export function AppSidebar({ side = "left", items = adminNavItems }) {
-  const { open } = useSidebar();
+  const { open: desktopOpen, isMobile, setOpenMobile } = useSidebar();
+  // the mobile drawer always shows labels
+  const open = isMobile || desktopOpen;
   const { language, t } = useI18n();
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
@@ -128,6 +130,11 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
     }
   }, [location.pathname, visibleItems]);
 
+  // close the mobile drawer after picking a page
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [location.pathname, setOpenMobile]);
+
   const toggleMenu = (title, e) => {
     e?.stopPropagation();
     setOpenMenus((prev) =>
@@ -152,7 +159,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
           {open && (
             <div className="flex flex-col">
               <span className="sidebar-gradient-text text-lg font-black tracking-tight leading-none">
-                WegoStores
+                {t("WegoStores")}
               </span>
               <span className="mt-1 text-[11px] font-medium text-zinc-400">
                 {t("Store Admin")}
@@ -212,9 +219,11 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                       <SidebarMenuButton asChild tooltip={t(item.title)}>
                         <Link
                           to={targetUrl}
+                          aria-current={isActive ? "page" : undefined}
                           className={cn(
                             "group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 select-none",
                             open ? "justify-start" : "justify-center",
+                            open && hasSubItems && "pe-10",
                             isActive
                               ? "border border-white/15 bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-600 font-semibold text-white shadow-sm shadow-black/20"
                               : "text-zinc-300 hover:bg-white/8 hover:text-white"
@@ -238,29 +247,29 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                               <span className="sidebar-gradient-text text-sm font-medium truncate">
                                 {t(item.title)}
                               </span>
-                              {hasSubItems && (
-                                <span
-                                  className="ml-auto shrink-0 p-1 hover:bg-white/10 rounded-full transition-colors"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    toggleMenu(item.title, e);
-                                  }}
-                                >
-                                  {isOpen ? (
-                                    <ChevronDown size={16} />
-                                  ) : (
-                                    <ChevronRight size={16} />
-                                  )}
-                                </span>
-                              )}
                             </>
                           )}
                         </Link>
                       </SidebarMenuButton>
+                      {hasSubItems && open && (
+                        <button
+                          type="button"
+                          className="absolute end-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-zinc-200 hover:bg-white/10"
+                          aria-expanded={isOpen}
+                          aria-label={t("Toggle {title} menu", { title: t(item.title) })}
+                          onClick={(e) => toggleMenu(item.title, e)}
+                        >
+                          {isOpen ? (
+                            <ChevronDown size={16} />
+                          ) : (
+                            <ChevronRight size={16} className="rtl:rotate-180" />
+                          )}
+                        </button>
+                      )}
                     </SidebarMenuItem>
 
                     {hasSubItems && isOpen && open && (
-                      <div className="ml-6 mt-1 space-y-1 border-l border-white/10 pl-2">
+                      <div className="ms-6 mt-1 space-y-1 border-s border-white/10 ps-2">
                         {item.subItems.map((subItem) => {
                           const isOrderSubItem =
                             subItem.orderStatus !== undefined;
@@ -286,6 +295,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                               <SidebarMenuButton asChild>
                                 <Link
                                   to={subItem.url}
+                                  aria-current={isSubActive ? "page" : undefined}
                                   className={cn(
                                     "flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200",
                                     isSubActive
@@ -301,7 +311,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
                                   </span>
                                   {isOrderSubItem && (
                                     <span
-                                      className="ml-auto min-w-6 rounded-full bg-white/10 px-1.5 py-0.5 text-center text-[11px] tabular-nums text-zinc-300"
+                                      className="ms-auto min-w-6 rounded-full bg-white/10 px-1.5 py-0.5 text-center text-[11px] tabular-nums text-zinc-300"
                                       aria-label={
                                         orderCountsError
                                           ? t("{title} count unavailable", {
@@ -335,7 +345,7 @@ export function AppSidebar({ side = "left", items = adminNavItems }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/10 bg-transparent p-3 text-center text-[11px] text-zinc-500">
+      <SidebarFooter className="border-t border-white/10 bg-transparent p-3 text-center text-[11px] text-zinc-400">
         {open && t("WegoStores Admin v1.0")}
       </SidebarFooter>
     </Sidebar>

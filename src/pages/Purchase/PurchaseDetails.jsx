@@ -84,7 +84,7 @@ export default function PurchaseDetails() {
 
       <section className="ms-auto max-w-sm space-y-1 rounded-2xl border bg-card p-5 text-sm shadow-sm">
         {rows.map(([title, value]) => (
-          <div key={title} className="flex justify-between">
+          <div key={title} className="flex justify-between flex-wrap gap-2">
             <span className="text-muted-foreground">{t(title)}</span>
             <b className="tabular-nums">{money(value)}</b>
           </div>

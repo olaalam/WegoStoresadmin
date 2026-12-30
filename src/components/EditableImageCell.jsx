@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMutation } from "@/hooks/useMutation";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n/I18nProvider";
 
 /**
  * Displays an image thumbnail in a table cell. Clicking it opens a dialog
@@ -28,6 +29,7 @@ export default function EditableImageCell({
   className,
   fallbackText,
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(src || "");
@@ -60,7 +62,7 @@ export default function EditableImageCell({
   const handleSave = (e) => {
     e.preventDefault();
     if (!selectedFile) {
-      toast.error("Please select an image file");
+      toast.error(t("Please select an image file"));
       return;
     }
     const fd = new FormData();
@@ -73,7 +75,7 @@ export default function EditableImageCell({
       <button
         type="button"
         onClick={handleOpen}
-        title="Click to edit image"
+        title={t("Click to edit image")}
         className="group relative inline-flex items-center justify-center cursor-pointer"
       >
         {src ? (
@@ -95,7 +97,7 @@ export default function EditableImageCell({
             {fallbackText || <ImageIcon className="h-4 w-4" />}
           </div>
         )}
-        <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute -bottom-1 -end-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow opacity-0 group-hover:opacity-100 transition-opacity">
           <Pencil className="h-2.5 w-2.5" />
         </span>
       </button>
@@ -103,14 +105,14 @@ export default function EditableImageCell({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Update Image</DialogTitle>
+            <DialogTitle>{t("Update Image")}</DialogTitle>
             <DialogDescription>
-              Choose a new image file to update only this image.
+              {t("Choose a new image file to update only this image.")}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSave} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="inline-image-file">Image File</Label>
+              <Label htmlFor="inline-image-file">{t("Image File")}</Label>
               <Input
                 id="inline-image-file"
                 type="file"
@@ -123,7 +125,7 @@ export default function EditableImageCell({
               <div className="flex justify-center">
                 <img
                   src={previewUrl}
-                  alt="Preview"
+                  alt={t("Preview")}
                   className="h-28 w-28 rounded-xl object-cover border bg-muted"
                 />
               </div>
@@ -135,13 +137,13 @@ export default function EditableImageCell({
                 variant="outline"
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                 )}
-                Save Image
+                {t("Save Image")}
               </Button>
             </DialogFooter>
           </form>

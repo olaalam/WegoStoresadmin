@@ -32,7 +32,7 @@ function FilterSelect({ label, value, onChange, options }) {
         <option value="">{t("All")}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>
@@ -85,7 +85,7 @@ export default function Waste() {
         header: "Date",
         cell: ({ row }) =>
           row.original.createdAt
-            ? new Date(row.original.createdAt).toLocaleString("en-GB", {
+            ? new Date(row.original.createdAt).toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
                 dateStyle: "medium",
                 timeStyle: "short",
               })

@@ -132,7 +132,7 @@ export default function TransferDetails() {
               )}
               <span className="inline-flex items-center gap-1.5 tabular-nums">
                 <Calendar className="h-3.5 w-3.5" />
-                {new Date(transfer.createdAt).toLocaleString("en-GB", {
+                {new Date(transfer.createdAt).toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
@@ -195,7 +195,7 @@ export default function TransferDetails() {
 
       {/* Line Items */}
       <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-        <div className="flex items-center justify-between border-b bg-muted/30 px-6 py-3.5">
+        <div className="flex items-center justify-between border-b bg-muted/30 px-6 py-3.5 flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Package className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-semibold">{t("Products")}</h2>
@@ -216,7 +216,7 @@ export default function TransferDetails() {
                 key={index}
                 className="space-y-3 px-6 py-4 transition-colors hover:bg-muted/20"
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="min-w-0 space-y-1">
                     <p className="text-sm font-semibold text-foreground">
                       {line.productName ?? line.name}

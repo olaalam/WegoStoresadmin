@@ -309,12 +309,12 @@ function PurchaseForm({ id, record }) {
             </div>
             <dl className="space-y-1 text-sm">
               {[["Items Total", itemsTotal], ["General Tax", taxAmount]].map(([title, value]) => (
-                <div key={title} className="flex justify-between">
+                <div key={title} className="flex justify-between flex-wrap gap-2">
                   <dt className="text-muted-foreground">{t(title)}</dt>
                   <dd className="tabular-nums">{money(value)}</dd>
                 </div>
               ))}
-              <div className="flex justify-between border-t pt-2 text-lg font-extrabold">
+              <div className="flex justify-between border-t pt-2 text-lg font-extrabold flex-wrap gap-2">
                 <dt>{t("Grand Total")}</dt>
                 <dd className="tabular-nums">{money(grandTotal)}</dd>
               </div>
@@ -361,7 +361,7 @@ function PurchaseForm({ id, record }) {
                 </Button>
               </>
             )}
-            <div className="flex justify-between text-sm">
+            <div className="flex justify-between text-sm flex-wrap gap-2">
               <span className="text-muted-foreground">{t("Remaining")}</span>
               <b className="tabular-nums">{money(remaining)}</b>
             </div>

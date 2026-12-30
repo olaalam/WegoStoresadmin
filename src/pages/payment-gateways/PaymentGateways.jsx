@@ -327,7 +327,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Environment</Label>
+              <Label>{t("Environment")}</Label>
               <Select
                 value={form.environment}
                 onValueChange={(v) => setForm({ ...form, environment: v })}
@@ -383,7 +383,7 @@ function GatewayConfigPanel({ gateway }) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Mode</Label>
+              <Label>{t("Mode")}</Label>
               <Select
                 value={form.type}
                 onValueChange={(v) => setForm({ ...form, type: v })}
@@ -490,7 +490,7 @@ function GatewayConfigPanel({ gateway }) {
         {gateway.key === "kashier" && (
           <>
             <div className="space-y-2">
-              <Label>API Key *</Label>
+              <Label>{t("API Key *")}</Label>
               <Input
                 value={form.api_key}
                 onChange={(e) => setForm({ ...form, api_key: e.target.value })}
@@ -573,9 +573,9 @@ function GatewayConfigPanel({ gateway }) {
       <div className="flex justify-end pt-4 border-t">
         <Button type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="me-2 h-4 w-4 animate-spin" />
           ) : (
-            <Save className="mr-2 h-4 w-4" />
+            <Save className="me-2 h-4 w-4" />
           )}
           {t("Save {gateway} Settings", { gateway: gateway.label })}
         </Button>
@@ -585,6 +585,7 @@ function GatewayConfigPanel({ gateway }) {
 }
 
 export default function PaymentGateways() {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState("gedia");
   const currentGateway =
     GATEWAYS.find((gateway) => (gateway.tabKey || gateway.key) === activeTab) ||
@@ -595,10 +596,10 @@ export default function PaymentGateways() {
       <CardHeader className="border-b border-border/50">
         <div className="flex items-center gap-2">
           <Landmark className="h-5 w-5 text-primary" />
-          <CardTitle className="text-2xl font-bold">Payment Gateways</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t("Payment Gateways")}</CardTitle>
         </div>
         <CardDescription>
-          Configure your store&apos;s payment gateway credentials and callback settings.
+          {t("Configure your store's payment gateway credentials and callback settings.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6 space-y-6">
@@ -610,7 +611,7 @@ export default function PaymentGateways() {
               variant={activeTab === (g.tabKey || g.key) ? "default" : "outline"}
               onClick={() => setActiveTab(g.tabKey || g.key)}
             >
-              {g.label}
+              {t(g.label)}
             </Button>
           ))}
         </div>

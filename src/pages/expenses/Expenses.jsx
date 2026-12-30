@@ -44,7 +44,7 @@ function FilterSelect({ label, value, onChange, options, disabled = false }) {
         <option value="">{t("All")}</option>
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {t(opt.label)}
           </option>
         ))}
       </select>
@@ -122,7 +122,7 @@ export default function Expenses() {
         header: "Date",
         cell: ({ row }) =>
           row.original.createdAt
-            ? new Date(row.original.createdAt).toLocaleString("en-GB", {
+            ? new Date(row.original.createdAt).toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
                 dateStyle: "medium",
                 timeStyle: "short",
               })

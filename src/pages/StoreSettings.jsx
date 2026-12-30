@@ -186,7 +186,7 @@ function StoreSettingsForm({ settings }) {
       installmentInterestRate < 0 ||
       installmentInterestRate > 100
     ) {
-      toast.error("Installment interest rate must be a number from 0 to 100");
+      toast.error(t("Installment interest rate must be a number from 0 to 100"));
       return;
     }
     if (
@@ -196,7 +196,7 @@ function StoreSettingsForm({ settings }) {
       installmentMinDownPaymentPercent > 100
     ) {
       toast.error(
-        "Minimum down payment percent must be a number from 0 to 100"
+        t("Minimum down payment percent must be a number from 0 to 100")
       );
       return;
     }
@@ -205,7 +205,7 @@ function StoreSettingsForm({ settings }) {
       !Number.isInteger(installmentMaxMonths) ||
       installmentMaxMonths <= 0
     ) {
-      toast.error("Maximum installment months must be a whole number above 0");
+      toast.error(t("Maximum installment months must be a whole number above 0"));
       return;
     }
 
@@ -268,7 +268,7 @@ function StoreSettingsForm({ settings }) {
   return (
     <div className="mx-auto max-w-7xl space-y-7 pb-4">
       <header className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-card via-card to-muted/60 p-6 shadow-sm sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
+        <div className="pointer-events-none absolute -end-10 -top-16 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             <div className="rounded-2xl bg-primary p-3.5 text-primary-foreground shadow-md">
@@ -388,7 +388,7 @@ function StoreSettingsForm({ settings }) {
                       setRemoveLogo(true);
                     }}
                   >
-                    <X className="mr-1 h-4 w-4" />
+                    <X className="me-1 h-4 w-4" />
                     {t("Remove logo")}
                   </Button>
                 )}
@@ -427,10 +427,10 @@ function StoreSettingsForm({ settings }) {
                 id="settings-currency"
                 value={form.currency}
                 onChange={setField("currency")}
-                placeholder="EGP"
+                placeholder={t("EGP")}
               />
             </div>
-            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-1">
+            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-1 flex-wrap gap-2">
               <div className="space-y-1">
                 <Label htmlFor="settings-review-active">{t("Customer reviews")}</Label>
                 <p className="text-xs text-muted-foreground">
@@ -446,7 +446,7 @@ function StoreSettingsForm({ settings }) {
               />
             </div>
             <div className="space-y-3 rounded-lg border p-4 sm:col-span-2 xl:col-span-1">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="space-y-1">
                   <Label htmlFor="settings-pos-enabled">{t("POS settings")}</Label>
                   <p className="text-xs text-muted-foreground">
@@ -467,7 +467,7 @@ function StoreSettingsForm({ settings }) {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="space-y-1">
                   <Label htmlFor="settings-stock-purchase">
                     {t("Direct stock purchase adjustments")}
@@ -491,7 +491,7 @@ function StoreSettingsForm({ settings }) {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="space-y-1">
                   <Label htmlFor="settings-online-with-pos">
                     {t("Fulfill online orders from branch stock")}
@@ -818,7 +818,7 @@ function StoreSettingsForm({ settings }) {
           </CardContent>
         </Card>
 
-        <div className="sticky bottom-3 z-20 flex items-center justify-between gap-4 rounded-2xl border bg-background/90 p-3 shadow-lg backdrop-blur-md sm:px-5">
+        <div className="sticky bottom-3 z-20 flex items-center justify-between gap-4 rounded-2xl border bg-background/90 p-3 shadow-lg backdrop-blur-md sm:px-5 flex-wrap">
           <div className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex">
             <Settings className="h-4 w-4" />
             <span>{t("Your changes are saved when you select Save settings.")}</span>

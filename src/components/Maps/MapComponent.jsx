@@ -17,6 +17,7 @@ import L from "leaflet";
 import { useEffect, useState } from "react";
 import { Search, MapPin, LocateFixed, Loader2, Undo2, Redo2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/I18nProvider";
 
 // نفس باليتة الألوان المستخدمة في صفحة ZoneMap الرئيسية
 // عشان كل منطقة تبقى واضحة بلونها بدل ما كلهم يبقوا رمادي موحد
@@ -138,6 +139,7 @@ const MapComponent = ({
     onPointsChange,              // اختياري: بتتنادى بالنقاط كل ما تتغير
     polygonFieldName,            // اختياري: اسم حقل في الفورم تتخزن فيه النقاط (مثلا "customCoordinates")
 }) => {
+  const { t } = useI18n();
     const watchedAddress = form.watch("address");
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -226,7 +228,7 @@ const MapComponent = ({
 
     const handleUseCurrentLocation = () => {
         if (!navigator.geolocation) {
-            toast.error("Your browser does not support location access.");
+            toast.error(t("Your browser does not support location access."));
             return;
         }
 
@@ -237,14 +239,14 @@ const MapComponent = ({
                     applyLocation({ lat: coords.latitude, lng: coords.longitude });
                     await tryGeocode(coords.latitude, coords.longitude, form);
                 } catch (error) {
-                    toast.error(error.message || "Could not use your current location.");
+                    toast.error(error.message || t("Could not use your current location."));
                 } finally {
                     setIsLocating(false);
                 }
             },
             (error) => {
                 setIsLocating(false);
-                toast.error(error.message || "Could not access your current location.");
+                toast.error(error.message || t("Could not access your current location."));
             },
             { enableHighAccuracy: true, timeout: 10000 }
         );
@@ -382,7 +384,7 @@ const MapComponent = ({
                         ) : (
                             <LocateFixed className="h-4 w-4" />
                         )}
-                        {isLocating ? "Getting your location..." : "Use my current location"}
+                        {isLocating ? t("Getting your location...") : t("Use my current location")}
                     </button>
 
                     {suggestions.length > 0 && (
@@ -418,7 +420,7 @@ const MapComponent = ({
                         type="button"
                         onClick={handleUndo}
                         disabled={!canUndo}
-                        title="تراجع (Ctrl+Z)"
+                        title={t("Undo (Ctrl+Z)")}
                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white shadow border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <Undo2 className="h-4 w-4" />
@@ -429,7 +431,7 @@ const MapComponent = ({
                         type="button"
                         onClick={handleRedo}
                         disabled={!canRedo}
-                        title="إعادة (Ctrl+Shift+Z)"
+                        title={t("Redo (Ctrl+Shift+Z)")}
                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white shadow border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <Redo2 className="h-4 w-4" />
@@ -582,11 +584,11 @@ const MapComponent = ({
                     id="address"
                     value={watchedAddress || ""}
                     onChange={(e) => form.setValue("address", e.target.value, { shouldValidate: true })}
-                    placeholder="Type your address or select a place on the map..."
+                    placeholder={t("Type your address or select a place on the map...")}
                     className="w-full bg-white rounded-xl shadow-sm border-slate-200 h-9 text-sm"
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                    Location fills available street and building details. Enter floor and notes manually.
+                    {t("Location fills available street and building details. Enter floor and notes manually.")}
                 </p>
             </div>
         </div>

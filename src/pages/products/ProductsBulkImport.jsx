@@ -159,7 +159,7 @@ export default function ProductsBulkImport({
             />
             {file && (
               <p className="text-sm text-muted-foreground">
-                {file.name} · {(file.size / (1024 * 1024)).toFixed(2)} MB
+                {file.name} · {(file.size / (1024 * 1024)).toFixed(2)}{" "}{t("MB")}
               </p>
             )}
 
@@ -254,7 +254,7 @@ export default function ProductsBulkImport({
                     <div className="space-y-2">
                       <h4 className="font-medium">{t("Preview")}</h4>
                       <div className="max-h-48 overflow-auto rounded-lg border">
-                        <table className="w-full text-left text-sm">
+                        <table className="w-full text-start text-sm">
                           <thead className="sticky top-0 bg-muted">
                             <tr>
                               <th className="p-2">{t("Row")}</th>

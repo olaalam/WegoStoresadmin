@@ -146,7 +146,7 @@ function EmptyState({ icon: Icon, text }) {
 function HeroPattern() {
   return (
     <svg
-      className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[55%] text-white sm:block"
+      className="pointer-events-none absolute inset-y-0 end-0 hidden h-full w-[55%] text-white sm:block"
       viewBox="0 0 400 220"
       preserveAspectRatio="xMaxYMid slice"
       fill="none"
@@ -180,6 +180,7 @@ function HeroPattern() {
 /* ------------------------------------------------------------------ */
 
 function DonutChart({ segments, total }) {
+  const { t } = useI18n();
   const r = 72;
   const c = 2 * Math.PI * r;
   let offset = 0;
@@ -235,7 +236,7 @@ function DonutChart({ segments, total }) {
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-extrabold tracking-tight">{total}</span>
         <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          Orders
+          {t("Orders")}
         </span>
       </div>
     </div>
@@ -269,7 +270,7 @@ function RevenueChart({ data }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex min-h-[40px] items-center justify-between gap-3 rounded-xl bg-muted/50 px-3 py-2 text-xs">
+      <div className="flex min-h-[40px] items-center justify-between gap-3 rounded-xl bg-muted/50 px-3 py-2 text-xs flex-wrap">
         {activeItem ? (
           <>
             <span className="font-semibold">{monthLabel(activeItem.month, language)}</span>
@@ -567,7 +568,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       {/* Dark Gradient Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-950 via-zinc-800 to-zinc-600 p-6 text-white shadow-xl shadow-black/15 sm:p-8">
-        <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 -end-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-zinc-300/10 blur-3xl" />
         <HeroPattern />
 
@@ -596,8 +597,8 @@ export default function Dashboard() {
           return (
             <Link key={stat.title} to={stat.to} className="group block">
               <Card className="relative h-full overflow-hidden rounded-2xl border-border/70 bg-gradient-to-br from-card via-card to-zinc-100/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl hover:shadow-black/5 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/70">
-                <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-zinc-500/[0.06] dark:bg-white/[0.04]" />
-                <div className="pointer-events-none absolute -right-2 -top-2 h-12 w-12 rounded-full border border-zinc-500/15 dark:border-white/10" />
+                <div className="pointer-events-none absolute -end-8 -top-8 h-24 w-24 rounded-full bg-zinc-500/[0.06] dark:bg-white/[0.04]" />
+                <div className="pointer-events-none absolute -end-2 -top-2 h-12 w-12 rounded-full border border-zinc-500/15 dark:border-white/10" />
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
                     {t(stat.title)}
@@ -696,7 +697,7 @@ export default function Dashboard() {
                     className="relative overflow-hidden rounded-2xl border-border/70 shadow-sm"
                   >
                     <div
-                      className={`pointer-events-none absolute -bottom-6 -right-6 h-28 w-28 bg-gradient-to-br opacity-[0.12] ${kpi.tone} ${kpi.round ?? ""}`}
+                      className={`pointer-events-none absolute -bottom-6 -end-6 h-28 w-28 bg-gradient-to-br opacity-[0.12] ${kpi.tone} ${kpi.round ?? ""}`}
                       style={kpi.shape ? { clipPath: kpi.shape } : { transform: "rotate(18deg)" }}
                     />
                     <CardContent className="flex items-center gap-4 p-5">
@@ -761,7 +762,7 @@ export default function Dashboard() {
                       .map((s) => (
                         <div
                           key={s.value + s.label}
-                          className="flex items-center justify-between gap-2 text-xs"
+                          className="flex items-center justify-between gap-2 text-xs flex-wrap"
                         >
                           <span className="flex items-center gap-2 text-muted-foreground">
                             <span
@@ -772,7 +773,7 @@ export default function Dashboard() {
                           </span>
                           <span className="font-semibold">
                             {s.value}
-                            <span className="ml-1 font-normal text-muted-foreground">
+                            <span className="ms-1 font-normal text-muted-foreground">
                               ({totalOrders ? Math.round((s.value / totalOrders) * 100) : 0}%)
                             </span>
                           </span>
@@ -792,17 +793,17 @@ export default function Dashboard() {
                   className="group relative overflow-hidden rounded-xl border border-border/70 bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <span
-                    className="absolute inset-y-0 left-0 w-1.5"
+                    className="absolute inset-y-0 start-0 w-1.5"
                     style={{ background: color }}
                   />
                   <div
-                    className="pointer-events-none absolute -right-4 -top-4 h-14 w-14 rotate-12 rounded-lg opacity-[0.12]"
+                    className="pointer-events-none absolute -end-4 -top-4 h-14 w-14 rotate-12 rounded-lg opacity-[0.12]"
                     style={{ background: color }}
                   />
-                  <p className="pl-2 text-xs text-muted-foreground">
+                  <p className="ps-2 text-xs text-muted-foreground">
                     {t("{status} Orders", { status: t(label) })}
                   </p>
-                  <p className="mt-1 pl-2 text-2xl font-bold">
+                  <p className="mt-1 ps-2 text-2xl font-bold">
                     {dashboardLoading ? "—" : ordersByStatus[value] ?? 0}
                   </p>
                 </Link>
@@ -862,11 +863,11 @@ export default function Dashboard() {
                                 })}
                               </p>
                             </div>
-                            <span className="text-right text-xs font-bold">
+                            <span className="text-end text-xs font-bold">
                               {formatMoney(product.total_revenue)}
                             </span>
                           </div>
-                          <div className="ml-11 h-1.5 overflow-hidden rounded-full bg-muted">
+                          <div className="ms-11 h-1.5 overflow-hidden rounded-full bg-muted">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-zinc-800 to-zinc-500 transition-all"
                               style={{ width: `${Math.max(4, (sold / maxSold) * 100)}%` }}
@@ -901,7 +902,7 @@ export default function Dashboard() {
                           className="relative overflow-hidden rounded-xl border border-border/70 p-3"
                         >
                           <div
-                            className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-zinc-500/10 to-transparent"
+                            className="pointer-events-none absolute inset-y-0 start-0 bg-gradient-to-r from-zinc-500/10 to-transparent"
                             style={{ width: `${Math.max(6, (spent / maxSpent) * 100)}%` }}
                           />
                           <div className="relative flex items-center gap-3">
@@ -934,7 +935,7 @@ export default function Dashboard() {
                                 {customer.phone || customer.email || "—"}
                               </p>
                             </div>
-                            <div className="text-right">
+                            <div className="text-end">
                               <p className="text-sm font-bold">{formatMoney(spent)}</p>
                               <p className="text-[11px] text-muted-foreground">
                                 {t("{count} orders", {

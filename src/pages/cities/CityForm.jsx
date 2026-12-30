@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
+import { useI18n } from "@/i18n/I18nProvider";
 
 // The API may return name as { en, ar }, as ["Cairo", "القاهرة"], or as a plain string
 const pickName = (name, lang) => {
@@ -14,6 +15,7 @@ const pickName = (name, lang) => {
 };
 
 export default function CityForm() {
+  const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,7 +56,7 @@ export default function CityForm() {
   ];
 
   if (isEdit && isLoading && !initialFromState) {
-    return <div className="p-6 text-sm text-muted-foreground">Loading city…</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t("Loading city…")}</div>;
   }
 
   return (

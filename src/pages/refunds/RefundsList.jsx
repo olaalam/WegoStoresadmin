@@ -38,7 +38,7 @@ function formatDate(value) {
 
 export default function RefundsList() {
   const navigate = useNavigate();
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [status, setStatus] = useState(ALL);
@@ -122,9 +122,9 @@ export default function RefundsList() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Refunds</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("Refunds")}</h1>
         <p className="text-sm text-muted-foreground">
-          Review customer refund requests and update their status.
+          {t("Review customer refund requests and update their status.")}
         </p>
       </div>
 
@@ -137,9 +137,9 @@ export default function RefundsList() {
               setStatus(item.key);
               setPage(1);
             }}
-            className="rounded-xl border bg-card p-4 text-left shadow-sm transition hover:border-zinc-400"
+            className="rounded-xl border bg-card p-4 text-start shadow-sm transition hover:border-zinc-400"
           >
-            <div className="text-sm text-muted-foreground">{item.label}</div>
+            <div className="text-sm text-muted-foreground">{t(item.label)}</div>
             <div className="mt-1 text-2xl font-bold">
               {countsQuery.isLoading ? "—" : Number(counts[item.key]) || 0}
             </div>
@@ -154,7 +154,7 @@ export default function RefundsList() {
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Customer, phone, or order number"
+          placeholder={t("Customer, phone, or order number")}
         />
         <Select
           value={status}
@@ -164,13 +164,13 @@ export default function RefundsList() {
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="All statuses" />
+            <SelectValue placeholder={t("All statuses")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="approve">Approved</SelectItem>
-            <SelectItem value="reject">Rejected</SelectItem>
+            <SelectItem value={ALL}>{t("All statuses")}</SelectItem>
+            <SelectItem value="pending">{t("Pending")}</SelectItem>
+            <SelectItem value="approve">{t("Approved")}</SelectItem>
+            <SelectItem value="reject">{t("Rejected")}</SelectItem>
           </SelectContent>
         </Select>
         <Input
@@ -180,7 +180,7 @@ export default function RefundsList() {
             setDateFrom(event.target.value);
             setPage(1);
           }}
-          aria-label="Date from"
+          aria-label={t("Date from")}
         />
         <Input
           type="date"
@@ -189,7 +189,7 @@ export default function RefundsList() {
             setDateTo(event.target.value);
             setPage(1);
           }}
-          aria-label="Date to"
+          aria-label={t("Date to")}
         />
         <Select
           value={orderId}
@@ -199,10 +199,10 @@ export default function RefundsList() {
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="All orders" />
+            <SelectValue placeholder={t("All orders")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All orders</SelectItem>
+            <SelectItem value={ALL}>{t("All orders")}</SelectItem>
             {orders.map((order) => (
               <SelectItem key={order.id} value={order.id}>
                 {order.name}
@@ -218,10 +218,10 @@ export default function RefundsList() {
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="All customers" />
+            <SelectValue placeholder={t("All customers")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All customers</SelectItem>
+            <SelectItem value={ALL}>{t("All customers")}</SelectItem>
             {customers.map((customer) => (
               <SelectItem key={customer.id} value={customer.id}>
                 {customer.name}
@@ -230,10 +230,10 @@ export default function RefundsList() {
             ))}
           </SelectContent>
         </Select>
-        <Button type="submit">Apply</Button>
+        <Button type="submit">{t("Apply")}</Button>
         <Button type="button" variant="ghost" onClick={resetFilters}>
-          <RotateCcw className="mr-2 h-4 w-4" />
-          Reset
+          <RotateCcw className="me-2 h-4 w-4" />
+          {t("Reset")}
         </Button>
       </form>
 
@@ -244,21 +244,21 @@ export default function RefundsList() {
           </div>
         ) : refundsQuery.isError ? (
           <div className="flex h-48 flex-col items-center justify-center gap-3">
-            <p className="text-sm text-destructive">Could not load refunds.</p>
+            <p className="text-sm text-destructive">{t("Could not load refunds.")}</p>
             <Button variant="outline" onClick={() => refundsQuery.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Order</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Order")}</TableHead>
+                <TableHead>{t("Customer")}</TableHead>
+                <TableHead>{t("Amount")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
+                <TableHead>{t("Created")}</TableHead>
+                <TableHead className="text-end">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -269,7 +269,7 @@ export default function RefundsList() {
                   </TableCell>
                   <TableCell>
                     <div className="font-medium">
-                      {refund.customer_name || "Guest"}
+                      {refund.customer_name || t("Guest")}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {refund.customer_phone || "—"}
@@ -285,12 +285,12 @@ export default function RefundsList() {
                     </Badge>
                   </TableCell>
                   <TableCell>{formatDate(refund.createdAt)}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => navigate(`/refunds/${refund.id}`)}
-                      aria-label={`View refund ${refund.order_number || refund.id}`}
+                      aria-label={t("View refund {number}", { number: refund.order_number || refund.id })}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
@@ -303,7 +303,7 @@ export default function RefundsList() {
                     colSpan={6}
                     className="h-32 text-center text-muted-foreground"
                   >
-                    No refunds found.
+                    {t("No refunds found.")}
                   </TableCell>
                 </TableRow>
               )}
@@ -313,10 +313,10 @@ export default function RefundsList() {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between text-sm text-muted-foreground flex-wrap gap-2">
           <span>
-            Page {pagination.page ?? page} of {totalPages} (
-            {pagination.total ?? refunds.length} total)
+            {t("Page")}{" "}{pagination.page ?? page}{" "}{t("of")}{" "}{totalPages} (
+            {pagination.total ?? refunds.length}{" "}{t("total)")}
           </span>
           <div className="flex gap-2">
             <Button
@@ -325,7 +325,7 @@ export default function RefundsList() {
               disabled={page <= 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
             >
-              Previous
+              {t("Previous")}
             </Button>
             <Button
               variant="outline"
@@ -335,7 +335,7 @@ export default function RefundsList() {
                 setPage((current) => Math.min(totalPages, current + 1))
               }
             >
-              Next
+              {t("Next")}
             </Button>
           </div>
         </div>

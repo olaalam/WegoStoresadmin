@@ -106,7 +106,7 @@ export default function UpgradePackage() {
   return (
     <main dir={language === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-gradient-to-br from-zinc-100 via-white to-zinc-200 px-4 py-10 text-zinc-950 dark:from-zinc-950 dark:via-zinc-900 dark:to-black dark:text-zinc-100 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           {!blockedToUpgrade ? (
             <Button
               type="button"
@@ -140,7 +140,7 @@ export default function UpgradePackage() {
             aria-label={t("Switch language")}
           >
             <Languages className="h-4 w-4" />
-            {language === "en" ? "العربية" : "English"}
+            {language === "en" ? "العربية" : t("English")}
           </Button>
         </div>
 
@@ -356,7 +356,7 @@ export default function UpgradePackage() {
                       className="w-full bg-gradient-to-r from-zinc-700 via-zinc-900 to-black text-white hover:from-zinc-800 hover:via-black"
                     >
                       {createOrderMutation.isPending && (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="me-2 h-4 w-4 animate-spin" />
                       )}
                       {t("Submit package order")}
                     </Button>

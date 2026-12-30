@@ -125,7 +125,7 @@ function MultiSelectField({
             hasError && "border-destructive text-destructive"
           )}
         >
-          <span className="truncate text-left">
+          <span className="truncate text-start">
             {selectedOptions?.length
               ? selectedOptions.length === 1
                 ? t(selectedOptions[0].label)
@@ -136,7 +136,7 @@ function MultiSelectField({
                   label: t(fieldItem.label),
                 })}
           </span>
-          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -164,7 +164,7 @@ function MultiSelectField({
                   >
                     <Check
                       className={cn(
-                        "mr-2 size-4",
+                        "me-2 size-4",
                         selected ? "opacity-100" : "opacity-0"
                       )}
                     />
@@ -397,6 +397,7 @@ const AddPage = ({
                       return (
                         <div className="space-y-3">
                           <Input
+                            id={fieldItem.name}
                             type="file"
                             accept={fieldItem.accept || "image/*"}
                             onChange={(e) => {
@@ -414,7 +415,7 @@ const AddPage = ({
                             <div className="relative w-28 h-28 border rounded-lg overflow-hidden bg-muted">
                               <img
                                 src={previewUrl}
-                                alt="Preview"
+                                alt={t("Preview")}
                                 className="w-full h-full object-cover"
                               />
                             </div>
@@ -445,6 +446,7 @@ const AddPage = ({
                       defaultValue={initialData?.[fieldItem.name] ?? true}
                       render={({ field: { onChange: formOnChange, value } }) => (
                         <Switch
+                          id={fieldItem.name}
                           checked={!!value}
                           onCheckedChange={(checked) => {
                             formOnChange(checked);
@@ -457,6 +459,9 @@ const AddPage = ({
                 ) : fieldItem.type === "textarea" ? (
                   <textarea
                     id={fieldItem.name}
+                    aria-invalid={!!errors[fieldItem.name]}
+                    aria-required={!!isRequired}
+                    aria-describedby={errors[fieldItem.name] ? `${fieldItem.name}-error` : undefined}
                     rows={3}
                     placeholder={t(fieldItem.placeholder || "")}
                     {...register(fieldItem.name, {
@@ -470,6 +475,9 @@ const AddPage = ({
                 ) : (
                   <Input
                     id={fieldItem.name}
+                    aria-invalid={!!errors[fieldItem.name]}
+                    aria-required={!!isRequired}
+                    aria-describedby={errors[fieldItem.name] ? `${fieldItem.name}-error` : undefined}
                     type={fieldItem.type || "text"}
                     placeholder={fieldItem.placeholder}
                     step={fieldItem.type === "number" ? "any" : undefined}
@@ -485,7 +493,7 @@ const AddPage = ({
                 )}
 
                 {errors[fieldItem.name] && (
-                  <p className="text-destructive text-xs">
+                  <p id={`${fieldItem.name}-error`} role="alert" className="text-destructive text-xs">
                     {t("This field is required")}
                   </p>
                 )}
@@ -508,7 +516,7 @@ const AddPage = ({
               onClick={handleCancel}
               className="w-full md:w-32"
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               type="submit"
@@ -517,13 +525,13 @@ const AddPage = ({
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t("Saving...")}
                 </>
               ) : (
                 <>
-                  <Save className="mr-2 h-4 w-4" />
-                  {isEdit ? "Update" : "Save"}
+                  <Save className="me-2 h-4 w-4" />
+                  {isEdit ? t("Update") : t("Save")}
                 </>
               )}
             </Button>

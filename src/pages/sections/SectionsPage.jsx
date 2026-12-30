@@ -78,6 +78,7 @@ const isEmpty = (v) =>
 
 // ===== عرض قيمة واحدة بشكل مفهوم =====
 function ValueView({ fieldKey, value }) {
+  const { t } = useI18n();
   if (isEmpty(value)) {
     return <span className="text-muted-foreground">—</span>;
   }
@@ -91,7 +92,7 @@ function ValueView({ fieldKey, value }) {
             : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
         }`}
       >
-        {value ? "Yes" : "No"}
+        {value ? t("Yes") : t("No")}
       </span>
     );
   }
@@ -117,7 +118,7 @@ function ValueView({ fieldKey, value }) {
         rel="noreferrer"
         className="inline-flex items-center gap-1 break-all text-primary underline-offset-2 hover:underline"
       >
-        Open link
+        {t("Open link")}
         <ExternalLink className="h-3 w-3" />
       </a>
     );
@@ -171,7 +172,7 @@ function FieldsList({ data }) {
   return (
     <dl className="space-y-2.5 text-sm">
       {entries.map(([key, value]) => (
-        <div key={key} className="grid grid-cols-3 items-start gap-3">
+        <div key={key} className="grid grid-cols-1 items-start gap-1 sm:grid-cols-3 sm:gap-3">
           <dt className="text-xs font-medium text-muted-foreground">
             {humanize(key)}
           </dt>
@@ -186,16 +187,17 @@ function FieldsList({ data }) {
 
 // ===== محتوى الـ Preview =====
 function SectionPreview({ section }) {
+  const { t } = useI18n();
   const items = Array.isArray(section?.data) ? section.data : [];
   const settings = section?.settings ?? {};
 
   return (
-    <div className="max-h-[70vh] space-y-5 overflow-y-auto pr-1">
+    <div className="max-h-[70vh] space-y-5 overflow-y-auto pe-1">
       {/* معلومات عامة */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {section?.theme_name && (
           <span className="rounded-md border bg-muted/50 px-2 py-0.5 font-mono text-foreground">
-            Theme: {section.theme_name}
+            {t("Theme:")}{" "}{section.theme_name}
           </span>
         )}
         {section?.type && (
@@ -204,7 +206,7 @@ function SectionPreview({ section }) {
           </span>
         )}
         <span className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">
-          Order: {section?.order ?? "—"}
+          {t("Order:")}{" "}{section?.order ?? "—"}
         </span>
         <span
           className={`rounded-full px-2 py-0.5 font-medium ${
@@ -213,14 +215,14 @@ function SectionPreview({ section }) {
               : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
           }`}
         >
-          {section?.status ? "Active" : "Inactive"}
+          {section?.status ? t("Active") : t("Inactive")}
         </span>
       </div>
 
       {/* الإعدادات */}
       {!isEmpty(settings) && (
         <div className="space-y-2">
-          <h4 className="text-sm font-semibold text-foreground">Settings</h4>
+          <h4 className="text-sm font-semibold text-foreground">{t("Settings")}</h4>
           <div className="rounded-lg border bg-muted/30 p-3">
             <FieldsList data={settings} />
           </div>
@@ -230,12 +232,12 @@ function SectionPreview({ section }) {
       {/* المحتوى */}
       <div className="space-y-2">
         <h4 className="text-sm font-semibold text-foreground">
-          Content ({items.length} {items.length === 1 ? "item" : "items"})
+          {t("Content (")}{items.length} {items.length === 1 ? t("item") : t("items")})
         </h4>
 
         {items.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-            No content added yet
+            {t("No content added yet")}
           </p>
         ) : (
           <div className="space-y-3">
@@ -243,7 +245,7 @@ function SectionPreview({ section }) {
               <div key={idx} className="rounded-lg border bg-muted/30 p-3">
                 {items.length > 1 && (
                   <p className="mb-2 text-xs font-semibold text-muted-foreground">
-                    Item {idx + 1}
+                    {t("Item")}{" "}{idx + 1}
                   </p>
                 )}
                 {item && typeof item === "object" ? (
@@ -360,7 +362,7 @@ export default function Sections() {
             : [];
           return (
             <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-              {items.length} {items.length === 1 ? "item" : "items"}
+              {items.length} {items.length === 1 ? t("item") : t("items")}
             </span>
           );
         },
@@ -424,7 +426,7 @@ export default function Sections() {
       <Input
         value={nameInput}
         onChange={(e) => setNameInput(e.target.value)}
-        placeholder="Exact section name (e.g. hero_banner)..."
+        placeholder={t("Exact section name (e.g. hero_banner)...")}
         className="h-9 w-full rounded-lg bg-background"
       />
 
@@ -436,17 +438,17 @@ export default function Sections() {
         }}
       >
         <SelectTrigger className="h-9 w-full rounded-lg bg-background">
-          <SelectValue placeholder="All statuses" />
+          <SelectValue placeholder={t("All statuses")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>All statuses</SelectItem>
-          <SelectItem value="true">Active</SelectItem>
-          <SelectItem value="false">Inactive</SelectItem>
+          <SelectItem value={ALL}>{t("All statuses")}</SelectItem>
+          <SelectItem value="true">{t("Active")}</SelectItem>
+          <SelectItem value="false">{t("Inactive")}</SelectItem>
         </SelectContent>
       </Select>
 
       <Button type="submit" size="sm" className="h-9 rounded-lg px-4 shadow-sm">
-        Apply
+        {t("Apply")}
       </Button>
 
       {(appliedName || statusFilter !== ALL) && (
@@ -458,7 +460,7 @@ export default function Sections() {
           className="h-9 gap-1 rounded-lg text-muted-foreground"
         >
           <X className="h-3.5 w-3.5" />
-          Reset
+          {t("Reset")}
         </Button>
       )}
 
@@ -470,7 +472,7 @@ export default function Sections() {
         className="h-9 gap-1.5 rounded-lg lg:col-start-5 lg:justify-self-end"
       >
         <RotateCcw className="h-3.5 w-3.5" />
-        Refresh
+        {t("Refresh")}
       </Button>
     </form>
   );
@@ -501,9 +503,9 @@ export default function Sections() {
       />
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center justify-between text-xs text-muted-foreground flex-wrap gap-2">
           <span>
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
+            {t("Page")}{" "}{pagination.page}{" "}{t("of")}{" "}{pagination.totalPages} ({pagination.total}{" "}{t("total)")}
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -513,7 +515,7 @@ export default function Sections() {
               disabled={pagination.page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
-              Previous
+              {t("Previous")}
             </Button>
             <Button
               type="button"
@@ -524,7 +526,7 @@ export default function Sections() {
                 setPage((p) => Math.min(pagination.totalPages, p + 1))
               }
             >
-              Next
+              {t("Next")}
             </Button>
           </div>
         </div>
@@ -537,7 +539,7 @@ export default function Sections() {
         <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle className="text-base">
-              {previewSection ? humanize(previewSection.name) : ""} Preview
+              {previewSection ? humanize(previewSection.name) : ""}{" "}{t("Preview")}
             </DialogTitle>
           </DialogHeader>
           {previewSection && <SectionPreview section={previewSection} />}

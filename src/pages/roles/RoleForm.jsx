@@ -14,10 +14,12 @@ import {
 } from "@/components/ui/card";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const EMPTY_PERMISSIONS = [];
 
 export default function RoleForm() {
+  const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -178,7 +180,7 @@ export default function RoleForm() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("Role name is required");
+      toast.error(t("Role name is required"));
       return;
     }
 
@@ -200,10 +202,10 @@ export default function RoleForm() {
     <Card className="max-w-full rounded-2xl border-border/70 shadow-sm">
       <CardHeader className="border-b border-border/50 pb-4">
         <CardTitle className="text-2xl font-bold">
-          {id ? "Edit Role" : "Add Role"}
+          {id ? t("Edit Role") : t("Add Role")}
         </CardTitle>
         <CardDescription>
-          Please fill the following data, the marked fields are required.
+          {t("Please fill the following data, the marked fields are required.")}
         </CardDescription>
       </CardHeader>
 
@@ -212,43 +214,43 @@ export default function RoleForm() {
           {/* Role Name */}
           <div className="space-y-2 max-w-md">
             <Label htmlFor="role-name">
-              Role Name <span className="text-destructive">*</span>
+              {t("Role Name")}{" "}<span className="text-destructive">*</span>
             </Label>
             <Input
               id="role-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Store Manager"
+              placeholder={t("e.g. Store Manager")}
               required
             />
           </div>
 
           {/* Search Modules */}
           <div className="relative">
-            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search modules..."
-              className="pl-9"
+              placeholder={t("Search modules...")}
+              className="ps-9"
             />
           </div>
 
           {permissionsLoading && (
             <p className="text-sm text-muted-foreground">
-              Loading available permissions...
+              {t("Loading available permissions...")}
             </p>
           )}
           {permissionsError && (
-            <div className="flex items-center justify-between rounded-lg border border-destructive/40 p-3 text-sm text-destructive">
-              <span>Could not load available permissions.</span>
+            <div className="flex items-center justify-between rounded-lg border border-destructive/40 p-3 text-sm text-destructive flex-wrap gap-2">
+              <span>{t("Could not load available permissions.")}</span>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => refetchPermissions()}
               >
-                Try again
+                {t("Try again")}
               </Button>
             </div>
           )}
@@ -267,7 +269,7 @@ export default function RoleForm() {
               htmlFor="select-all-modules"
               className="text-sm font-semibold cursor-pointer select-none"
             >
-              Select All
+              {t("Select All")}
             </label>
           </div>
           )}
@@ -304,7 +306,7 @@ export default function RoleForm() {
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 pl-6 max-w-2xl">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 ps-6 max-w-2xl">
                     {allowedActions.map((action) => {
                       const checked = currentActions.includes(action);
                       return (
@@ -332,7 +334,7 @@ export default function RoleForm() {
 
             {filteredModules.length === 0 && (
               <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                No matching modules found.
+                {t("No matching modules found.")}
               </div>
             )}
           </div>
@@ -344,18 +346,18 @@ export default function RoleForm() {
               variant="outline"
               onClick={() => navigate("/roles")}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               type="submit"
               disabled={mutation.isPending || permissionsLoading || permissionsError}
             >
               {mutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="mr-2 h-4 w-4" />
+                <Save className="me-2 h-4 w-4" />
               )}
-              Save
+              {t("Save")}
             </Button>
           </div>
         </form>

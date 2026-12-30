@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { useGet } from "@/hooks/useGet";
 import { useMutation } from "@/hooks/useMutation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const EMPTY_FORM = {
   mail_host: "",
@@ -31,6 +32,7 @@ const EMPTY_FORM = {
 };
 
 function SmtpForm({ smtp }) {
+  const { t } = useI18n();
   const [form, setForm] = useState(() => ({
     ...EMPTY_FORM,
     ...(smtp
@@ -78,27 +80,26 @@ function SmtpForm({ smtp }) {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>SMTP settings</CardTitle>
+          <CardTitle>{t("SMTP settings")}</CardTitle>
           <CardDescription>
-            Configure the mail server used for store notifications and password
-            resets.
+            {t("Configure the mail server used for store notifications and password resets.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="smtp-host">Mail host *</Label>
+                <Label htmlFor="smtp-host">{t("Mail host *")}</Label>
                 <Input
                   id="smtp-host"
                   value={form.mail_host}
                   onChange={(event) => setField("mail_host", event.target.value)}
-                  placeholder="smtp.gmail.com"
+                  placeholder={t("smtp.gmail.com")}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="smtp-port">Mail port *</Label>
+                <Label htmlFor="smtp-port">{t("Mail port *")}</Label>
                 <Input
                   id="smtp-port"
                   type="number"
@@ -111,7 +112,7 @@ function SmtpForm({ smtp }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="smtp-username">Username *</Label>
+                <Label htmlFor="smtp-username">{t("Username *")}</Label>
                 <Input
                   id="smtp-username"
                   value={form.mail_username}
@@ -122,7 +123,7 @@ function SmtpForm({ smtp }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="smtp-password">Password *</Label>
+                <Label htmlFor="smtp-password">{t("Password *")}</Label>
                 <Input
                   id="smtp-password"
                   type="password"
@@ -134,7 +135,7 @@ function SmtpForm({ smtp }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Encryption *</Label>
+                <Label>{t("Encryption *")}</Label>
                 <Select
                   value={form.mail_encryption}
                   onValueChange={(value) =>
@@ -145,14 +146,14 @@ function SmtpForm({ smtp }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ssl">SSL</SelectItem>
-                    <SelectItem value="tls">TLS</SelectItem>
-                    <SelectItem value="none">None</SelectItem>
+                    <SelectItem value="ssl">{t("SSL")}</SelectItem>
+                    <SelectItem value="tls">{t("TLS")}</SelectItem>
+                    <SelectItem value="none">{t("None")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="smtp-from-address">From address *</Label>
+                <Label htmlFor="smtp-from-address">{t("From address *")}</Label>
                 <Input
                   id="smtp-from-address"
                   type="email"
@@ -164,7 +165,7 @@ function SmtpForm({ smtp }) {
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="smtp-from-name">From name *</Label>
+                <Label htmlFor="smtp-from-name">{t("From name *")}</Label>
                 <Input
                   id="smtp-from-name"
                   value={form.mail_from_name}
@@ -178,11 +179,11 @@ function SmtpForm({ smtp }) {
             <div className="flex justify-end">
               <Button type="submit" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                 ) : (
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="me-2 h-4 w-4" />
                 )}
-                Save SMTP settings
+                {t("Save SMTP settings")}
               </Button>
             </div>
           </form>
@@ -191,9 +192,9 @@ function SmtpForm({ smtp }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Test SMTP connection</CardTitle>
+          <CardTitle>{t("Test SMTP connection")}</CardTitle>
           <CardDescription>
-            Send a test email using the saved SMTP settings.
+            {t("Send a test email using the saved SMTP settings.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -205,7 +206,7 @@ function SmtpForm({ smtp }) {
             className="flex flex-col gap-3 sm:flex-row"
           >
             <div className="flex-1 space-y-2">
-              <Label htmlFor="smtp-test-email">Recipient email *</Label>
+              <Label htmlFor="smtp-test-email">{t("Recipient email *")}</Label>
               <Input
                 id="smtp-test-email"
                 type="email"
@@ -221,11 +222,11 @@ function SmtpForm({ smtp }) {
               disabled={!smtp || testMutation.isPending}
             >
               {testMutation.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
-                <Send className="mr-2 h-4 w-4" />
+                <Send className="me-2 h-4 w-4" />
               )}
-              Send test email
+              {t("Send test email")}
             </Button>
           </form>
         </CardContent>
@@ -235,6 +236,7 @@ function SmtpForm({ smtp }) {
 }
 
 export default function SmtpSettings() {
+  const { t } = useI18n();
   const { data, isLoading, isError, refetch } = useGet({
     key: ["smtp-settings"],
     url: "/sub_admin/smtp",
@@ -253,10 +255,10 @@ export default function SmtpSettings() {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 py-12">
           <p className="text-sm text-destructive">
-            Could not load SMTP settings.
+            {t("Could not load SMTP settings.")}
           </p>
           <Button variant="outline" onClick={() => refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         </CardContent>
       </Card>
@@ -270,9 +272,9 @@ export default function SmtpSettings() {
           <Mail className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">SMTP Settings</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("SMTP Settings")}</h1>
           <p className="text-sm text-muted-foreground">
-            Manage mail server credentials and test email delivery.
+            {t("Manage mail server credentials and test email delivery.")}
           </p>
         </div>
       </div>

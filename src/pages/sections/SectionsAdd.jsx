@@ -874,6 +874,7 @@ function normalizeSectionData(rawData, schemaKey) {
 }
 
 function ItemImagePreview({ file, url, title }) {
+  const { t } = useI18n();
   const [objectUrl, setObjectUrl] = useState(null);
 
   useEffect(() => {
@@ -893,7 +894,7 @@ function ItemImagePreview({ file, url, title }) {
       {previewSrc ? (
         <img
           src={previewSrc}
-          alt={title || "Preview"}
+          alt={title || t("Preview")}
           className="h-full w-full object-cover"
           onError={(e) => {
             e.currentTarget.style.display = "none";
@@ -942,7 +943,7 @@ function LinksListEditor({ label, links = [], onChange }) {
           <div>
             <Label className="text-xs font-semibold">{label}</Label>
             <p className="text-[11px] text-muted-foreground">
-              Add, reorder, or hide menu links displayed in the storefront.
+              {t("Add, reorder, or hide menu links displayed in the storefront.")}
             </p>
           </div>
         </div>
@@ -955,13 +956,13 @@ function LinksListEditor({ label, links = [], onChange }) {
           className="h-8 gap-1.5 rounded-lg text-xs"
         >
           <Plus className="h-3.5 w-3.5" />
-          Add Link
+          {t("Add Link")}
         </Button>
       </div>
 
       {safeLinks.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border/70 py-5 text-center text-xs text-muted-foreground">
-          No links added yet. Click &ldquo;Add Link&rdquo; to add navigation items.
+          {t("No links added yet. Click “Add Link” to add navigation items.")}
         </div>
       ) : (
         <div className="space-y-2">
@@ -1156,7 +1157,7 @@ function DynamicSectionBuilder({
                 id="section-name"
                 type="text"
                 value={watch("name") ?? ""}
-                placeholder="e.g. hero"
+                placeholder={t("e.g. hero")}
                 onChange={(e) =>
                   setValue("name", e.target.value, { shouldDirty: true })
                 }
@@ -1312,7 +1313,7 @@ function DynamicSectionBuilder({
                 className="rounded-xl border border-border/70 bg-muted/15 p-4 transition-colors hover:bg-muted/25"
               >
                 {schema.mode === "repeater" && (
-                  <div className="mb-3 flex items-center justify-between border-b border-border/50 pb-2">
+                  <div className="mb-3 flex items-center justify-between border-b border-border/50 pb-2 flex-wrap gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t("Item #{index}", { index: index + 1 })}
                     </span>
@@ -1351,14 +1352,14 @@ function DynamicSectionBuilder({
                           key={fieldDef.key}
                           className="space-y-1.5 md:col-span-2"
                         >
-                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                             <div className="flex-1 space-y-1">
                               <Input
                                 type="file"
                                 accept="image/*"
                                 onChange={(e) => handleFileChange(index, e)}
-                                className="h-10 bg-background file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted/80"
+                                className="h-10 bg-background file:me-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted/80"
                               />
                               {item?.imageFile instanceof File ? (
                                 <p className="truncate text-[11px] text-muted-foreground">
@@ -1391,9 +1392,9 @@ function DynamicSectionBuilder({
                       return (
                         <div
                           key={fieldDef.key}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-background px-3 py-2.5"
+                          className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-background px-3 py-2.5 flex-wrap"
                         >
-                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
                           <Switch
                             checked={Boolean(item?.[fieldDef.key])}
                             onCheckedChange={(checked) =>
@@ -1407,7 +1408,7 @@ function DynamicSectionBuilder({
                     if (fieldDef.type === "select") {
                       return (
                         <div key={fieldDef.key} className="space-y-1.5">
-                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
                           <Select
                             value={String(
                               item?.[fieldDef.key] ??
@@ -1437,7 +1438,7 @@ function DynamicSectionBuilder({
                     if (fieldDef.type === "number") {
                       return (
                         <div key={fieldDef.key} className="space-y-1.5">
-                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
                           <Input
                             type="number"
                             min={fieldDef.min}
@@ -1462,7 +1463,7 @@ function DynamicSectionBuilder({
                     if (fieldDef.type === "datetime") {
                       return (
                         <div key={fieldDef.key} className="space-y-1.5">
-                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
                           <Input
                             type="datetime-local"
                             value={item?.[fieldDef.key] ?? ""}
@@ -1485,7 +1486,7 @@ function DynamicSectionBuilder({
                           key={fieldDef.key}
                           className="space-y-1.5 md:col-span-2"
                         >
-                          <Label className="text-xs">{fieldDef.label}</Label>
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
                           <textarea
                             rows={fieldDef.rows || 3}
                             value={item?.[fieldDef.key] ?? ""}
@@ -1505,7 +1506,7 @@ function DynamicSectionBuilder({
 
                     return (
                       <div key={fieldDef.key} className="space-y-1.5">
-                        <Label className="text-xs">{fieldDef.label}</Label>
+                        <Label className="text-xs">{t(fieldDef.label)}</Label>
                         <Input
                           type="text"
                           value={item?.[fieldDef.key] ?? ""}

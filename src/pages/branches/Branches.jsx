@@ -137,7 +137,7 @@ export default function Branches() {
             {accounts.map((account) => (
               <div
                 key={account.id}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm flex-wrap"
               >
                 <div>
                   <p className="font-semibold">{account.name}</p>

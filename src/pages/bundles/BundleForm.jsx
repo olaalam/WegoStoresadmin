@@ -107,7 +107,7 @@ export default function BundleForm() {
     const files = Array.from(event.target.files || []);
     const slots = Math.max(0, 10 - galleryUrls.length - galleryFiles.length);
     if (files.length > slots) {
-      toast.error("A bundle gallery can contain at most 10 images");
+      toast.error(t("A bundle gallery can contain at most 10 images"));
     }
     setGalleryFiles((current) => [...current, ...files.slice(0, slots)]);
     event.target.value = "";
@@ -116,15 +116,15 @@ export default function BundleForm() {
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!form.name_ar.trim()) {
-      toast.error("Arabic bundle name is required");
+      toast.error(t("Arabic bundle name is required"));
       return;
     }
     if (!imageFile && !form.image_url.trim()) {
-      toast.error("Bundle image is required");
+      toast.error(t("Bundle image is required"));
       return;
     }
     if (galleryUrls.length + galleryFiles.length > 10) {
-      toast.error("A bundle gallery can contain at most 10 images");
+      toast.error(t("A bundle gallery can contain at most 10 images"));
       return;
     }
 
@@ -280,7 +280,7 @@ export default function BundleForm() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex items-center justify-between rounded-md border p-3">
+              <div className="flex items-center justify-between rounded-md border p-3 flex-wrap gap-2">
                 <Label htmlFor="bundle-status">{t("Active")}</Label>
                 <Switch
                   id="bundle-status"
@@ -322,7 +322,7 @@ export default function BundleForm() {
             </div>
 
             <section className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h3 className="font-semibold">{t("Bundle products")}</h3>
                   <p className="text-xs text-muted-foreground">
@@ -330,7 +330,7 @@ export default function BundleForm() {
                   </p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={addBundleItem}>
-                  <Plus className="mr-1 h-4 w-4" />
+                  <Plus className="me-1 h-4 w-4" />
                   {t("Add product")}
                 </Button>
               </div>
@@ -414,7 +414,7 @@ export default function BundleForm() {
                     <img src={url} alt="" className="h-16 w-16 rounded border object-cover" />
                     <button
                       type="button"
-                      className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-white"
+                      className="absolute -end-1 -top-1 rounded-full bg-destructive p-0.5 text-white"
                       aria-label={t("Remove image")}
                       onClick={() => setGalleryUrls((urls) => urls.filter((_, i) => i !== index))}
                     >
@@ -427,7 +427,7 @@ export default function BundleForm() {
                     {file.name}
                     <button
                       type="button"
-                      className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-white"
+                      className="absolute -end-1 -top-1 rounded-full bg-destructive p-0.5 text-white"
                       aria-label={t("Remove image")}
                       onClick={() => setGalleryFiles((files) => files.filter((_, i) => i !== index))}
                     >
@@ -444,11 +444,11 @@ export default function BundleForm() {
               </Button>
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                 ) : imageFile ? (
-                  <Upload className="mr-2 h-4 w-4" />
+                  <Upload className="me-2 h-4 w-4" />
                 ) : (
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="me-2 h-4 w-4" />
                 )}
                 {t("Save bundle")}
               </Button>

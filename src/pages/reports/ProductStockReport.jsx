@@ -24,7 +24,7 @@ const ALL = "__all__";
 
 export default function ProductStockReport() {
   const navigate = useNavigate();
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const [categoryId, setCategoryId] = useState(ALL);
   const [productId, setProductId] = useState(ALL);
   const [page, setPage] = useState(1);
@@ -79,10 +79,10 @@ export default function ProductStockReport() {
         </div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Product Stock Report
+            {t("Product Stock Report")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Review inventory from lowest to highest stock.
+            {t("Review inventory from lowest to highest stock.")}
           </p>
         </div>
       </div>
@@ -97,10 +97,10 @@ export default function ProductStockReport() {
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="All categories" />
+            <SelectValue placeholder={t("All categories")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All categories</SelectItem>
+            <SelectItem value={ALL}>{t("All categories")}</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.id}>
                 {category.name}
@@ -116,10 +116,10 @@ export default function ProductStockReport() {
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="All products" />
+            <SelectValue placeholder={t("All products")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All products</SelectItem>
+            <SelectItem value={ALL}>{t("All products")}</SelectItem>
             {products.map((product) => (
               <SelectItem key={product.id} value={product.id}>
                 {product.name}
@@ -137,25 +137,25 @@ export default function ProductStockReport() {
         ) : reportQuery.isError ? (
           <div className="flex h-48 flex-col items-center justify-center gap-3">
             <p className="text-sm text-destructive">
-              Could not load product stock.
+              {t("Could not load product stock.")}
             </p>
             <Button variant="outline" onClick={() => reportQuery.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product / Variant</TableHead>
-                <TableHead className="text-right">Stock</TableHead>
+                <TableHead>{t("Product / Variant")}</TableHead>
+                <TableHead className="text-end">{t("Stock")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{row.name}</TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums">
+                  <TableCell className="text-end font-semibold tabular-nums">
                     {row.stock}
                   </TableCell>
                 </TableRow>
@@ -166,7 +166,7 @@ export default function ProductStockReport() {
                     colSpan={2}
                     className="h-32 text-center text-muted-foreground"
                   >
-                    No stock records found.
+                    {t("No stock records found.")}
                   </TableCell>
                 </TableRow>
               )}
@@ -176,9 +176,9 @@ export default function ProductStockReport() {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between text-sm text-muted-foreground flex-wrap gap-2">
           <span>
-            Page {pagination.page || page} of {totalPages}
+            {t("Page")}{" "}{pagination.page || page}{" "}{t("of")}{" "}{totalPages}
           </span>
           <div className="flex gap-2">
             <Button
@@ -187,7 +187,7 @@ export default function ProductStockReport() {
               disabled={page <= 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
             >
-              Previous
+              {t("Previous")}
             </Button>
             <Button
               variant="outline"
@@ -197,7 +197,7 @@ export default function ProductStockReport() {
                 setPage((current) => Math.min(totalPages, current + 1))
               }
             >
-              Next
+              {t("Next")}
             </Button>
           </div>
         </div>
