@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowUpRight,
   ShoppingBag,
   Package,
   Headset,
@@ -35,7 +36,6 @@ const moduleGroups = [
     title: "Store Overview",
     icon: Store,
     url: "/",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Dashboard", "Store Settings", "Custom Domain"],
     routes: [
       { title: "Dashboard", url: "/" },
@@ -47,7 +47,6 @@ const moduleGroups = [
     title: "Order Management",
     icon: ShoppingBag,
     url: "/orders",
-    accent: "from-zinc-800 to-zinc-600",
     links: [
       "All Orders",
       "Pending",
@@ -71,7 +70,6 @@ const moduleGroups = [
     title: "Product Management",
     icon: Package,
     url: "/products",
-    accent: "from-zinc-800 to-zinc-600",
     links: [
       "Products",
       "Categories",
@@ -101,7 +99,6 @@ const moduleGroups = [
     title: "Customers & Support",
     icon: Headset,
     url: "/customers",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Customers", "Customer Groups", "Contacts"],
     routes: [
       { title: "Customers", url: "/customers" },
@@ -114,7 +111,6 @@ const moduleGroups = [
   {
     title: "Marketing & Pricing",
     icon: Tag,
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Taxes", "POS Taxes", "Discounts", "POS Discounts", "Flash Discounts", "Bulk Apply", "Popups", "Bundles"],
     actions: [
       { title: "Taxes", url: "/taxes", icon: Percent },
@@ -133,7 +129,6 @@ const moduleGroups = [
     title: "Storefront Design",
     icon: Paintbrush,
     url: "/themes",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Themes", "Sections"],
     routes: [
       { title: "Themes", url: "/themes" },
@@ -144,7 +139,6 @@ const moduleGroups = [
     title: "Location & Shipping",
     icon: MapPin,
     url: "/cities",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Cities", "Zones", "Boosta Shipping", "branch", "Warehouses", "Location Stock", "Inventory Alerts", "Transfers", "Wasted Products", "Stocking", "Purchases", "Product Movements"],
     routes: [
       { title: "Cities", url: "/cities" },
@@ -165,7 +159,6 @@ const moduleGroups = [
     title: "Payments",
     icon: Wallet,
     url: "/payment-methods",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Payment Methods", "Payment Gateways", "Cash Settings", "Financial Accounts", "Expense Categories", "Expenses"],
     routes: [
       { title: "Payment Methods", url: "/payment-methods" },
@@ -180,7 +173,6 @@ const moduleGroups = [
     title: "Reports",
     icon: ChartNoAxesCombined,
     url: "/reports/sales",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Overall sales", "Product sales", "Sales by payment method", "Product stock report", "Cashier Shifts", "Ledger", "Product Movements", "Financial Report", "Returns Report", "POS Product Report"],
     routes: [
       { title: "Overall sales", url: "/reports/sales" },
@@ -202,7 +194,6 @@ const moduleGroups = [
     title: "Users & Permissions",
     icon: ShieldCheck,
     url: "/admins",
-    accent: "from-zinc-800 to-zinc-600",
     links: ["Admins", "Roles", "Suppliers","Cashiers"],
     routes: [
       { title: "Admins", url: "/admins" },
@@ -215,7 +206,6 @@ const moduleGroups = [
     title: "Settings & Languages",
     icon: Languages,
     url: "/languages",
-    accent: "from-zinc-800 to-zinc-600",
     links: [
       "Languages",
       "OAuth Settings",
@@ -343,27 +333,32 @@ export default function ModulesHome() {
             return (
               <section
                 key={group.title}
-                className="flex h-full flex-col rounded-2xl border border-border/80 bg-card shadow-xs transition-shadow hover:shadow-md"
+                className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-linear-to-b from-white via-white to-zinc-100 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/10 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 dark:hover:border-zinc-700"
               >
-                <Link
-                  to={group.url}
-                  className="group flex items-center gap-3 rounded-t-2xl border-b border-border/70 p-4"
-                >
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${group.accent} text-white transition-transform group-hover:scale-105`}>
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                {/* Black → gray → white accent */}
+                <div className="h-1 bg-linear-to-r from-zinc-950 via-zinc-500 to-zinc-100 rtl:bg-linear-to-l dark:from-white dark:via-zinc-500 dark:to-zinc-800" />
+
+                <Link to={group.url} className="group flex items-center gap-3 px-4 pb-3 pt-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-zinc-950 to-zinc-600 text-white shadow-md shadow-zinc-900/20 ring-1 ring-white/10 transition-transform group-hover:scale-105">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
-                  <h2 className="min-w-0 flex-1 text-base font-bold">{t(group.title)}</h2>
-                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground" aria-hidden="true">
-                    {group.items.length}
-                  </span>
+                  <h2 className="min-w-0 flex-1 text-[15px] font-semibold leading-snug tracking-tight">
+                    {t(group.title)}
+                  </h2>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-zinc-400 opacity-0 transition-opacity group-hover/card:opacity-100 rtl:-rotate-90"
+                    aria-hidden="true"
+                  />
                 </Link>
 
-                <ul className="grid grid-cols-1 content-start gap-x-2 gap-y-0.5 p-3 sm:grid-cols-2">
+                <div className="mx-4 h-px bg-zinc-200/80 dark:bg-zinc-800" />
+
+                <ul className="grid grid-cols-1 content-start gap-x-1 gap-y-0.5 p-2.5 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <li key={item.title}>
                       <Link
                         to={item.url}
-                        className="block rounded-lg px-2.5 py-2 text-sm leading-snug text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        className="block rounded-lg px-2 py-1.5 text-[13px] font-medium leading-snug text-zinc-600 transition-colors hover:bg-zinc-900 hover:text-white dark:text-zinc-300 dark:hover:bg-zinc-100 dark:hover:text-zinc-900"
                       >
                         {t(item.title)}
                       </Link>
@@ -377,4 +372,4 @@ export default function ModulesHome() {
       )}
     </div>
   );
-}
+}

@@ -185,10 +185,18 @@ function FieldsList({ data }) {
   );
 }
 
+// Data is an object for single-content sections and an array for lists.
+const toItemList = (data) =>
+  Array.isArray(data)
+    ? data
+    : data && typeof data === "object" && Object.keys(data).length
+      ? [data]
+      : [];
+
 // ===== محتوى الـ Preview =====
 function SectionPreview({ section }) {
   const { t } = useI18n();
-  const items = Array.isArray(section?.data) ? section.data : [];
+  const items = toItemList(section?.data);
   const settings = section?.settings ?? {};
 
   return (
@@ -357,9 +365,7 @@ export default function Sections() {
         id: "itemsCount",
         header: "Items",
         cell: ({ row }) => {
-          const items = Array.isArray(row.original.data)
-            ? row.original.data
-            : [];
+          const items = toItemList(row.original.data);
           return (
             <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
               {items.length} {items.length === 1 ? t("item") : t("items")}
@@ -485,7 +491,6 @@ export default function Sections() {
         data={sections}
         isLoading={isLoading}
         queryKey={["sections"]}
-        onAdd={() => navigate("/sections/add")}
         onEdit={handleEdit}
         filterSlot={filterSlot}
         hideSearch

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import { useGet } from "@/hooks/useGet";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nProvider";
+import BannerImageEditor from "./BannerImageEditor";
 
 // Images are uploaded as real files inside a multipart/form-data body.
 const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024;
@@ -338,9 +339,9 @@ const SECTION_SCHEMAS = {
       },
       {
         key: "category_slug",
-        label: "Category Slug / ID (only when source = Category)",
-        type: "text",
-        placeholder: "e.g. men-shoes",
+        label: "Category",
+        type: "category",
+        showWhen: (item) => item?.source === "category",
       },
       {
         key: "limit",
@@ -750,21 +751,31 @@ const SECTION_SCHEMAS = {
   },
 };
 
+// Single-content sections are saved as one object, list sections as an array.
+function toItemList(rawData) {
+  let value = rawData;
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (Array.isArray(value)) return value;
+  return value && typeof value === "object" && Object.keys(value).length
+    ? [value]
+    : [];
+}
+
+// Sections whose image can be resized before upload.
+const RESIZABLE_SECTIONS = ["banner", "hero_banner", "cta_banner"];
+
 function detectSectionType(sectionRecord, fallbackIdentifier = "") {
   const rawName = String(sectionRecord?.name || fallbackIdentifier || "")
     .trim()
     .toLowerCase();
 
-  let parsedData = sectionRecord?.data;
-  if (typeof parsedData === "string") {
-    try {
-      parsedData = JSON.parse(parsedData);
-    } catch {
-      parsedData = [];
-    }
-  }
-
-  const firstItem = Array.isArray(parsedData) ? parsedData[0] : null;
+  const firstItem = toItemList(sectionRecord?.data)[0];
   const savedType = sectionRecord?.type || firstItem?._section_type || "";
 
   if (savedType && SECTION_SCHEMAS[savedType]) return savedType;
@@ -816,16 +827,9 @@ function createEmptyItem(schemaKey) {
 }
 
 function normalizeSectionData(rawData, schemaKey) {
-  let list = rawData;
-  if (typeof rawData === "string") {
-    try {
-      list = JSON.parse(rawData);
-    } catch {
-      list = [];
-    }
-  }
+  const list = toItemList(rawData);
 
-  if (!Array.isArray(list) || list.length === 0) {
+  if (list.length === 0) {
     return {
       items: [createEmptyItem(schemaKey)],
       order: SECTION_SCHEMAS[schemaKey]?.defaultOrder ?? 10,
@@ -1064,6 +1068,13 @@ function DynamicSectionBuilder({
   const themeVariant = watch("settings.theme_variant") || "default";
   const currentThemeName = watch("theme_name") || "";
 
+  const { data: categoriesRes } = useGet({
+    key: ["categories-select"],
+    url: "/sub_admin/categories/select",
+    enabled: sectionType === "products",
+  });
+  const categories = categoriesRes?.data?.categories || [];
+
   const themeOptions = useMemo(() => {
     const names = new Set(
       (themes || []).map((th) => th?.name).filter(Boolean)
@@ -1123,6 +1134,8 @@ function DynamicSectionBuilder({
     // The File object is kept in the form state: it is used for the local
     // preview and uploaded as `image_<index>` inside the FormData body.
     setValue(`items.${index}.imageFile`, file, { shouldDirty: true });
+    // A new picture starts with its own size.
+    setValue(`items.${index}.image_settings`, undefined);
   };
 
   return (
@@ -1333,6 +1346,42 @@ function DynamicSectionBuilder({
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {schema.fields.map((fieldDef) => {
+                    if (fieldDef.showWhen && !fieldDef.showWhen(item)) {
+                      return null;
+                    }
+
+                    if (fieldDef.type === "category") {
+                      const value = String(item?.[fieldDef.key] || "");
+                      return (
+                        <div key={fieldDef.key} className="space-y-1.5">
+                          <Label className="text-xs">{t(fieldDef.label)}</Label>
+                          <Select
+                            value={value}
+                            onValueChange={(val) =>
+                              val &&
+                              handleFieldChange(index, fieldDef.key, val)
+                            }
+                          >
+                            <SelectTrigger className="h-10 bg-background">
+                              <SelectValue placeholder={t("Select category")} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {/* Keep a previously typed value selectable */}
+                              {value &&
+                                !categories.some((c) => c.id === value) && (
+                                  <SelectItem value={value}>{value}</SelectItem>
+                                )}
+                              {categories.map((category) => (
+                                <SelectItem key={category.id} value={category.id}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      );
+                    }
+
                     if (fieldDef.type === "links") {
                       return (
                         <LinksListEditor
@@ -1353,7 +1402,13 @@ function DynamicSectionBuilder({
                           className="space-y-1.5 md:col-span-2"
                         >
                           <Label className="text-xs">{t(fieldDef.label)}</Label>
-                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                          <div
+                            className={
+                              RESIZABLE_SECTIONS.includes(sectionType)
+                                ? "flex flex-col gap-3"
+                                : "flex flex-col gap-3 sm:flex-row sm:items-center"
+                            }
+                          >
                             <div className="flex-1 space-y-1">
                               <Input
                                 type="file"
@@ -1378,11 +1433,25 @@ function DynamicSectionBuilder({
                               )}
                             </div>
 
-                            <ItemImagePreview
-                              file={item?.imageFile}
-                              url={item?.imageUrl}
-                              title={item?.title || item?.logo_text}
-                            />
+                            {RESIZABLE_SECTIONS.includes(sectionType) ? (
+                              <BannerImageEditor
+                                file={item?.imageFile}
+                                url={item?.imageUrl}
+                                title={item?.title}
+                                value={item?.image_settings}
+                                onChange={(next) =>
+                                  setValue(`items.${index}.image_settings`, next, {
+                                    shouldDirty: true,
+                                  })
+                                }
+                              />
+                            ) : (
+                              <ItemImagePreview
+                                file={item?.imageFile}
+                                url={item?.imageUrl}
+                                title={item?.title || item?.logo_text}
+                              />
+                            )}
                           </div>
                         </div>
                       );
@@ -1536,16 +1605,21 @@ function DynamicSectionBuilder({
 export default function SectionsAdd() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const location = useLocation();
   const { identifier } = useParams();
 
-  const stateSection = location.state?.section || null;
-  const isEditMode = Boolean(identifier || stateSection);
+  const isEditMode = Boolean(identifier);
 
-  const { data: fetchedResponse, isLoading: isFetchingSection } = useGet({
+  // Edit always loads the latest section from the API, not the list row.
+  const {
+    data: fetchedResponse,
+    isError: sectionError,
+    isFetchedAfterMount,
+    refetch: refetchSection,
+  } = useGet({
     key: ["section", identifier],
     url: `/sub_admin/sections/${encodeURIComponent(identifier || "")}`,
-    enabled: Boolean(identifier && !stateSection),
+    enabled: isEditMode,
+    refetchOnMount: "always",
   });
 
   const { data: centralThemesRes } = useGet({
@@ -1557,10 +1631,10 @@ export default function SectionsAdd() {
     [centralThemesRes]
   );
 
-  const sectionRecord = useMemo(() => {
-    if (stateSection) return stateSection;
-    return fetchedResponse?.data?.section || fetchedResponse?.data || null;
-  }, [stateSection, fetchedResponse]);
+  const sectionRecord = useMemo(
+    () => fetchedResponse?.data?.section || fetchedResponse?.data || null,
+    [fetchedResponse]
+  );
 
   const initialData = useMemo(() => {
     if (!isEditMode) {
@@ -1674,6 +1748,9 @@ export default function SectionsAdd() {
       return entry;
     });
 
+    const payloadData =
+      SECTION_SCHEMAS[sectionType]?.mode === "single" ? data[0] || {} : data;
+
     // When files are uploaded, send multipart/form-data with image_<index>;
     // otherwise send a clean JSON body matching POST /api/sub_admin/sections.
     if (files.length > 0) {
@@ -1686,7 +1763,7 @@ export default function SectionsAdd() {
       formData.append("order", String(order));
       formData.append("settings", JSON.stringify(settings));
       formData.append("status", values.status ? "true" : "false");
-      formData.append("data", JSON.stringify(data));
+      formData.append("data", JSON.stringify(payloadData));
       files.forEach(({ key, file }) => formData.append(key, file));
       return formData;
     }
@@ -1697,7 +1774,7 @@ export default function SectionsAdd() {
       order,
       status: Boolean(values.status),
       settings,
-      data,
+      data: payloadData,
     };
     if (cleanThemeName) {
       jsonPayload.theme_name = cleanThemeName;
@@ -1726,7 +1803,19 @@ export default function SectionsAdd() {
     });
   };
 
-  if (isEditMode && isFetchingSection && !sectionRecord) {
+  if (isEditMode && sectionError && !sectionRecord) {
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/70 bg-card p-8 text-center text-sm">
+        <p className="text-destructive">{t("Could not load. Please try again.")}</p>
+        <Button type="button" variant="outline" onClick={() => refetchSection()}>
+          {t("Try again")}
+        </Button>
+      </div>
+    );
+  }
+
+  // Wait for the fresh response so the form never starts from old cached data.
+  if (isEditMode && !isFetchedAfterMount) {
     return (
       <div className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">
         {t("Loading section details...")}

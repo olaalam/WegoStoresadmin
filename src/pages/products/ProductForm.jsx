@@ -41,8 +41,48 @@ import { useMutation } from "@/hooks/useMutation";
 import api, { extractApiError } from "@/lib/axios";
 import ProductBranchPrices from "./ProductBranchPrices";
 import { useI18n } from "@/i18n/I18nProvider";
+import useAuthStore from "@/store/useAuthStore";
+import { canAccessRoute } from "@/lib/permissions";
 
 const NONE = "__none__";
+
+const EMPTY_DISCOUNT = {
+  name_ar: "",
+  name_en: "",
+  amount: "",
+  type: "percentage",
+  status: true,
+};
+
+// 13-digit EAN-style code. The leading 2 is the range reserved for in-store codes.
+function makeProductCode() {
+  const random = crypto.getRandomValues(new Uint8Array(11));
+  const digits = "2" + Array.from(random, (n) => n % 10).join("");
+  const sum = [...digits].reduce(
+    (total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1),
+    0
+  );
+  return digits + ((10 - (sum % 10)) % 10);
+}
+
+// Value names sent with the product itself, e.g. "Red / XL".
+function getApiVariantName(variant, isRTL) {
+  const label = (item) =>
+    typeof item === "string"
+      ? item
+      : (isRTL && (item?.nameAr || item?.name?.ar)) ||
+        item?.name?.en ||
+        item?.name?.ar ||
+        (typeof item?.name === "string" ? item.name : "");
+  // value_ids comes back from the API as [{ id, name }].
+  const named = [variant.value_ids, variant.values].find(
+    (list) => Array.isArray(list) && list.some((value) => value?.name)
+  );
+  const parts = named
+    ? named.map(label)
+    : (variant.attributes ?? []).map((a) => label(a?.value) || a?.valueName);
+  return parts.filter(Boolean).join(" / ") || label(variant);
+}
 
 const TABS = [
   {
@@ -78,7 +118,10 @@ const TABS = [
 ];
 
 export default function ProductForm() {
-  const { t } = useI18n();
+  const { t, isRTL } = useI18n();
+  const user = useAuthStore((state) => state.user);
+  const permissions = useAuthStore((state) => state.permissions);
+  const canAddDiscount = canAccessRoute(user, permissions, "/discounts/add");
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -99,7 +142,7 @@ export default function ProductForm() {
     enabled: Boolean(id),
   });
 
-  const { data: listsRes } = useGet({
+  const { data: listsRes, refetch: refetchLists } = useGet({
     key: ["products-lists"],
     url: "/sub_admin/products/lists",
     refetchOnMount: "always",
@@ -134,6 +177,7 @@ export default function ProductForm() {
   const [form, setForm] = useState({
     name_ar: "",
     name_en: "",
+    code: "",
     desc_ar: "",
     desc_en: "",
     category_id: "",
@@ -205,6 +249,7 @@ export default function ProductForm() {
       setForm({
         name_ar: rawProduct.names?.ar || rawProduct.name || "",
         name_en: rawProduct.names?.en || "",
+        code: rawProduct.code || "",
         desc_ar: rawProduct.descriptions?.ar || rawProduct.description || "",
         desc_en: rawProduct.descriptions?.en || "",
         category_id: rawProduct.category?.id || rawProduct.category_id || "",
@@ -270,14 +315,21 @@ export default function ProductForm() {
         [];
       const mappedVariants = Array.isArray(productValues)
         ? productValues.map((v) => {
-              const valueIds =
+              const valueIds = (
                 Array.isArray(v.value_ids) && v.value_ids.length > 0
                   ? v.value_ids
                   : (Array.isArray(v.attributes)
-                      ? v.attributes
-                          .map((attribute) => attribute?.value?.id)
-                          .filter(Boolean)
-                      : []);
+                      ? v.attributes.map(
+                          (attribute) =>
+                            attribute?.value?.id ??
+                            attribute?.valueId ??
+                            attribute?.value_id
+                        )
+                      : (v.values ?? v.valueIds ?? []))
+              )
+                // Keep plain IDs: they are matched and saved as IDs.
+                .map((value) => value?.id ?? value)
+                .filter(Boolean);
               const selections = {};
               valueIds.forEach((valId) => {
                 const attrId = valueToAttrMap[valId];
@@ -292,6 +344,7 @@ export default function ProductForm() {
                   v.id ??
                   null,
                 selections,
+                apiName: getApiVariantName(v, isRTL),
                 extraValueIds: valueIds.filter(
                   (valId) => !valueToAttrMap[valId]
                 ),
@@ -333,6 +386,7 @@ export default function ProductForm() {
       setActiveAttributeIds(existingAttributeIds);
       setSelectedAttributeValues(existingSelections);
     }
+    // isRTL is left out on purpose: switching language must not reset the form.
   }, [rawProduct, valueToAttrMap]);
 
   const mutation = useMutation({
@@ -369,6 +423,46 @@ export default function ProductForm() {
       refetchAttributes();
     },
   });
+
+  const [discountDialogOpen, setDiscountDialogOpen] = useState(false);
+  const [discount, setDiscount] = useState(EMPTY_DISCOUNT);
+
+  const discountMutation = useMutation({
+    url: "/sub_admin/discounts",
+    method: "POST",
+    invalidateKeys: ["discounts"],
+    successMessage: "Saved successfully",
+    onSuccess: async (response) => {
+      const knownIds = new Set((lists.discounts || []).map((item) => item.id));
+      setDiscountDialogOpen(false);
+      setDiscount(EMPTY_DISCOUNT);
+      // Reload the list, then select the discount that was just added.
+      const { data: fresh } = await refetchLists();
+      const createdId =
+        response?.data?.discount?.id ||
+        response?.data?.id ||
+        fresh?.data?.discounts?.find((item) => !knownIds.has(item.id))?.id;
+      if (fresh?.data?.discounts?.some((item) => item.id === createdId)) {
+        setForm((current) => ({ ...current, discount_id: createdId }));
+      }
+    },
+  });
+
+  const handleDiscountSubmit = (event) => {
+    event.preventDefault();
+    const name = { ar: discount.name_ar.trim() };
+    if (!name.ar) {
+      toast.error(t("This field is required"));
+      return;
+    }
+    if (discount.name_en.trim()) name.en = discount.name_en.trim();
+    discountMutation.mutate({
+      name,
+      amount: Number(discount.amount),
+      type: discount.type,
+      status: discount.status,
+    });
+  };
 
   const resetAttributeDialog = () => {
     setAttributeNameAr("");
@@ -439,7 +533,11 @@ export default function ProductForm() {
         )?.name;
       })
       .filter(Boolean);
-    return names.join(" / ") || `${t("Variant #")}${idx + 1}`;
+    return (
+      names.join(" / ") ||
+      variant.apiName ||
+      `${t("Variant #")}${idx + 1}`
+    );
   };
 
   const handleVariantAttributeChange = (variantIdx, attrId, val) => {
@@ -795,6 +893,8 @@ export default function ProductForm() {
     }
 
     const payload = {
+      // Only a product without variations has its own code.
+      ...(variants.length === 0 && { code: form.code.trim() || null }),
       name: nameObj,
       description: Object.keys(descObj).length > 0 ? descObj : null,
       category_id: form.category_id,
@@ -897,12 +997,13 @@ export default function ProductForm() {
     fieldKey,
     options = [],
     required = false,
-    { onChange, disabled = false, placeholder } = {}
+    { onChange, disabled = false, placeholder, action } = {}
   ) => (
     <div className="min-w-0 space-y-2">
       <Label>
         {label} {required && <span className="text-destructive">*</span>}
       </Label>
+      <div className="flex items-center gap-1.5">
       <Select
         value={form[fieldKey] || NONE}
         disabled={disabled}
@@ -933,6 +1034,8 @@ export default function ProductForm() {
           ))}
         </SelectContent>
       </Select>
+      {action}
+      </div>
     </div>
   );
 
@@ -1060,6 +1163,36 @@ export default function ProductForm() {
                   />
                 </div>
               </div>
+
+              {variants.length === 0 && (
+                <div className="space-y-2 md:max-w-[calc(50%-0.5rem)]">
+                  <Label htmlFor="product-code">{t("Code")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="product-code"
+                      dir="ltr"
+                      value={form.code}
+                      onChange={(e) =>
+                        setForm({ ...form, code: e.target.value })
+                      }
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-10 shrink-0"
+                      onClick={() =>
+                        setForm((current) => ({
+                          ...current,
+                          code: makeProductCode(),
+                        }))
+                      }
+                    >
+                      <Sparkles className="me-1.5 h-4 w-4" />
+                      {t("Generate Code")}
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {renderSelect("Category", "category_id", categories, true, {
@@ -1197,7 +1330,21 @@ export default function ProductForm() {
                   placeholder="0.00"
                 />
               </div>
-              {renderSelect("Discount", "discount_id", lists.discounts)}
+              {renderSelect("Discount", "discount_id", lists.discounts, false, {
+                action: canAddDiscount && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10 shrink-0"
+                    title={t("Add {title}", { title: t("Discount") })}
+                    aria-label={t("Add {title}", { title: t("Discount") })}
+                    onClick={() => setDiscountDialogOpen(true)}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                ),
+              })}
               {renderSelect(
                 "Flash Discount",
                 "flash_discount_id",
@@ -2034,6 +2181,121 @@ export default function ProductForm() {
           </div>
         </form>
       </CardContent>
+      <Dialog
+        open={discountDialogOpen}
+        onOpenChange={(open) => {
+          setDiscountDialogOpen(open);
+          if (!open) setDiscount(EMPTY_DISCOUNT);
+        }}
+      >
+        <DialogContent className="sm:max-w-xl">
+          <form onSubmit={handleDiscountSubmit} className="space-y-6">
+            <DialogHeader>
+              <DialogTitle>
+                {t("Add {title}", { title: t("Discount") })}
+              </DialogTitle>
+              <DialogDescription>
+                {t("Fill in the required details below.")}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="discount-name-ar">
+                  {t("Name (Arabic)")}
+                  <span className="text-destructive"> *</span>
+                </Label>
+                <Input
+                  id="discount-name-ar"
+                  value={discount.name_ar}
+                  onChange={(e) =>
+                    setDiscount({ ...discount, name_ar: e.target.value })
+                  }
+                  placeholder="خصم الصيف"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="discount-name-en">{t("Name (English)")}</Label>
+                <Input
+                  id="discount-name-en"
+                  value={discount.name_en}
+                  onChange={(e) =>
+                    setDiscount({ ...discount, name_en: e.target.value })
+                  }
+                  placeholder="Summer Sale"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="discount-amount">
+                  {t("Amount")}
+                  <span className="text-destructive"> *</span>
+                </Label>
+                <Input
+                  id="discount-amount"
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={discount.amount}
+                  onChange={(e) =>
+                    setDiscount({ ...discount, amount: e.target.value })
+                  }
+                  placeholder="10"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>{t("Type")}</Label>
+                <Select
+                  value={discount.type}
+                  onValueChange={(type) =>
+                    setDiscount((current) => ({ ...current, type }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent searchable={false}>
+                    <SelectItem value="percentage">{t("Percentage")}</SelectItem>
+                    <SelectItem value="value">{t("Value")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="discount-status"
+                  checked={discount.status}
+                  onCheckedChange={(status) =>
+                    setDiscount((current) => ({ ...current, status }))
+                  }
+                />
+                <Label htmlFor="discount-status">{t("Active")}</Label>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setDiscountDialogOpen(false);
+                  setDiscount(EMPTY_DISCOUNT);
+                }}
+              >
+                {t("Cancel")}
+              </Button>
+              <Button type="submit" disabled={discountMutation.isPending}>
+                {discountMutation.isPending ? (
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="me-2 h-4 w-4" />
+                )}
+                {t("Save")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={attributeDialogOpen}
         onOpenChange={handleAttributeDialogOpenChange}

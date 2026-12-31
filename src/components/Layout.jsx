@@ -7,6 +7,7 @@ import useAuthStore from "@/store/useAuthStore";
 import useThemeStore from "@/store/useThemeStore";
 import useNotificationStore from "@/store/useNotificationStore";
 import { useSocket } from "@/hooks/useSocket";
+import { playNotificationSound } from "@/lib/notificationSound";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGet } from "@/hooks/useGet";
 import api from "@/lib/axios";
@@ -88,6 +89,7 @@ export default function Layout() {
   // Real-time socket for new orders & notifications
   useSocket({
     new_order: (order) => {
+      playNotificationSound();
       toast.success(
         t("New order #{orderNumber} received!", {
           orderNumber: order.id.slice(0, 8),
@@ -97,10 +99,12 @@ export default function Layout() {
       queryClient.invalidateQueries({ queryKey: ["order-counts"] });
     },
     new_notification: (notif) => {
+      if (getNotificationOrderId(notif)) playNotificationSound();
       addLive(notif);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
     "notification:new": (notif) => {
+      if (getNotificationOrderId(notif)) playNotificationSound();
       addLive(notif);
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       queryClient.invalidateQueries({ queryKey: ["inventory-alerts"] });

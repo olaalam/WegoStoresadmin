@@ -1919,6 +1919,13 @@ const ar = {
   "Variant {v1}": "النوع {v1}",
   "Existing Gallery {v1}": "صورة المعرض الحالية {v1}",
   "Gallery {v1}": "صورة المعرض {v1}",
+  "Generate Code": "توليد الكود",
+  "Width (px)": "العرض (بكسل)",
+  "Height (px)": "الارتفاع (بكسل)",
+  "Zoom": "تكبير",
+  "Move left / right": "تحريك يمين / يسار",
+  "Move up / down": "تحريك لأعلى / لأسفل",
+  "Choose the image again to change its size.": "اختر الصورة مرة أخرى لتغيير مقاسها.",
 };
 
 export function translate(language, key, values = {}) {

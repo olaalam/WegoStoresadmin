@@ -305,8 +305,10 @@ const AddPage = ({
     );
     const payloadToSend = hasFile ? buildFormData(rawPayload) : rawPayload;
 
+    // useMutation sends `variables.data`. Wrapping the body keeps payloads that
+    // have their own `data` field (sections) from losing name, type, etc.
     if (isEdit && method?.toUpperCase() === "POST") {
-      postMutation.mutate(payloadToSend, {
+      postMutation.mutate({ data: payloadToSend }, {
         onSuccess: (res) => onSuccessAction?.(res),
       });
     } else if (isEdit) {
@@ -322,7 +324,7 @@ const AddPage = ({
         }
       );
     } else {
-      postMutation.mutate(payloadToSend, {
+      postMutation.mutate({ data: payloadToSend }, {
         onSuccess: (res) => onSuccessAction?.(res),
       });
     }
